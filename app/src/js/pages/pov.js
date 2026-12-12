@@ -12,7 +12,7 @@ const SCENES = {
     desc: 'Booth VIP, meja panggung, sofa, dan high table di tepi dance floor. Bandingkan jarak ke DJ dan sudut pandangnya.',
     cta: ['Pilih meja di denah', `meja/detail.html?id=${club.id}`],
     build: (s) => s.buildClub(club),
-    views: (w) => ['V1', 'S1', 'R2', 'L4', 'V4', 'B4'].map((id) => club.plan.tables.find((t) => t.id === id)).filter(Boolean).map((t) => {
+    views: (w) => ['R2', 'V1', 'V4', 'L4', 'S1', 'B4'].map((id) => club.plan.tables.find((t) => t.id === id)).filter(Boolean).map((t) => {
       const ins = tableInsight(club, t);
       return { label: `${TABLE_CATS[t.cat].label} · ${t.id}`, sub: `${ins.dist.toFixed(1)} m ke DJ · s/d ${t.cap} orang`, sel: t.id, ...w.eyeFor(t) };
     }),

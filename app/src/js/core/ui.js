@@ -1,6 +1,7 @@
 import '../../styles/main.css';
 import { $, $$, esc, store } from './util.js';
 import { ICON } from './icons.js';
+import { enhanceAllDates } from '../components/datepicker.js';
 
 // ---------- Header, navigasi mobile, tab bar ----------
 function initHeader() {
@@ -126,7 +127,7 @@ export function validate(form) {
     inp.setAttribute('aria-invalid', msg ? 'true' : 'false');
     const err = inp.closest('.field, .check')?.querySelector('.err');
     if (err) err.textContent = msg;
-    if (msg && ok) { inp.focus(); ok = false; }
+    if (msg && ok) { (inp.dataset.dp ? inp.previousElementSibling : inp).focus(); ok = false; }
   });
   return ok;
 }
@@ -138,4 +139,5 @@ export const demoNote = (what) => `<div class="notice"><b>Mode demo.</b> ${esc(w
 // ---------- Init global ----------
 initHeader();
 initReveal();
+enhanceAllDates();
 bindFavs();

@@ -92,9 +92,7 @@ const marker = () => {
   const g = new THREE.Group();
   const ring = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.75, 40), new THREE.MeshBasicMaterial({ color: GLOW, transparent: true, opacity: 0.9, side: THREE.DoubleSide }));
   ring.rotation.x = -Math.PI / 2;
-  const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.6, 8), new THREE.MeshBasicMaterial({ color: GLOW, transparent: true, opacity: 0.5 }));
-  pillar.position.y = 1.3;
-  g.add(ring, pillar);
+  g.add(ring);
   g.visible = false;
   return g;
 };
@@ -197,7 +195,7 @@ export function buildClub(club) {
   const tableMeshes = {};
   club.plan.tables.forEach((t) => {
     const color = new THREE.Color(TABLE_CATS[t.cat].color);
-    const mat = new THREE.MeshStandardMaterial({ color: color.clone().multiplyScalar(0.55), emissive: color, emissiveIntensity: 0.12, roughness: 0.55 });
+    const mat = new THREE.MeshStandardMaterial({ color: color.clone().multiplyScalar(0.32), emissive: color, emissiveIntensity: 0.08, roughness: 0.5, metalness: 0.2 });
     const g = new THREE.Group();
     if (t.r) {
       const top = new THREE.Mesh(new THREE.CylinderGeometry(t.r * S, t.r * S, 0.06, 24), mat); top.position.y = 1.05;
@@ -206,9 +204,9 @@ export function buildClub(club) {
     } else {
       const w = t.w * S, d = t.h * S;
       const seat = new THREE.Mesh(new THREE.BoxGeometry(w, 0.45, d), mat); seat.position.y = 0.225;
-      const back = new THREE.Mesh(new THREE.BoxGeometry(w, 1.0, 0.25), mat);
+      const back = new THREE.Mesh(new THREE.BoxGeometry(w, 0.7, 0.2), mat);
       // sandaran di sisi yang membelakangi panggung
-      back.position.set(0, 0.6, d / 2 - 0.12);
+      back.position.set(0, 0.5, d / 2 - 0.1);
       const tbl = new THREE.Mesh(new THREE.BoxGeometry(w * 0.45, 0.5, d * 0.35), new THREE.MeshStandardMaterial({ color: 0x1c1c22, roughness: 0.3, metalness: 0.5 }));
       tbl.position.set(0, 0.5, -d * 0.1);
       g.add(seat, back, tbl);
@@ -234,7 +232,7 @@ export function buildClub(club) {
       return { eye, look: stageTarget.clone() };
     },
     select(id) {
-      if (sel) { sel.mat.emissiveIntensity = 0.12; }
+      if (sel) { sel.mat.emissiveIntensity = 0.08; }
       sel = tableMeshes[id];
       const t = club.plan.tables.find((x) => x.id === id);
       if (sel && t) { sel.mat.emissiveIntensity = 0.9; mk.visible = true; mk.position.set(X(t.x), 0.02, Z(t.y)); } else mk.visible = false;

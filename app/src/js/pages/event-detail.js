@@ -121,8 +121,16 @@ function renderSummary() {
       <div class="sum-row"><span class="muted">Biaya layanan (contoh, ${rupiah(FEE)}/tiket)</span><span>${rupiah(FEE * n)}</span></div>
       <div class="sum-row total"><span>Total (semua sudah termasuk)</span><span>${rupiah(sub + FEE * n)}</span></div>
       <button class="btn btn-primary btn-block" data-checkout>Lanjut ke checkout</button>`
-    : '<p class="muted small">Belum ada tiket dipilih.</p><a class="btn btn-dark btn-block" href="#tiket">Pilih tiket</a>'}
+    : '<p class="muted small">Belum ada tiket dipilih. Tambah jumlah tiket di kategori sebelah kiri.</p>'}
     <p class="xs muted">Harga yang tampil adalah harga akhir. Versi demo: tidak ada pembayaran atau tiket sah yang dibuat.</p>`;
+  const bar = $('[data-sticky]');
+  if (bar) {
+    $('[data-sticky-text]', bar).innerHTML = n ? `<b>${n} tiket · ${rupiah(sub + FEE * n)}</b><span>Sudah termasuk biaya layanan</span>` : '<b>Belum ada tiket</b><span>Pilih kategori tiket</span>';
+    const btn = $('[data-sticky-btn]', bar);
+    btn.textContent = n ? 'Checkout' : 'Pilih tiket';
+    btn.setAttribute('href', n ? '#' : '#tiket');
+    btn.onclick = n ? (e) => { e.preventDefault(); $('[data-checkout]')?.click(); } : null;
+  }
   $('[data-checkout]')?.addEventListener('click', () => {
     const order = {
       eventId: ev.id, createdAt: Date.now(), expires: Date.now() + 10 * 60 * 1000, fee: FEE,
@@ -177,10 +185,10 @@ if (map) {
   $('[data-map-wrap]').innerHTML = ev.clubId
     ? `<div class="stack"><h3 style="color:#fff">Tiket masuk tanpa kursi</h3><p class="small" style="color:var(--muted-dark)">Ingin meja atau sofa? Pesan lewat denah ${esc(findClub(ev.clubId).name)}, lengkap dengan pandangan 3D dari meja.</p><a class="btn btn-glow" href="${url(`meja/detail.html?id=${ev.clubId}&date=${ev.date}`)}">Pilih meja di denah</a></div>`
     : `<div class="stack"><h3 style="color:#fff">Area berdiri (general admission)</h3><p class="small" style="color:var(--muted-dark)">Acara ini tanpa kursi bernomor. Pratinjau di samping adalah ilustrasi panggung standar dari area depan, bukan layout ${esc(ev.venue)} yang sebenarnya.</p></div>`;
-  $('[data-map-title]').textContent = 'Pratinjau suasana panggung';
+  // judul peta ikut terganti oleh blok di atas
 }
 
-whenVisible($('[data-pov]'), async () => {
+const loadPov = async () => {
   pov = await mountPov($('[data-pov]'), {
     label: map ? 'Ilustrasi 3D dari peta kursi · bukan foto venue' : 'Ilustrasi 3D umum · bukan layout venue ini',
     build: (s) => {
@@ -196,6 +204,11 @@ whenVisible($('[data-pov]'), async () => {
     if (map) { const vip = bestSeat(Object.keys(ev.tickets).find((k) => seatedCats.has(k) && k === 'vip') || [...seatedCats][0]); if (vip) focusSeat(vip.id); }
     else if (!ev.clubId) pov.go(pov.world.eyeForGA(SEATMAPS.arena.sections[0]));
   }, 400);
-});
+};
+const povHolder = $('[data-pov]');
+if (matchMedia('(max-width: 640px)').matches) {
+  povHolder.innerHTML = `<button class="pov-poster pov-poster-sm" type="button"><span class="ic">${ICON.pov}</span><b>Lihat pandangan dari kursi</b><span>Pratinjau 3D · ±140 KB</span></button>`;
+  povHolder.querySelector('button').addEventListener('click', () => { povHolder.innerHTML = ''; loadPov(); }, { once: true });
+} else whenVisible(povHolder, loadPov);
 
 update();

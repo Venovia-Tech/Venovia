@@ -5,7 +5,7 @@
 <title>Detail Acara — VENOVIA</title>
 <meta name="description" content="Detail acara, kategori tiket, peta kursi, dan pandangan dari kursi.">
 </head>
-<body data-page="acara">
+<body data-page="acara" data-no-tabbar>
 <!--@header-->
 <main id="main">
   <section class="page-hero with-img" style="padding:48px 0 40px">
@@ -19,44 +19,34 @@
     </div>
   </section>
 
-  <section class="section-sm">
-    <div class="container detail-layout">
-      <div class="stack" style="gap:36px">
-        <div class="stack">
-          <h2 style="font-size:1.5rem">Tentang acara</h2>
-          <p class="muted" data-desc></p>
-          <div class="facts" data-facts></div>
-        </div>
-
-        <div class="stack" id="tiket">
-          <h2 style="font-size:1.5rem">Pilih tiket</h2>
-          <p class="muted small" data-tip></p>
+  <section class="section dark" style="padding:44px 0 64px" id="tiket" aria-labelledby="tiket-title">
+    <div class="container">
+      <div class="step-h"><span class="n">1</span><h2 id="tiket-title">Pilih tiket</h2></div>
+      <p class="small" style="color:var(--muted-dark);margin:-6px 0 18px;max-width:640px" data-tip></p>
+      <div class="ticket-layout">
+        <div class="stack" style="gap:18px">
           <div class="stack" style="gap:10px" data-tickets></div>
+          <div class="plan-wrap" data-map-wrap data-map-section aria-labelledby="map-title">
+            <div class="row" style="justify-content:space-between"><h3 id="map-title" style="color:#fff;font-size:1.15rem" data-map-title>Peta kursi</h3><span class="xs" style="color:var(--muted-dark)">Ketuk kursi untuk memilih (maks. 8)</span></div>
+            <div data-map></div>
+            <div class="legend" data-map-legend></div>
+            <p class="xs" style="color:var(--muted-dark)">Kursi terjual adalah simulasi demo.</p>
+          </div>
         </div>
+        <aside class="stack ticket-side" style="gap:14px">
+          <div data-pov class="pov-box"></div>
+          <div class="card-panel tbl-info" data-seat-info><p class="muted">Pilih kursi atau area untuk melihat pandangannya.</p></div>
+          <div class="booking-card" data-summary aria-live="polite"></div>
+        </aside>
       </div>
-      <aside class="sticky">
-        <div class="booking-card" data-summary aria-live="polite"></div>
-      </aside>
     </div>
   </section>
 
-  <section class="section dark" style="padding:48px 0 64px" data-map-section aria-labelledby="map-title">
-    <div class="container">
-      <div class="row" style="justify-content:space-between;margin-bottom:18px">
-        <div><span class="eyebrow" style="color:var(--glow)">Lihat dari kursi</span><h2 id="map-title" style="font-size:1.6rem;color:#fff" data-map-title>Peta kursi &amp; pandangan 3D</h2></div>
-        <span class="badge pov">Dihitung dari posisi kursi</span>
-      </div>
-      <div class="pov-split split-plan">
-        <div class="plan-wrap" data-map-wrap>
-          <div data-map></div>
-          <div class="legend" data-map-legend></div>
-          <p class="xs" style="color:var(--muted-dark)">Klik kursi untuk memilih (maks. 8 tiket per pesanan) dan melihat pandangannya. Kursi terjual adalah simulasi demo.</p>
-        </div>
-        <div class="stack" style="gap:14px">
-          <div data-pov style="min-height:380px"></div>
-          <div class="card-panel tbl-info" data-seat-info><p class="muted">Pilih kursi atau area untuk melihat pandangannya.</p></div>
-        </div>
-      </div>
+  <section class="section-sm">
+    <div class="container stack" style="gap:16px;max-width:880px;margin-left:auto;margin-right:auto">
+      <h2 style="font-size:1.5rem">Tentang acara</h2>
+      <p class="muted" data-desc></p>
+      <div class="facts" data-facts></div>
     </div>
   </section>
 
@@ -73,6 +63,7 @@
     </div>
   </section>
 </main>
+<div class="sticky-cta" data-sticky aria-live="polite"><div data-sticky-text><b>Belum ada tiket</b><span>Pilih kategori tiket</span></div><a class="btn btn-primary" href="#tiket" data-sticky-btn>Pilih tiket</a></div>
 <!--@footer-->
 <script type="module" src="/src/js/pages/event-detail.js"></script>
 </body>

@@ -13,19 +13,19 @@
 
 <title>Detail Acara — VENOVIA</title>
 <meta name="description" content="Detail acara, kategori tiket, peta kursi, dan pandangan dari kursi.">
-  <script type="module" crossorigin src="../assets/acaraDetail-Cy49FNRQ.js"></script>
-  <link rel="modulepreload" crossorigin href="../assets/ui-750SgxQ_.js">
+  <script type="module" crossorigin src="../assets/acaraDetail-CWnC_MuV.js"></script>
+  <link rel="modulepreload" crossorigin href="../assets/ui-iY5qG3MP.js">
   <link rel="modulepreload" crossorigin href="../assets/events-DxbppFlh.js">
-  <link rel="modulepreload" crossorigin href="../assets/clubs-DwlVsQre.js">
+  <link rel="modulepreload" crossorigin href="../assets/clubs-BpA9Skm6.js">
   <link rel="modulepreload" crossorigin href="../assets/seat-geometry-C4HFW4ky.js">
-  <link rel="modulepreload" crossorigin href="../assets/plans-bTgmDJDw.js">
-  <link rel="modulepreload" crossorigin href="../assets/cards-Cw5tqJGq.js">
-  <link rel="modulepreload" crossorigin href="../assets/pov-DPCaJ0ZN.js">
-  <link rel="stylesheet" crossorigin href="../assets/ui-Cy8ghQ9v.css">
+  <link rel="modulepreload" crossorigin href="../assets/plans-C977K-jo.js">
+  <link rel="modulepreload" crossorigin href="../assets/cards-C0DkFPF4.js">
+  <link rel="modulepreload" crossorigin href="../assets/pov-BW-Y9sM4.js">
+  <link rel="stylesheet" crossorigin href="../assets/ui-D2lcvAdd.css">
 </head>
-<body data-page="acara">
+<body data-page="acara" data-no-tabbar>
 <a class="skip" href="#main">Lewati ke konten</a>
-<div class="demo-bar" role="note"><b>Versi demo pratinjau.</b> Venue, klub, dan acara adalah contoh; belum ada pemesanan atau pembayaran nyata. <a href="../tentang/#status">Pelajari</a></div>
+<div class="demo-bar" role="note"><b>Versi demo.</b> <span class="hide-sm">Semua tempat &amp; harga contoh; </span>belum ada transaksi nyata. <a href="../tentang/#status">Pelajari</a></div>
 <header class="site-header">
   <div class="container">
     <a class="brand" href="../" aria-label="VENOVIA, ke beranda">
@@ -33,14 +33,12 @@
       VENOVIA
     </a>
     <nav class="main-nav" aria-label="Navigasi utama">
-      <a href="../venue/" data-nav="venue">Sewa Venue</a>
       <a href="../meja/" data-nav="meja">Meja &amp; VIP</a>
-      <a href="../acara/" data-nav="acara">Acara &amp; Tiket</a>
-      <a href="../pov/" data-nav="pov" class="nav-pov">POV 3D</a>
+      <a href="../venue/" data-nav="venue">Sewa Venue</a>
+      <a href="../acara/" data-nav="acara">Tiket Acara</a>
     </nav>
     <div class="header-actions">
-      <a class="btn btn-ghost btn-sm hide-md" href="../mitra/" data-nav="mitra">Untuk Mitra</a>
-      <a class="btn btn-primary btn-sm" href="../mitra/#daftar">Daftarkan Venue</a>
+      <a class="nav-text hide-md" href="../mitra/" data-nav="mitra">Untuk Mitra</a>
       <button class="menu-btn" aria-label="Buka menu" aria-expanded="false" aria-controls="mnav"><span></span></button>
     </div>
   </div>
@@ -48,15 +46,13 @@
 <div class="mobile-nav" id="mnav" aria-hidden="true">
   <nav class="panel" aria-label="Menu">
     <button class="close" aria-label="Tutup menu">×</button>
-    <a class="m-link" href="../venue/"><span>Sewa Venue<small>Ballroom, convention hall, stadion</small></span>→</a>
     <a class="m-link" href="../meja/"><span>Meja &amp; VIP<small>Klub, lounge, bar, rooftop</small></span>→</a>
-    <a class="m-link" href="../acara/"><span>Acara &amp; Tiket<small>Konser, festival, olahraga</small></span>→</a>
-    <a class="m-link" href="../pov/"><span>POV 3D<small>Lihat tempatmu sebelum memesan</small></span>→</a>
+    <a class="m-link" href="../venue/"><span>Sewa Venue<small>Ballroom, convention hall, stadion</small></span>→</a>
+    <a class="m-link" href="../acara/"><span>Tiket Acara<small>Konser, festival, olahraga</small></span>→</a>
     <a class="m-link" href="../mitra/"><span>Untuk Mitra<small>Venue, klub, EO, promotor</small></span>→</a>
     <a class="m-link" href="../tentang/"><span>Tentang VENOVIA</span>→</a>
     <a class="m-link" href="../kontak/"><span>Kontak</span>→</a>
     <a class="m-link" href="../saya/"><span>Aktivitas saya<small>Permintaan demo di perangkat ini</small></span>→</a>
-    <a class="btn btn-primary btn-block mt-2" href="../mitra/#daftar">Daftarkan Venue</a>
   </nav>
 </div>
 
@@ -72,44 +68,34 @@
     </div>
   </section>
 
-  <section class="section-sm">
-    <div class="container detail-layout">
-      <div class="stack" style="gap:36px">
-        <div class="stack">
-          <h2 style="font-size:1.5rem">Tentang acara</h2>
-          <p class="muted" data-desc></p>
-          <div class="facts" data-facts></div>
-        </div>
-
-        <div class="stack" id="tiket">
-          <h2 style="font-size:1.5rem">Pilih tiket</h2>
-          <p class="muted small" data-tip></p>
+  <section class="section dark" style="padding:44px 0 64px" id="tiket" aria-labelledby="tiket-title">
+    <div class="container">
+      <div class="step-h"><span class="n">1</span><h2 id="tiket-title">Pilih tiket</h2></div>
+      <p class="small" style="color:var(--muted-dark);margin:-6px 0 18px;max-width:640px" data-tip></p>
+      <div class="ticket-layout">
+        <div class="stack" style="gap:18px">
           <div class="stack" style="gap:10px" data-tickets></div>
+          <div class="plan-wrap" data-map-wrap data-map-section aria-labelledby="map-title">
+            <div class="row" style="justify-content:space-between"><h3 id="map-title" style="color:#fff;font-size:1.15rem" data-map-title>Peta kursi</h3><span class="xs" style="color:var(--muted-dark)">Ketuk kursi untuk memilih (maks. 8)</span></div>
+            <div data-map></div>
+            <div class="legend" data-map-legend></div>
+            <p class="xs" style="color:var(--muted-dark)">Kursi terjual adalah simulasi demo.</p>
+          </div>
         </div>
+        <aside class="stack ticket-side" style="gap:14px">
+          <div data-pov class="pov-box"></div>
+          <div class="card-panel tbl-info" data-seat-info><p class="muted">Pilih kursi atau area untuk melihat pandangannya.</p></div>
+          <div class="booking-card" data-summary aria-live="polite"></div>
+        </aside>
       </div>
-      <aside class="sticky">
-        <div class="booking-card" data-summary aria-live="polite"></div>
-      </aside>
     </div>
   </section>
 
-  <section class="section dark" style="padding:48px 0 64px" data-map-section aria-labelledby="map-title">
-    <div class="container">
-      <div class="row" style="justify-content:space-between;margin-bottom:18px">
-        <div><span class="eyebrow" style="color:var(--glow)">Lihat dari kursi</span><h2 id="map-title" style="font-size:1.6rem;color:#fff" data-map-title>Peta kursi &amp; pandangan 3D</h2></div>
-        <span class="badge pov">Dihitung dari posisi kursi</span>
-      </div>
-      <div class="pov-split split-plan">
-        <div class="plan-wrap" data-map-wrap>
-          <div data-map></div>
-          <div class="legend" data-map-legend></div>
-          <p class="xs" style="color:var(--muted-dark)">Klik kursi untuk memilih (maks. 8 tiket per pesanan) dan melihat pandangannya. Kursi terjual adalah simulasi demo.</p>
-        </div>
-        <div class="stack" style="gap:14px">
-          <div data-pov style="min-height:380px"></div>
-          <div class="card-panel tbl-info" data-seat-info><p class="muted">Pilih kursi atau area untuk melihat pandangannya.</p></div>
-        </div>
-      </div>
+  <section class="section-sm">
+    <div class="container stack" style="gap:16px;max-width:880px;margin-left:auto;margin-right:auto">
+      <h2 style="font-size:1.5rem">Tentang acara</h2>
+      <p class="muted" data-desc></p>
+      <div class="facts" data-facts></div>
     </div>
   </section>
 
@@ -126,6 +112,7 @@
     </div>
   </section>
 </main>
+<div class="sticky-cta" data-sticky aria-live="polite"><div data-sticky-text><b>Belum ada tiket</b><span>Pilih kategori tiket</span></div><a class="btn btn-primary" href="#tiket" data-sticky-btn>Pilih tiket</a></div>
 <footer class="site-footer">
   <div class="container">
     <div class="footer-grid">
@@ -136,7 +123,7 @@
         </a>
         <p class="small" style="max-width:34ch">Platform booking visual untuk sewa venue, reservasi meja &amp; VIP, dan tiket acara. Lihat tempatmu dulu, baru pesan.</p>
       </div>
-      <div><h4>Jelajahi</h4><ul><li><a href="../venue/">Sewa Venue</a></li><li><a href="../meja/">Meja &amp; VIP</a></li><li><a href="../acara/">Acara &amp; Tiket</a></li><li><a href="../pov/">POV 3D</a></li></ul></div>
+      <div><h4>Jelajahi</h4><ul><li><a href="../venue/">Sewa Venue</a></li><li><a href="../meja/">Meja &amp; VIP</a></li><li><a href="../acara/">Tiket Acara</a></li><li><a href="../pov/">Coba POV 3D</a></li></ul></div>
       <div><h4>Kota</h4><ul><li><a href="../venue/?city=Jakarta">Jakarta</a></li><li><a href="../venue/?city=Bali">Bali</a></li><li><a href="../venue/?city=Surabaya">Surabaya</a></li><li><a href="../venue/?city=Bandung">Bandung</a></li><li><a href="../venue/?city=Yogyakarta">Yogyakarta</a></li></ul></div>
       <div><h4>Mitra</h4><ul><li><a href="../mitra/">Untuk venue &amp; hotel</a></li><li><a href="../mitra/?aud=klub">Untuk klub &amp; lounge</a></li><li><a href="../mitra/?aud=eo">Untuk EO &amp; promotor</a></li><li><a href="../mitra/#harga">Harga</a></li><li><a href="../mitra/#daftar">Daftar mitra</a></li></ul></div>
       <div><h4>VENOVIA</h4><ul><li><a href="../tentang/">Tentang</a></li><li><a href="../kontak/">Kontak</a></li><li><a href="../saya/">Aktivitas saya</a></li><li><a href="../tentang/#kredit">Kredit foto</a></li></ul></div>
@@ -149,9 +136,9 @@
 </footer>
 <nav class="tabbar" aria-label="Navigasi cepat">
   <a href="../" data-nav="home" data-icon="home">Beranda</a>
-  <a href="../venue/" data-nav="venue" data-icon="venue">Venue</a>
   <a href="../meja/" data-nav="meja" data-icon="table">Meja</a>
-  <a href="../acara/" data-nav="acara" data-icon="ticket">Acara</a>
+  <a href="../venue/" data-nav="venue" data-icon="venue">Venue</a>
+  <a href="../acara/" data-nav="acara" data-icon="ticket">Tiket</a>
 </nav>
 
 </body>

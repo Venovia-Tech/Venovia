@@ -72,7 +72,7 @@ function choose(id, scroll = false) {
   renderInfo();
   if (pov) { pov.world.select(id); pov.go(pov.world.eyeFor(t)); const ins = tableInsight(club, t); pov.info(`<b>${t.id}</b> · ${esc(TABLE_CATS[t.cat].label)} · ${ins.dist.toFixed(1)} m ke ${esc(club.plan.stage.label.toLowerCase())}`); }
   setParams({ id: club.id, table: id, date, guests });
-  if (scroll && matchMedia('(max-width: 960px)').matches) $('[data-pov]').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  if (scroll && matchMedia('(max-width: 960px)').matches) $('[data-tinfo]').scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
 function renderInfo() {
@@ -96,7 +96,7 @@ function renderSummary() {
   const { date, time, guests } = state();
   const form = $('[data-res]');
   form.elements.table.value = selected?.id || '';
-  if (!selected) { box.innerHTML = '<b>Ringkasan</b><p class="muted small">Belum ada meja dipilih. Pilih meja di denah di atas.</p>'; return; }
+  if (!selected) { box.innerHTML = '<b>Ringkasan</b><p class="muted small">Belum ada meja dipilih. Pilih meja di denah di atas.</p>'; renderSticky(); return; }
   const t = selected;
   const dep = t.min * DEPOSIT;
   box.innerHTML = `<div class="row" style="justify-content:space-between"><b>${esc(club.name)}</b><span class="badge vip">${esc(t.id)}</span></div>
@@ -108,7 +108,21 @@ function renderSummary() {
     <div class="sum-row"><span class="muted">Perkiraan pajak &amp; service (${Math.round(TAX * 100)}%)</span><span>${rupiah(t.min * TAX)}</span></div>
     <div class="sum-row total"><span>Perkiraan total minimal</span><span>${rupiah(t.min * (1 + TAX))}</span></div>
     <div class="sum-row"><span>Deposit setelah konfirmasi</span><b>${rupiah(dep)}</b></div>
-    <p class="xs muted">≈ ${rupiahShort((t.min * (1 + TAX)) / guests)} per orang. Deposit dipotong dari tagihan malam itu.</p>`;
+    <p class="xs muted">≈ ${rupiahShort((t.min * (1 + TAX)) / guests)} per orang.</p>
+    <details class="explain"><summary>Apa itu min. spend &amp; deposit?</summary><p class="small muted"><b>Min. spend</b>: belanja makanan &amp; minuman minimal di meja selama malam itu, bukan biaya tambahan. <b>Deposit</b>: ${Math.round(DEPOSIT * 100)}% dari min. spend, dibayar setelah venue konfirmasi, lalu dipotong dari tagihan.</p></details>`;
+  renderSticky();
+}
+
+function renderSticky() {
+  const bar = $('[data-sticky]');
+  if (!bar) return;
+  const txt = $('[data-sticky-text]', bar);
+  const btn = $('[data-sticky-btn]', bar);
+  if (!selected) { txt.innerHTML = '<b>Belum pilih meja</b><span>Ketuk meja di denah</span>'; btn.textContent = 'Pilih meja'; btn.setAttribute('href', '#plan-title'); return; }
+  const { guests } = state();
+  txt.innerHTML = `<b>Meja ${esc(selected.id)} · ${esc(TABLE_CATS[selected.cat].label)}</b><span>Min. spend ${rupiahShort(selected.min)} · ${guests} tamu</span>`;
+  btn.textContent = 'Reservasi';
+  btn.setAttribute('href', '#reservasi');
 }
 
 $('[data-plan]').addEventListener('click', (e) => { const g = e.target.closest('.tbl'); if (g) choose(g.dataset.id, true); });
@@ -149,8 +163,13 @@ renderPlan();
 if (P.table) { selected = club.plan.tables.find((t) => t.id === P.table) || null; renderPlan(); renderInfo(); }
 const firstOpen = () => club.plan.tables.find((t) => t.cat === 'vip' && tableStatus(club.id, t.id, state().date) !== 'booked') || club.plan.tables[0];
 
-mountPov($('[data-pov]'), { build: (s) => s.buildClub(club) }).then((p) => {
+const povHolder = $('[data-pov]');
+const loadPov = () => mountPov(povHolder, { build: (s) => s.buildClub(club) }).then((p) => {
   pov = p;
   if (!pov) return;
   setTimeout(() => choose((selected || firstOpen()).id), 500);
 });
+if (matchMedia('(max-width: 640px)').matches) {
+  povHolder.innerHTML = `<button class="pov-poster pov-poster-sm" type="button"><span class="ic">${ICON.pov}</span><b>Lihat pandangan dari meja ini</b><span>Pratinjau 3D · ±140 KB</span></button>`;
+  povHolder.querySelector('button').addEventListener('click', () => { povHolder.innerHTML = ''; loadPov(); }, { once: true });
+} else loadPov();

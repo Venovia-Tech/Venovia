@@ -5,7 +5,7 @@
 <title>Reservasi Meja — VENOVIA</title>
 <meta name="description" content="Pilih meja dari denah interaktif, lihat pandangan 3D ke DJ, min. spend, dan kirim permintaan reservasi.">
 </head>
-<body data-page="meja">
+<body data-page="meja" data-no-tabbar>
 <!--@header-->
 <main id="main">
   <section class="page-hero with-img" style="padding:48px 0 40px">
@@ -21,14 +21,13 @@
 
   <section class="section dark" style="padding:40px 0 56px" aria-labelledby="plan-title">
     <div class="container">
-      <div class="row" style="justify-content:space-between;margin-bottom:18px">
-        <h2 id="plan-title" style="font-size:1.6rem">Pilih meja di denah</h2>
-        <form class="row" data-when aria-label="Tanggal dan jumlah tamu" style="gap:10px">
-          <label class="sr-only" for="w-date">Tanggal</label><input class="input" id="w-date" type="date" name="date" style="width:auto;height:42px">
-          <label class="sr-only" for="w-time">Jam datang</label><select class="input" id="w-time" name="time" style="width:auto;height:42px"></select>
-          <label class="sr-only" for="w-guests">Jumlah tamu</label><select class="input" id="w-guests" name="guests" style="width:auto;height:42px"></select>
-        </form>
-      </div>
+      <div class="step-h"><span class="n">1</span><h2 id="when-title">Kapan &amp; berapa orang?</h2></div>
+      <form class="when-bar" data-when aria-labelledby="when-title">
+        <div class="field"><label for="w-date">Tanggal</label><input class="input" id="w-date" type="date" name="date"></div>
+        <div class="field"><label for="w-time">Jam datang</label><select class="input" id="w-time" name="time"></select></div>
+        <div class="field"><label for="w-guests">Jumlah tamu</label><select class="input" id="w-guests" name="guests"></select></div>
+      </form>
+      <div class="step-h mt-4"><span class="n">2</span><h2 id="plan-title">Pilih meja di denah</h2></div>
       <div class="pov-split split-plan">
         <div class="plan-wrap">
           <div class="chips" data-cats role="group" aria-label="Kategori meja"></div>
@@ -36,8 +35,8 @@
           <div data-legend></div>
           <p class="xs" style="color:var(--muted-dark)">Tip: gunakan Tab lalu Enter untuk memilih meja dengan keyboard. Ketersediaan adalah simulasi demo.</p>
         </div>
-        <div class="stack" style="gap:14px">
-          <div data-pov style="min-height:380px"></div>
+        <div class="stack plan-side" style="gap:14px">
+          <div data-pov class="pov-box"></div>
           <div class="card-panel tbl-info" data-tinfo aria-live="polite">
             <p class="muted">Pilih meja di denah untuk melihat detail dan pandangannya.</p>
           </div>
@@ -50,7 +49,7 @@
     <div class="container">
       <div class="detail-layout">
         <div>
-          <h2 id="res-title" style="font-size:1.6rem">Data reservasi</h2>
+          <div class="step-h"><span class="n">3</span><h2 id="res-title">Data reservasi</h2></div>
           <p class="muted mt-1">Venue mengonfirmasi lewat WhatsApp. Deposit dibayar setelah konfirmasi, lalu dipotong dari tagihanmu malam itu.</p>
           <form class="stack mt-3" data-res novalidate style="gap:14px">
             <div class="form-grid">
@@ -87,6 +86,7 @@
     </div>
   </section>
 </main>
+<div class="sticky-cta" data-sticky aria-live="polite"><div data-sticky-text><b>Belum pilih meja</b><span>Pilih meja di denah</span></div><a class="btn btn-primary" href="#plan-title" data-sticky-btn>Pilih meja</a></div>
 <!--@footer-->
 <script type="module" src="/src/js/pages/club-detail.js"></script>
 </body>

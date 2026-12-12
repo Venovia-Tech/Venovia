@@ -44,6 +44,20 @@ if (p0.date) $('#i-date').value = p0.date;
 if (p0.guests) $('#i-guests').value = p0.guests;
 $('#i-guests').max = v.standing;
 
+const step1 = $('[data-step="1"]', form), step2 = $('[data-step="2"]', form);
+function goStep(n) {
+  step1.hidden = n !== 1; step2.hidden = n !== 2;
+  $$('[data-sm]', form).forEach((x) => x.classList.toggle('on', +x.dataset.sm === n));
+  (n === 2 ? $('#i-name') : $('#i-pkg')).focus();
+}
+$('[data-next]', form).addEventListener('click', () => {
+  if (!validate(step1)) return;
+  if (+$('#i-guests').value > v.standing) { toast(`Kapasitas maksimal ${num(v.standing)} tamu`); return; }
+  $('[data-recap]', form).innerHTML = `<b>${esc($('#i-pkg').value)}</b> · ${fmtDate($('#i-date').value)} · ${num($('#i-guests').value)} tamu · ${esc($('#i-kind').value)}`;
+  goStep(2);
+});
+$('[data-back]', form).addEventListener('click', () => goStep(1));
+
 form.addEventListener('submit', (e) => {
   e.preventDefault();
   if (!validate(form)) return;
@@ -65,6 +79,8 @@ form.addEventListener('submit', (e) => {
     <div class="row"><a class="btn btn-primary" href="${url('saya/')}">Lihat aktivitas saya</a><button class="btn btn-ghost" data-close>Tutup</button></div>`);
   form.reset();
   $('#i-pkg').selectedIndex = 0;
+  step1.hidden = false; step2.hidden = true;
+  $$('[data-sm]', form).forEach((x) => x.classList.toggle('on', x.dataset.sm === '1'));
 });
 
 $('[data-share]').addEventListener('click', async () => {

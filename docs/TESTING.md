@@ -10,12 +10,12 @@ Cara mengulang: `cd app && npm run build && npm test` → hasil + screenshot di 
 | Kelompok | Uji | Hasil |
 |---|---|---|
 | Semua 13 halaman terbuka (desktop + mobile) | Tanpa error JavaScript, tanpa file gagal dimuat, ada `<h1>` dan judul, **tidak ada scroll horizontal** | 26/26 lulus |
-| Beranda | Tab pencarian "Meja & VIP" → halaman hasil berisi klub | Lulus |
+| Beranda | Pencarian 3 kolom (Mau apa / Di mana / Kapan) → "Meja & VIP" → halaman hasil berisi klub | Lulus |
 | Reservasi meja (desktop + mobile) | Pilih meja di denah → ringkasan min. spend muncul → isi form → konfirmasi berlabel **demo, belum dikirim** | 2/2 lulus |
 | Validasi form | Data kosong & nomor WA salah ditolak, pesan error tampil | Lulus |
 | Tiket (desktop + mobile) | Tambah 2 VIP (kursi terbaik dipilih otomatis) + 1 festival → klik kursi di peta → checkout dengan timer 10 menit → **"Pesanan demo dibuat… belum ada e-ticket sah"** | 2/2 lulus |
 | Batas pesanan | Maksimal 8 tiket per pesanan | Lulus |
-| Sewa venue | Filter jumlah tamu → detail → permintaan penawaran berlabel demo | Lulus |
+| Sewa venue | Filter jumlah tamu → detail → form 2 langkah (langkah 1 menolak tanggal kosong, tanggal dipilih lewat kalender) → permintaan penawaran berlabel demo | Lulus |
 | Mitra | Tab audiens dari URL (`?aud=eo`) + formulir pendaftaran pilot | Lulus |
 | Aktivitas saya | Kosong di awal, terisi setelah mengirim form; parameter `?topik=` terbaca | Lulus |
 | POV 3D | 4 adegan (klub, konser, stadion, ballroom) termuat; titik pandang bisa diganti | Lulus |
@@ -26,6 +26,12 @@ Cara mengulang: `cd app && npm run build && npm test` → hasil + screenshot di 
 - Desktop dan mobile dicek untuk beranda, detail meja, detail acara, POV, mitra, checkout.
 - Diperbaiki saat pengujian: input di bagian gelap tidak terbaca, tata letak denah/POV tetap 2 kolom di HP,
   langkah "Cara kerja" mitra 4 kolom di HP, menu POV tidak terbaca di header, sudut awal POV klub.
+
+### Putaran 2 (perbaikan P0 + P1, 12 Des 2026)
+
+Beranda 13 → 6 bagian, hero baru dengan pencarian 3 kolom, kalender tanggal berbahasa Indonesia, alur meja bertahap (1-2-3),
+tiket + peta kursi + 3D dalam satu blok, bar bawah tetap di HP (meja & tiket), form venue 2 langkah,
+3D di HP dimuat saat tombol diketuk. Diulang: **38/38 lulus**; screenshot desktop/mobile dicek tanpa error konsol.
 
 ## Performa (build produksi)
 

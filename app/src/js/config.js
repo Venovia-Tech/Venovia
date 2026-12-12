@@ -6,5 +6,7 @@ export const CONFIG = {
   email: '',
   // URL API backend (lihat docs/BACKEND.md). Kosong = mode demo: data hanya tersimpan di perangkat ini.
   apiBase: '',
+  // Formulir daftar tunggu eksternal (mis. Google Form). Jika diisi, tombol "Daftar akses awal" membuka link ini.
+  waitlistUrl: '',
   demo: true,
 };

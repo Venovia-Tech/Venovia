@@ -36,7 +36,7 @@ Butuh Node.js 18 atau lebih baru. Untuk `npm test`, jalankan sekali `npx playwri
 
 ## Pengaturan
 
-Kontak resmi (WhatsApp, email) diisi di `app/src/js/config.js`. Jangan pernah menaruh kunci rahasia (secret key) di frontend.
+Kontak resmi (WhatsApp, email) dan `waitlistUrl` (tautan formulir daftar akses awal, mis. Google Form; kosong = form demo di beranda) diisi di `app/src/js/config.js`. Jangan pernah menaruh kunci rahasia (secret key) di frontend.
 
 ## Dokumen
 

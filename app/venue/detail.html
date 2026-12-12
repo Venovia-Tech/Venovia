@@ -5,7 +5,7 @@
 <title>Detail Venue — VENOVIA</title>
 <meta name="description" content="Detail venue: foto, kapasitas, fasilitas, layout, paket harga, tur 3D, dan formulir pengajuan penawaran.">
 </head>
-<body data-page="venue">
+<body data-page="venue" data-no-tabbar>
 <!--@header-->
 <main id="main">
   <div class="container" style="padding-top:28px">
@@ -48,12 +48,18 @@
       <aside class="sticky" aria-label="Ajukan penawaran">
         <form class="booking-card" data-inquiry novalidate>
           <div class="price-line"><span class="muted small">mulai</span><span><b data-price></b> <span class="muted small" data-unit></span></span></div>
+          <div class="steps-mini" aria-hidden="true"><span class="on" data-sm="1">1 Acara</span><span data-sm="2">2 Kontak</span></div>
+          <fieldset class="stack inq-step" style="gap:14px" data-step="1"><legend class="sr-only">Langkah 1: detail acara</legend>
           <div class="field"><label for="i-pkg">Paket</label><select class="input" id="i-pkg" name="package"></select></div>
           <div class="form-grid">
             <div class="field"><label for="i-date">Tanggal acara</label><input class="input" id="i-date" name="date" type="date" data-req="Pilih tanggal acara"><span class="err"></span></div>
             <div class="field"><label for="i-guests">Jumlah tamu</label><input class="input" id="i-guests" name="guests" type="number" min="1" data-req="Isi perkiraan jumlah tamu" inputmode="numeric"><span class="err"></span></div>
           </div>
           <div class="field"><label for="i-kind">Jenis acara</label><select class="input" id="i-kind" name="kind"></select></div>
+          <button class="btn btn-primary btn-block" type="button" data-next>Lanjut</button>
+          </fieldset>
+          <fieldset class="stack inq-step" style="gap:14px" data-step="2" hidden><legend class="sr-only">Langkah 2: data kontak</legend>
+          <div class="small muted" data-recap></div>
           <div class="field"><label for="i-name">Nama lengkap</label><input class="input" id="i-name" name="name" autocomplete="name" data-req="Isi nama"><span class="err"></span></div>
           <div class="form-grid">
             <div class="field"><label for="i-wa">WhatsApp</label><input class="input" id="i-wa" name="whatsapp" inputmode="tel" autocomplete="tel" placeholder="0812…" data-req="Isi nomor WhatsApp" data-phone><span class="err"></span></div>
@@ -61,7 +67,8 @@
           </div>
           <div class="field"><label for="i-note">Kebutuhan khusus (opsional)</label><textarea class="input" id="i-note" name="note" rows="3" placeholder="Mis. layout banquet, butuh katering halal, akses loading barang"></textarea></div>
           <label class="check"><input type="checkbox" name="agree" data-req="Centang untuk melanjutkan"><span>Saya mengerti ini <b>versi demo</b>: permintaan belum dikirim ke venue.<span class="err" style="display:block"></span></span></label>
-          <button class="btn btn-primary btn-block" type="submit">Ajukan penawaran</button>
+          <div class="row" style="gap:10px;flex-wrap:nowrap"><button class="btn btn-ghost" type="button" data-back>Kembali</button><button class="btn btn-primary" style="flex:1" type="submit">Ajukan penawaran</button></div>
+          </fieldset>
           <p class="xs muted center">Gratis &amp; tanpa komitmen. Venue biasanya membalas <span data-resp></span>.</p>
         </form>
       </aside>

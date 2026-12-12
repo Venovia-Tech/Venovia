@@ -60,10 +60,10 @@ for (const vp of ['desktop', 'mobile']) {
 }
 
 // 2) Beranda → cari meja → daftar klub
-await test('Beranda: tab Meja & VIP → hasil pencarian', 'desktop', async (page) => {
+await test('Beranda: cari Meja & VIP → hasil pencarian', 'desktop', async (page) => {
   await page.goto(BASE, { waitUntil: 'networkidle' });
-  await page.click('#tab-meja');
-  await page.click('#sf-meja button[type=submit]');
+  await page.selectOption('#s-what', 'meja');
+  await page.click('[data-search] button[type=submit]');
   await page.waitForURL(/meja\//);
   expect(await page.locator('[data-results] .card').count() > 0, 'tidak ada klub di hasil');
 });
@@ -140,10 +140,19 @@ await test('Venue: filter tamu → detail → permintaan penawaran DEMO', 'deskt
   await page.waitForURL(/detail/);
   const form = page.locator('form[data-inquiry]');
   await form.locator('input[name=guests]').fill('300');
+  // langkah 1 tanpa tanggal → harus tertahan
+  await form.locator('[data-next]').click();
+  expect(await form.locator('[data-step="2"]').isHidden(), 'langkah 2 terbuka padahal tanggal kosong');
+  // pilih tanggal lewat kalender (tombol .dp-btn → hari terakhir bulan berikutnya)
+  await form.locator('.dp-btn').click();
+  await page.locator('.dp-pop [data-nav="next"], .dp-pop button[aria-label*="berikut" i]').first().click();
+  await page.locator('.dp-pop .dp-grid button:not(:disabled)').last().click();
+  expect(/\d/.test(await form.locator('.dp-btn').innerText()), 'tanggal tidak tampil di tombol');
+  await form.locator('[data-next]').click();
+  expect(await form.locator('[data-step="2"]').isVisible(), 'langkah 2 tidak terbuka');
   await form.locator('input[name=name]').fill('Uji Coba');
   await form.locator('input[name=whatsapp]').fill('081234567890');
   await form.locator('input[name=email]').fill('uji@example.com');
-  await form.locator('input[type=date]').fill(await page.evaluate(() => { const d = new Date(Date.now() + 864e5 * 30); return d.toISOString().slice(0, 10); }));
   const agree = form.locator('input[name=agree]'); if (await agree.count()) await agree.check();
   await form.locator('button[type=submit]').click();
   await page.locator('.modal').waitFor();
@@ -193,7 +202,7 @@ await test('Aksesibilitas dasar: alt gambar & label form', 'desktop', async (pag
     await page.goto(BASE + p, { waitUntil: 'networkidle' });
     const bad = await page.evaluate(() => {
       const noAlt = [...document.images].filter((i) => !i.hasAttribute('alt')).length;
-      const noLabel = [...document.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio]), select, textarea')].filter((el) => !(el.id && document.querySelector(`label[for="${el.id}"]`)) && !el.getAttribute('aria-label')).length;
+      const noLabel = [...document.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio]), select, textarea')].filter((el) => !(el.id && document.querySelector(`label[for="${el.id}"]`)) && !el.getAttribute('aria-label') && el.getAttribute('aria-hidden') !== 'true').length;
       return { noAlt, noLabel };
     });
     expect(!bad.noAlt && !bad.noLabel, `/${p}: ${bad.noAlt} gambar tanpa alt, ${bad.noLabel} input tanpa label`);
