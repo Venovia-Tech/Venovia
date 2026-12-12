@@ -1,4 +1,4 @@
-import { $, $$, esc, img, url, params, rupiah, rupiahShort, fmtDate } from '../core/util.js';
+import { $, $$, esc, img, url, params, rupiah, rupiahShort, fmtDate, session } from '../core/util.js';
 import { toast, observeReveal } from '../core/ui.js';
 import { ICON } from '../core/icons.js';
 import { EVENTS, SEATMAPS, CAT_COLORS, findEvent, eventCatLabel, seatSold } from '../data/events.js';
@@ -128,8 +128,9 @@ function renderSummary() {
       eventId: ev.id, createdAt: Date.now(), expires: Date.now() + 10 * 60 * 1000, fee: FEE,
       items: Object.entries(qty).filter(([, q]) => q).map(([k, q]) => ({ cat: k, label: ev.tickets[k][0], price: ev.tickets[k][1], qty: q, seats: [...chosen].filter((x) => seatById[x].cat === k) })),
     };
-    sessionStorage.setItem('venovia.order', JSON.stringify(order));
-    location.href = url(`acara/checkout.html?id=${ev.id}`);
+    const json = JSON.stringify(order);
+    const saved = session.set('venovia.order', json);
+    location.href = url(`acara/checkout.html?id=${ev.id}${saved ? '' : '&o=' + encodeURIComponent(json)}`);
   });
 }
 

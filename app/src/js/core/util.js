@@ -40,10 +40,17 @@ export const setParams = (obj) => {
   const p = new URLSearchParams();
   Object.entries(obj).forEach(([k, v]) => v !== '' && v != null && p.set(k, v));
   const q = p.toString();
-  history.replaceState(null, '', location.pathname + (q ? '?' + q : ''));
+  try { history.replaceState(null, '', location.pathname + (q ? '?' + q : '')); } catch { /* bingkai sandbox */ }
 };
 
 export const refCode = (prefix) => `${prefix}-${Date.now().toString(36).slice(-4).toUpperCase()}${Math.random().toString(36).slice(2, 5).toUpperCase()}`;
+
+// sessionStorage aman (bisa diblokir di browser tertentu)
+export const session = {
+  get(k) { try { return sessionStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { sessionStorage.setItem(k, v); return true; } catch { return false; } },
+  del(k) { try { sessionStorage.removeItem(k); } catch { /* abaikan */ } },
+};
 
 // Penyimpanan lokal (mode demo). Semua aktivitas tersimpan di perangkat ini saja.
 const KEY = 'venovia.v2';

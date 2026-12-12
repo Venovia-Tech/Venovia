@@ -1,11 +1,11 @@
-import { $, $$, esc, url, rupiah, fmtDate, refCode, store } from '../core/util.js';
+import { $, esc, url, params, rupiah, fmtDate, refCode, store, session } from '../core/util.js';
 import { validate, formData, demoNote } from '../core/ui.js';
 import { ICON } from '../core/icons.js';
 import { findEvent } from '../data/events.js';
 
 const body = $('[data-body]');
 let order = null;
-try { order = JSON.parse(sessionStorage.getItem('venovia.order') || 'null'); } catch { order = null; }
+try { order = JSON.parse(session.get('venovia.order') || params().o || 'null'); } catch { order = null; }
 const ev = order && findEvent(order.eventId);
 
 function empty(title, text) {
@@ -14,7 +14,7 @@ function empty(title, text) {
 }
 
 if (!order || !ev || !order.items?.length) empty('Belum ada pesanan', 'Pilih acara dan tiket terlebih dahulu.');
-else if (Date.now() > order.expires) { sessionStorage.removeItem('venovia.order'); empty('Waktu penahanan habis', 'Kursi sudah dilepas kembali. Silakan pilih ulang.'); }
+else if (Date.now() > order.expires) { session.del('venovia.order'); empty('Waktu penahanan habis', 'Kursi sudah dilepas kembali. Silakan pilih ulang.'); }
 else render();
 
 function render() {
@@ -61,7 +61,7 @@ function render() {
     const code = refCode('VTK');
     const seats = order.items.flatMap((i) => i.seats);
     store.addActivity({ type: 'tiket', code, title: ev.title, detail: `${n} tiket · ${rupiah(tot)}${seats.length ? ' · kursi ' + seats.join(', ') : ''}`, link: `acara/detail.html?id=${ev.id}`, status: 'Demo — tidak dibayar' });
-    sessionStorage.removeItem('venovia.order');
+    session.del('venovia.order');
     clearInterval(timer);
     $('[data-hold]').hidden = true;
     body.innerHTML = `<div class="card-panel stack" style="max-width:640px;margin:0 auto;gap:16px;text-align:left">
@@ -85,6 +85,6 @@ function tick() {
   const left = Math.max(0, order.expires - Date.now());
   const el = $('[data-timer]');
   if (el) el.textContent = `${String(Math.floor(left / 60000)).padStart(2, '0')}:${String(Math.floor((left % 60000) / 1000)).padStart(2, '0')}`;
-  if (!left) { clearInterval(timer); sessionStorage.removeItem('venovia.order'); empty('Waktu penahanan habis', 'Kursi sudah dilepas kembali. Silakan pilih ulang.'); }
+  if (!left) { clearInterval(timer); session.del('venovia.order'); empty('Waktu penahanan habis', 'Kursi sudah dilepas kembali. Silakan pilih ulang.'); }
 }
 if (timer) tick();
