@@ -10,7 +10,7 @@ Belum diterapkan ke project Supabase mana pun. Situs (`app/`) belum memakai back
 | `migrations/` | 8 migrasi SQL berurutan (skema, mesin booking, RLS, data referensi, cron) |
 | `dev/build-seed.mjs` | Membangkitkan `dev/seed-dev.sql` dari data demo situs (`app/src/js/data`) |
 | `dev/seed-dev.sql` | **Data contoh fiktif** (30 mitra, 12 venue, 8 klub, 12 acara, 2.582 kursi). Hanya untuk dev/staging |
-| `tests/` | Shim Supabase untuk uji lokal + 16 uji otomatis |
+| `tests/` | Shim Supabase untuk uji lokal + 17 uji otomatis |
 
 ## Menjalankan uji (lokal / CI)
 
@@ -19,12 +19,12 @@ Butuh PostgreSQL 16+ (dengan contrib: `pgcrypto`, `btree_gist`) dan Node 18+.
 ```bash
 cd supabase
 npm ci
-PGHOST=localhost PGUSER=postgres PGPASSWORD=... npm test   # buat DB uji dari nol, lalu jalankan 16 uji
+PGHOST=localhost PGUSER=postgres PGPASSWORD=... npm test   # buat DB uji dari nol, lalu jalankan 17 uji
 ```
 
 GitHub Actions (`.github/workflows/ci.yml`) menjalankan ini otomatis di setiap push ke `development`.
 
-## Yang diuji (16/16 lulus)
+## Yang diuji (17/17 lulus)
 
 1. 20 pelanggan berebut meja yang sama bersamaan → tepat 1 berhasil
 2. Harga & deposit dihitung server dari database
@@ -42,6 +42,7 @@ GitHub Actions (`.github/workflows/ci.yml`) menjalankan ini otomatis di setiap p
 14. Sewa venue: dua persetujuan bersamaan untuk jadwal bentrok → hanya 1 berhasil
 15. Pembatalan melepas kursi; pembayaran yang masuk terlambat → refund otomatis
 16. Tanpa login tidak bisa memesan
+17. Stres: 5 putaran persetujuan sewa bersamaan → selalu tepat 1, tanpa deadlock
 
 ## Konsep penting
 

@@ -279,10 +279,12 @@ test('Stres: 5 putaran persetujuan sewa bersamaan untuk jadwal bentrok → selal
       const r = await rpc(c, 'request_venue_booking', [ctx.space.id, new Date(start.getTime() + i * 1800e3), end, 100, key()]);
       assert.ok(r.ok, r.error);
       reqs.push(r.data.booking_id);
+      await c.end();
     }
     const managers = await Promise.all(reqs.map(() => asUser(ctx.otherStaff)));
     const res = await Promise.all(reqs.map((id, i) => rpc(managers[i], 'partner_respond_venue_request', [id, true, null, 48])));
     assert.equal(res.filter((r) => r.ok).length, 1, JSON.stringify(res.map((r) => r.error)));
     assert.ok(res.filter((r) => !r.ok).every((r) => /SPACE_UNAVAILABLE/.test(r.error)), JSON.stringify(res.map((r) => r.error)));
+    await Promise.all(managers.map((m) => m.end()));
   }
 });

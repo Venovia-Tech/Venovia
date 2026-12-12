@@ -9,7 +9,7 @@
 |---|---|---|
 | 1 | Database + API (Supabase) | Skema & fungsi selesai, teruji lokal (M1). Situs belum tersambung (M2) |
 | 2 | Akun & login | Tabel profil/peran + RLS siap. UI login: M2 |
-| 3 | Ketersediaan & penguncian | **Selesai di server** (M1), 16 uji termasuk rebutan bersamaan |
+| 3 | Ketersediaan & penguncian | **Selesai di server** (M1), 17 uji termasuk rebutan bersamaan |
 | 4 | Payment gateway (Xendit, dipilih 12 Des 2026) | Struktur DB & webhook idempoten selesai. Edge Function + akun sandbox: M4 |
 | 5 | Notifikasi | Antrean notifikasi in-app/email di DB. Pengirim email: M7 |
 | 6 | E-ticket & check-in | **QR aman + fungsi check-in selesai** (M1). Layar pemindai: M3/M5 |
