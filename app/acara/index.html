@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="id">
+<head>
+<!--@head-->
+<title>Tiket Konser, Festival, Olahraga &amp; Pertunjukan — VENOVIA</title>
+<meta name="description" content="Temukan konser, festival, pertandingan, dan pertunjukan. Pilih kursi di peta, lihat pandangan dari kursimu, lalu pesan tiket.">
+<meta property="og:title" content="Acara &amp; Tiket — VENOVIA">
+<link rel="canonical" href="https://venovia-tech.github.io/Venovia/acara/">
+</head>
+<body data-page="acara">
+<!--@header-->
+<main id="main">
+  <section class="page-hero with-img">
+    <div class="bg"><img src="../img/arena-concert.webp" alt="" width="1280" height="853"></div>
+    <div class="container">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="../">Beranda</a><span>/</span><span>Acara &amp; Tiket</span></nav>
+      <span class="eyebrow">C · Acara &amp; tiket</span>
+      <h1>Pilih kursi yang benar-benar kamu mau.</h1>
+      <p class="lead">Konser, festival, pertandingan, dan pertunjukan. Di acara berkursi, kamu bisa melihat pandangan ke panggung dari kursi itu sebelum memesan.</p>
+    </div>
+  </section>
+
+  <section class="section-sm" aria-labelledby="feat-title">
+    <div class="container">
+      <div class="section-head"><div><span class="eyebrow">Sorotan</span><h2 id="feat-title">Acara pilihan</h2></div></div>
+      <div class="grid grid-3" data-featured></div>
+    </div>
+  </section>
+
+  <form class="filter-bar" data-filters aria-label="Filter acara">
+    <div class="container">
+      <div class="filter-row">
+        <div class="field full-sm"><label for="f-q" class="sr-only">Cari</label><input class="input" id="f-q" name="q" type="search" placeholder="Cari artis, acara, atau venue"></div>
+        <div class="field"><label for="f-city" class="sr-only">Kota</label><select class="input" id="f-city" name="city"><option value="">Semua kota</option></select></div>
+        <div class="field"><label for="f-when" class="sr-only">Waktu</label><select class="input" id="f-when" name="when"><option value="">Kapan saja</option><option value="week">7 hari ke depan</option><option value="month">30 hari ke depan</option><option value="date">Pilih tanggal…</option></select></div>
+        <div class="field" data-date-wrap hidden><label for="f-date" class="sr-only">Tanggal</label><input class="input" id="f-date" name="date" type="date"></div>
+        <div class="field"><label for="f-sort" class="sr-only">Urutkan</label><select class="input" id="f-sort" name="sort"><option value="">Tanggal terdekat</option><option value="price">Harga terendah</option></select></div>
+      </div>
+      <div class="chips" data-cats role="group" aria-label="Kategori acara" style="margin-top:12px"></div>
+    </div>
+  </form>
+
+  <section class="container" style="padding-bottom:96px">
+    <div class="results-head"><p aria-live="polite"><b data-count>0</b> acara <span class="muted small" data-summary></span></p><span class="badge demo">Acara demo</span></div>
+    <div class="grid grid-4" data-results></div>
+    <div class="mt-4 card-panel row" style="justify-content:space-between">
+      <div class="stack" style="gap:4px"><b>Penyelenggara acara?</b><span class="muted small">Jual tiket dengan peta kursi dan POV 3D. Komisi hanya dari tiket yang terjual.</span></div>
+      <a class="btn btn-dark" href="../mitra/?aud=eo">Jual tiket di VENOVIA</a>
+    </div>
+  </section>
+</main>
+<!--@footer-->
+<script type="module" src="/src/js/pages/event-list.js"></script>
+</body>
+</html>

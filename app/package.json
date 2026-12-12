@@ -1,0 +1,25 @@
+{
+  "name": "venovia-web",
+  "version": "2.0.0",
+  "private": true,
+  "description": "VENOVIA v2 — platform booking visual: sewa venue, reservasi meja & VIP, tiket acara, dengan pratinjau POV 3D.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node scripts/publish-to-root.mjs",
+    "preview": "vite preview --outDir dist",
+    "test": "node scripts/test-journeys.mjs"
+  },
+  "dependencies": {
+    "@fontsource/inter": "^5.3.1",
+    "@fontsource/plus-jakarta-sans": "^5.3.1",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.63.0",
+    "vite": "^6.4.6"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

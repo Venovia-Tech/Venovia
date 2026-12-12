@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="id">
+<head>
+<!--@head-->
+<title>Reservasi Meja — VENOVIA</title>
+<meta name="description" content="Pilih meja dari denah interaktif, lihat pandangan 3D ke DJ, min. spend, dan kirim permintaan reservasi.">
+</head>
+<body data-page="meja">
+<!--@header-->
+<main id="main">
+  <section class="page-hero with-img" style="padding:48px 0 40px">
+    <div class="bg"><img data-hero-img src="" alt="" width="1280" height="853"></div>
+    <div class="container">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="../">Beranda</a><span>/</span><a href="./">Meja &amp; VIP</a><span>/</span><span data-crumb></span></nav>
+      <div class="row"><span class="badge light" data-type></span><span class="badge pov">Denah + POV 3D</span><span class="badge demo">Venue demo</span></div>
+      <h1 data-name>Memuat…</h1>
+      <p class="lead" data-desc></p>
+      <div class="row small" style="color:#cbd9ea;gap:18px" data-meta></div>
+    </div>
+  </section>
+
+  <section class="section dark" style="padding:40px 0 56px" aria-labelledby="plan-title">
+    <div class="container">
+      <div class="row" style="justify-content:space-between;margin-bottom:18px">
+        <h2 id="plan-title" style="font-size:1.6rem">Pilih meja di denah</h2>
+        <form class="row" data-when aria-label="Tanggal dan jumlah tamu" style="gap:10px">
+          <label class="sr-only" for="w-date">Tanggal</label><input class="input" id="w-date" type="date" name="date" style="width:auto;height:42px">
+          <label class="sr-only" for="w-time">Jam datang</label><select class="input" id="w-time" name="time" style="width:auto;height:42px"></select>
+          <label class="sr-only" for="w-guests">Jumlah tamu</label><select class="input" id="w-guests" name="guests" style="width:auto;height:42px"></select>
+        </form>
+      </div>
+      <div class="pov-split split-plan">
+        <div class="plan-wrap">
+          <div class="chips" data-cats role="group" aria-label="Kategori meja"></div>
+          <div data-plan></div>
+          <div data-legend></div>
+          <p class="xs" style="color:var(--muted-dark)">Tip: gunakan Tab lalu Enter untuk memilih meja dengan keyboard. Ketersediaan adalah simulasi demo.</p>
+        </div>
+        <div class="stack" style="gap:14px">
+          <div data-pov style="min-height:380px"></div>
+          <div class="card-panel tbl-info" data-tinfo aria-live="polite">
+            <p class="muted">Pilih meja di denah untuk melihat detail dan pandangannya.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-sm" aria-labelledby="res-title" id="reservasi">
+    <div class="container">
+      <div class="detail-layout">
+        <div>
+          <h2 id="res-title" style="font-size:1.6rem">Data reservasi</h2>
+          <p class="muted mt-1">Venue mengonfirmasi lewat WhatsApp. Deposit dibayar setelah konfirmasi, lalu dipotong dari tagihanmu malam itu.</p>
+          <form class="stack mt-3" data-res novalidate style="gap:14px">
+            <div class="form-grid">
+              <div class="field"><label for="r-name">Nama pemesan</label><input class="input" id="r-name" name="name" autocomplete="name" data-req="Isi nama pemesan"><span class="err"></span></div>
+              <div class="field"><label for="r-wa">Nomor WhatsApp</label><input class="input" id="r-wa" name="whatsapp" inputmode="tel" autocomplete="tel" placeholder="0812…" data-req="Isi nomor WhatsApp" data-phone><span class="err"></span></div>
+              <div class="field"><label for="r-email">Email</label><input class="input" id="r-email" name="email" type="email" autocomplete="email" data-req="Isi email"><span class="err"></span></div>
+              <div class="field"><label for="r-occ">Acara</label><select class="input" id="r-occ" name="occasion"><option>Malam biasa</option><option>Ulang tahun</option><option>Perayaan kantor</option><option>Bachelor/bachelorette</option><option>Lainnya</option></select></div>
+              <div class="field full"><label for="r-note">Catatan untuk venue (opsional)</label><textarea class="input" id="r-note" name="note" rows="3" placeholder="Mis. minta kue ulang tahun, botol favorit, akses kursi roda"></textarea></div>
+            </div>
+            <label class="check"><input type="checkbox" name="agree" data-req="Centang untuk melanjutkan"><span>Saya memahami ketentuan min. spend &amp; deposit, dan bahwa ini <b>versi demo</b> (permintaan belum dikirim ke venue).<span class="err" style="display:block"></span></span></label>
+            <input type="hidden" name="table">
+            <button class="btn btn-primary" type="submit" style="justify-self:start" data-submit>Kirim permintaan reservasi</button>
+          </form>
+        </div>
+        <aside class="sticky">
+          <div class="booking-card" data-summary>
+            <b>Ringkasan</b>
+            <p class="muted small">Belum ada meja dipilih.</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section soft">
+    <div class="container">
+      <div class="grid grid-3">
+        <div class="card-panel stack"><h3>Aturan rumah</h3><ul class="small muted" style="margin:0;padding-left:18px" data-rules></ul></div>
+        <div class="card-panel stack"><h3>Jam buka</h3><p class="muted small" data-hours></p></div>
+        <div class="card-panel stack"><h3>Galeri</h3><div class="grid" style="grid-template-columns:repeat(3,1fr);gap:8px" data-gal></div></div>
+      </div>
+      <div class="section-head mt-4"><div><span class="eyebrow">Tempat lain</span><h2>Klub &amp; lounge lainnya</h2></div></div>
+      <div class="grid grid-4" data-related></div>
+    </div>
+  </section>
+</main>
+<!--@footer-->
+<script type="module" src="/src/js/pages/club-detail.js"></script>
+</body>
+</html>

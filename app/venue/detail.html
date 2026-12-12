@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="id">
+<head>
+<!--@head-->
+<title>Detail Venue — VENOVIA</title>
+<meta name="description" content="Detail venue: foto, kapasitas, fasilitas, layout, paket harga, tur 3D, dan formulir pengajuan penawaran.">
+</head>
+<body data-page="venue">
+<!--@header-->
+<main id="main">
+  <div class="container" style="padding-top:28px">
+    <nav class="crumbs light" aria-label="Breadcrumb"><a href="../">Beranda</a><span>/</span><a href="./">Sewa Venue</a><span>/</span><span data-crumb>Venue</span></nav>
+    <div class="row" style="justify-content:space-between;align-items:flex-end;margin:14px 0 22px">
+      <div class="stack" style="gap:8px"><h1 style="font-size:clamp(1.9rem,3.6vw,2.8rem)" data-name>Memuat…</h1><div class="row small muted" data-sub></div></div>
+      <div class="row"><button class="btn btn-ghost btn-sm" data-share>Bagikan</button><button class="btn btn-ghost btn-sm fav-text" data-save>Simpan</button></div>
+    </div>
+    <div class="gallery" data-gallery></div>
+  </div>
+
+  <div class="container section-sm">
+    <div class="detail-layout">
+      <div>
+        <div class="facts" data-facts></div>
+        <div class="block mt-4"><h2>Tentang venue</h2><p class="muted" data-desc style="font-size:1.05rem"></p><div class="chips" data-kinds></div></div>
+        <div class="divider"></div>
+        <div class="block"><h2>Fasilitas</h2><ul class="list-check" data-facilities></ul></div>
+        <div class="divider"></div>
+        <div class="block" id="tur-3d">
+          <div class="row" style="justify-content:space-between"><h2>Tur 3D ruangan</h2><span class="badge pov">POV 3D</span></div>
+          <p class="muted">Pilih titik pandang untuk melihat ruangan dari posisi tamu. Seret untuk menoleh.</p>
+          <div class="chips" data-views></div>
+          <div data-pov style="min-height:440px"></div>
+        </div>
+        <div class="divider"></div>
+        <div class="block"><h2>Layout &amp; kapasitas</h2><div class="grid grid-2" style="gap:12px" data-layouts></div></div>
+        <div class="divider"></div>
+        <div class="block"><h2>Paket &amp; harga</h2><div class="stack" data-packages></div><p class="xs muted">Harga demo, belum termasuk pajak &amp; layanan. Harga final dikonfirmasi venue dalam penawaran.</p></div>
+        <div class="divider"></div>
+        <div class="block"><h2>Lokasi</h2><div class="card-panel row" style="justify-content:space-between"><div class="stack" style="gap:4px"><b data-area></b><span class="muted small">Alamat lengkap dibagikan setelah venue menerima permintaan.</span></div><a class="btn btn-ghost btn-sm" data-map target="_blank" rel="noopener">Buka di Google Maps</a></div></div>
+        <div class="divider"></div>
+        <div class="block"><h2>Ketentuan</h2>
+          <div class="grid grid-2" style="gap:12px">
+            <div class="card-panel"><b>Pembayaran</b><p class="muted small mt-1">DP dibayar setelah venue menyetujui penawaran. Pelunasan sesuai kontrak dengan venue.</p></div>
+            <div class="card-panel"><b>Pembatalan</b><p class="muted small mt-1">Mengikuti kebijakan venue, ditampilkan di penawaran sebelum kamu membayar DP.</p></div>
+          </div>
+        </div>
+      </div>
+      <aside class="sticky" aria-label="Ajukan penawaran">
+        <form class="booking-card" data-inquiry novalidate>
+          <div class="price-line"><span class="muted small">mulai</span><span><b data-price></b> <span class="muted small" data-unit></span></span></div>
+          <div class="field"><label for="i-pkg">Paket</label><select class="input" id="i-pkg" name="package"></select></div>
+          <div class="form-grid">
+            <div class="field"><label for="i-date">Tanggal acara</label><input class="input" id="i-date" name="date" type="date" data-req="Pilih tanggal acara"><span class="err"></span></div>
+            <div class="field"><label for="i-guests">Jumlah tamu</label><input class="input" id="i-guests" name="guests" type="number" min="1" data-req="Isi perkiraan jumlah tamu" inputmode="numeric"><span class="err"></span></div>
+          </div>
+          <div class="field"><label for="i-kind">Jenis acara</label><select class="input" id="i-kind" name="kind"></select></div>
+          <div class="field"><label for="i-name">Nama lengkap</label><input class="input" id="i-name" name="name" autocomplete="name" data-req="Isi nama"><span class="err"></span></div>
+          <div class="form-grid">
+            <div class="field"><label for="i-wa">WhatsApp</label><input class="input" id="i-wa" name="whatsapp" inputmode="tel" autocomplete="tel" placeholder="0812…" data-req="Isi nomor WhatsApp" data-phone><span class="err"></span></div>
+            <div class="field"><label for="i-email">Email</label><input class="input" id="i-email" name="email" type="email" autocomplete="email" data-req="Isi email"><span class="err"></span></div>
+          </div>
+          <div class="field"><label for="i-note">Kebutuhan khusus (opsional)</label><textarea class="input" id="i-note" name="note" rows="3" placeholder="Mis. layout banquet, butuh katering halal, akses loading barang"></textarea></div>
+          <label class="check"><input type="checkbox" name="agree" data-req="Centang untuk melanjutkan"><span>Saya mengerti ini <b>versi demo</b>: permintaan belum dikirim ke venue.<span class="err" style="display:block"></span></span></label>
+          <button class="btn btn-primary btn-block" type="submit">Ajukan penawaran</button>
+          <p class="xs muted center">Gratis &amp; tanpa komitmen. Venue biasanya membalas <span data-resp></span>.</p>
+        </form>
+      </aside>
+    </div>
+  </div>
+
+  <section class="section soft"><div class="container"><div class="section-head"><div><span class="eyebrow">Mungkin cocok juga</span><h2>Venue serupa</h2></div></div><div class="grid grid-4" data-related></div></div></section>
+</main>
+<!--@footer-->
+<script type="module" src="/src/js/pages/venue-detail.js"></script>
+</body>
+</html>

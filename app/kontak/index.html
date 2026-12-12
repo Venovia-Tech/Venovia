@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="id">
+<head>
+<!--@head-->
+<title>Kontak VENOVIA</title>
+<meta name="description" content="Hubungi tim VENOVIA untuk bantuan mencari venue, reservasi, tiket, atau kemitraan.">
+<link rel="canonical" href="https://venovia-tech.github.io/Venovia/kontak/">
+</head>
+<body data-page="kontak">
+<!--@header-->
+<main id="main">
+  <section class="section-sm">
+    <div class="container">
+      <nav class="crumbs" aria-label="Breadcrumb" style="color:var(--muted)"><a href="../">Beranda</a><span>/</span><span>Kontak</span></nav>
+      <div class="detail-layout mt-2">
+        <div>
+          <span class="eyebrow">Kontak</span>
+          <h1 style="font-size:clamp(2rem,4vw,3rem)">Ada yang bisa kami bantu?</h1>
+          <p class="muted mt-1">Ceritakan kebutuhanmu. Versi demo: pesan disimpan di browser ini saja, belum terkirim ke tim.</p>
+          <form class="stack mt-3" data-form novalidate style="gap:14px">
+            <div class="form-grid">
+              <div class="field"><label for="k-topic">Topik</label><select class="input" id="k-topic" name="topic"><option value="venue">Mencari venue</option><option value="meja">Reservasi meja &amp; VIP</option><option value="acara">Tiket acara</option><option value="mitra">Kemitraan</option><option value="lain">Lainnya</option></select></div>
+              <div class="field"><label for="k-name">Nama</label><input class="input" id="k-name" name="name" autocomplete="name" data-req="Isi nama"><span class="err"></span></div>
+              <div class="field"><label for="k-email">Email</label><input class="input" id="k-email" name="email" type="email" autocomplete="email" data-req="Isi email"><span class="err"></span></div>
+              <div class="field"><label for="k-wa">WhatsApp (opsional)</label><input class="input" id="k-wa" name="whatsapp" inputmode="tel" autocomplete="tel" placeholder="0812…" data-phone><span class="err"></span></div>
+              <div class="field full"><label for="k-msg">Pesan</label><textarea class="input" id="k-msg" name="message" rows="5" data-req="Tulis pesanmu"></textarea><span class="err"></span></div>
+            </div>
+            <button class="btn btn-primary" type="submit" style="justify-self:start">Kirim pesan</button>
+          </form>
+        </div>
+        <aside class="sticky"><div class="booking-card">
+          <b>Kontak langsung</b>
+          <div data-direct></div>
+          <div class="sum-row"><span class="muted">Jam layanan</span><b>Setiap hari, 10.00–22.00</b></div>
+          <div class="sum-row"><span class="muted">Kantor</span><b>Jakarta</b></div>
+          <a class="arrow-link" href="../mitra/#daftar">Daftar sebagai mitra</a>
+        </div></aside>
+      </div>
+    </div>
+  </section>
+</main>
+<!--@footer-->
+<script type="module" src="/src/js/pages/contact.js"></script>
+</body>
+</html>

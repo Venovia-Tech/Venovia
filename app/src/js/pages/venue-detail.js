@@ -1,0 +1,119 @@
+import { $, $$, esc, img, url, params, rupiah, rupiahShort, num, todayISO, refCode, store, fmtDate } from '../core/util.js';
+import { lightbox, modal, toast, validate, formData, demoNote, observeReveal } from '../core/ui.js';
+import { ICON } from '../core/icons.js';
+import { VENUES, findVenue, venueTypeLabel, EVENT_KINDS } from '../data/venues.js';
+import { CLUBS } from '../data/clubs.js';
+import { SEATMAPS } from '../data/events.js';
+import { venueCard } from '../components/cards.js';
+import { mountPov, whenVisible } from '../components/pov.js';
+
+const v = findVenue(params().id) || VENUES[0];
+document.title = `${v.name} — Sewa venue di ${v.city} | VENOVIA`;
+document.querySelector('meta[name="description"]').content = `${v.name}, ${venueTypeLabel(v.type)} di ${v.area}. Kapasitas hingga ${num(v.standing)} tamu, mulai ${rupiahShort(v.priceFrom)} ${v.priceUnit}. Lihat tur 3D dan ajukan penawaran.`;
+
+$('[data-crumb]').textContent = v.name;
+$('[data-name]').textContent = v.name;
+$('[data-sub]').innerHTML = [venueTypeLabel(v.type), v.area, `${num(v.seated)} duduk · ${num(v.standing)} berdiri`, `Membalas ${v.response}`].map((s) => `<span>${esc(s)}</span>`).join('<span>·</span>');
+
+// Galeri
+const pics = v.gallery.map((g, i) => ({ src: img(g), alt: `${v.name}, foto ${i + 1} (ilustrasi)` }));
+$('[data-gallery]').innerHTML = v.gallery.slice(0, 5).map((g, i) => `<button data-i="${i}" aria-label="Buka foto ${i + 1}"><img src="${img(g, i ? 'sm' : '')}" alt="${esc(pics[i].alt)}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} width="1280" height="853"></button>`).join('') +
+  `<button class="btn btn-white btn-sm all" data-i="0">${ICON.grid} Lihat ${pics.length} foto</button>`;
+$('[data-gallery]').addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (b) lightbox(pics, +b.dataset.i); });
+
+// Fakta
+$('[data-facts]').innerHTML = [[num(v.seated), 'Tamu duduk'], [num(v.standing), 'Tamu berdiri'], [num(v.sizeM2) + ' m²', 'Luas'], [v.response, 'Waktu respons']].map(([b, s]) => `<div class="fact"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+$('[data-desc]').textContent = v.desc;
+$('[data-kinds]').innerHTML = v.kinds.map((k) => `<span class="chip" style="pointer-events:none">${esc(k)}</span>`).join('');
+$('[data-facilities]').innerHTML = v.facilities.map((f) => `<li>${esc(f)}</li>`).join('');
+$('[data-layouts]').innerHTML = v.layouts.map(([l, c]) => `<div class="card-panel row" style="justify-content:space-between;padding:16px 18px"><span>${esc(l)}</span><b>${num(c)} ${l.startsWith('Pameran') ? 'booth' : 'tamu'}</b></div>`).join('');
+$('[data-packages]').innerHTML = v.packages.map(([l, p]) => `<div class="card-panel row" style="justify-content:space-between;padding:16px 18px"><span>${esc(l)}</span><b>${rupiah(p)}</b></div>`).join('');
+$('[data-area]').textContent = `${v.area}`;
+$('[data-map]').href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.area)}`;
+$('[data-price]').textContent = rupiahShort(v.priceFrom);
+$('[data-unit]').textContent = v.priceUnit;
+$('[data-resp]').textContent = v.response.replace('<', 'dalam kurang dari');
+
+// Form penawaran
+const form = $('[data-inquiry]');
+$('#i-pkg').innerHTML = v.packages.map(([l, p]) => `<option value="${esc(l)}">${esc(l)} · ${rupiahShort(p)}</option>`).join('');
+$('#i-kind').innerHTML = [...new Set([...v.kinds, ...EVENT_KINDS])].map((k) => `<option>${esc(k)}</option>`).join('');
+$('#i-date').min = todayISO(1);
+const p0 = params();
+if (p0.date) $('#i-date').value = p0.date;
+if (p0.guests) $('#i-guests').value = p0.guests;
+$('#i-guests').max = v.standing;
+
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (!validate(form)) return;
+  const d = formData(form);
+  if (+d.guests > v.standing) { toast(`Kapasitas maksimal ${num(v.standing)} tamu`); return; }
+  const code = refCode('VNU');
+  store.addActivity({ type: 'venue', code, title: v.name, detail: `${d.package} · ${fmtDate(d.date)} · ${d.guests} tamu`, link: `venue/detail.html?id=${v.id}`, status: 'Demo — belum dikirim' });
+  modal(`<div class="success-ic">${ICON.check}</div>
+    <h2 style="font-size:1.5rem">Permintaan penawaran dibuat (demo)</h2>
+    <p class="muted">Pada versi live, permintaan ini dikirim ke <b>${esc(v.name)}</b>. Venue membalas lewat WhatsApp dan email dengan penawaran harga. DP baru dibayar setelah kamu setuju.</p>
+    <div><span class="xs muted">Kode referensi</span><br><span class="ref-code">${code}</span></div>
+    <div class="card-panel stack" style="gap:6px;padding:16px">
+      <div class="sum-row"><span>Paket</span><b>${esc(d.package)}</b></div>
+      <div class="sum-row"><span>Tanggal</span><b>${fmtDate(d.date)}</b></div>
+      <div class="sum-row"><span>Tamu</span><b>${num(d.guests)} · ${esc(d.kind)}</b></div>
+      <div class="sum-row"><span>Kontak</span><b>${esc(d.name)} · ${esc(d.whatsapp)}</b></div>
+    </div>
+    ${demoNote('Permintaan ini')}
+    <div class="row"><a class="btn btn-primary" href="${url('saya/')}">Lihat aktivitas saya</a><button class="btn btn-ghost" data-close>Tutup</button></div>`);
+  form.reset();
+  $('#i-pkg').selectedIndex = 0;
+});
+
+$('[data-share]').addEventListener('click', async () => {
+  try { if (navigator.share) await navigator.share({ title: v.name, url: location.href }); else { await navigator.clipboard.writeText(location.href); toast('Tautan disalin'); } } catch { /* dibatalkan */ }
+});
+const saveBtn = $('[data-save]');
+const paintSave = () => (saveBtn.textContent = store.isFav(v.id) ? '♥ Tersimpan' : 'Simpan');
+paintSave();
+saveBtn.addEventListener('click', () => { const on = store.toggleFav(v.id); paintSave(); toast(on ? 'Disimpan ke favorit' : 'Dihapus dari favorit'); });
+
+// Venue serupa
+const related = VENUES.filter((x) => x.id !== v.id).sort((a, b) => (b.type === v.type) - (a.type === v.type) || (b.city === v.city) - (a.city === v.city)).slice(0, 4);
+$('[data-related]').innerHTML = related.map(venueCard).join('');
+observeReveal();
+
+// Tur 3D
+const holder = $('[data-pov]');
+const viewsWrap = $('[data-views]');
+whenVisible(holder, async () => {
+  let views;
+  const pov = await mountPov(holder, {
+    build: (s) => {
+      if (v.pov === 'stadium') {
+        const map = SEATMAPS.stadium, w = s.buildStadium(map, { court: v.type === 'stadium' && v.id.includes('arena') });
+        const ids = ['TIM-A13', 'BAR-E13', 'UTA-A7', 'TIM-E2'];
+        const names = ['Tribun VIP tengah, baris depan', 'Tribun seberang, baris atas', 'Tribun ujung lapangan', 'Pojok tribun VIP'];
+        views = ids.map((id, i) => ({ id, label: names[i], ...w.eyeFor(id) })).filter((x) => x.eye);
+        return w;
+      }
+      if (v.pov === 'concert') {
+        const w = s.buildConcert(SEATMAPS.arena);
+        const fa = SEATMAPS.arena.sections[0];
+        views = [{ id: 'ga', label: 'Area festival depan', ...w.eyeForGA(fa) }, { id: 'A1-A5', label: 'VIP duduk', ...w.eyeFor('A1-A5') }, { id: 'C2-F7', label: 'Tribun belakang', ...w.eyeFor('C2-F7') }];
+        return w;
+      }
+      if (v.pov === 'club') {
+        const club = CLUBS.find((c) => c.type === (v.type === 'outdoor' ? 'rooftop' : 'lounge'));
+        const w = s.buildClub(club);
+        views = club.plan.tables.filter((t, i) => i % 4 === 0).slice(0, 4).map((t) => ({ id: t.id, label: `Area ${t.id}`, ...w.eyeFor(t) }));
+        return w;
+      }
+      const w = s.buildBallroom({ layout: 'banquet' });
+      views = w.views;
+      return w;
+    },
+  });
+  if (!pov) return;
+  viewsWrap.innerHTML = views.map((x, i) => `<button class="chip" data-v="${i}" aria-pressed="${i === 0}">${esc(x.label)}</button>`).join('');
+  const go = (i) => { pov.go(views[i]); pov.info(`<b>${esc(views[i].label)}</b>${views[i].sub ? ' · ' + esc(views[i].sub) : ''}`); $$('.chip', viewsWrap).forEach((c) => c.setAttribute('aria-pressed', String(+c.dataset.v === i))); };
+  viewsWrap.addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (b) go(+b.dataset.v); });
+  setTimeout(() => go(v.pov === 'ballroom' ? 1 : 0), 300);
+});

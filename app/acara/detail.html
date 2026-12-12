@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="id">
+<head>
+<!--@head-->
+<title>Detail Acara — VENOVIA</title>
+<meta name="description" content="Detail acara, kategori tiket, peta kursi, dan pandangan dari kursi.">
+</head>
+<body data-page="acara">
+<!--@header-->
+<main id="main">
+  <section class="page-hero with-img" style="padding:48px 0 40px">
+    <div class="bg"><img data-hero-img src="" alt="" width="1280" height="853"></div>
+    <div class="container">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="../">Beranda</a><span>/</span><a href="./">Acara &amp; Tiket</a><span>/</span><span data-crumb></span></nav>
+      <div class="row"><span class="badge light" data-cat></span><span class="badge demo">Acara demo</span></div>
+      <h1 data-title>Memuat…</h1>
+      <p class="lead" data-artist></p>
+      <div class="row small" style="color:#cbd9ea;gap:18px" data-meta></div>
+    </div>
+  </section>
+
+  <section class="section-sm">
+    <div class="container detail-layout">
+      <div class="stack" style="gap:36px">
+        <div class="stack">
+          <h2 style="font-size:1.5rem">Tentang acara</h2>
+          <p class="muted" data-desc></p>
+          <div class="facts" data-facts></div>
+        </div>
+
+        <div class="stack" id="tiket">
+          <h2 style="font-size:1.5rem">Pilih tiket</h2>
+          <p class="muted small" data-tip></p>
+          <div class="stack" style="gap:10px" data-tickets></div>
+        </div>
+      </div>
+      <aside class="sticky">
+        <div class="booking-card" data-summary aria-live="polite"></div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section dark" style="padding:48px 0 64px" data-map-section aria-labelledby="map-title">
+    <div class="container">
+      <div class="row" style="justify-content:space-between;margin-bottom:18px">
+        <div><span class="eyebrow" style="color:var(--glow)">Lihat dari kursi</span><h2 id="map-title" style="font-size:1.6rem;color:#fff" data-map-title>Peta kursi &amp; pandangan 3D</h2></div>
+        <span class="badge pov">Dihitung dari posisi kursi</span>
+      </div>
+      <div class="pov-split split-plan">
+        <div class="plan-wrap" data-map-wrap>
+          <div data-map></div>
+          <div class="legend" data-map-legend></div>
+          <p class="xs" style="color:var(--muted-dark)">Klik kursi untuk memilih (maks. 8 tiket per pesanan) dan melihat pandangannya. Kursi terjual adalah simulasi demo.</p>
+        </div>
+        <div class="stack" style="gap:14px">
+          <div data-pov style="min-height:380px"></div>
+          <div class="card-panel tbl-info" data-seat-info><p class="muted">Pilih kursi atau area untuk melihat pandangannya.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section soft">
+    <div class="container">
+      <div class="grid grid-3">
+        <div class="card-panel stack"><h3>Ketentuan tiket</h3><ul class="small muted" style="margin:0;padding-left:18px">
+          <li>E-ticket dikirim setelah pembayaran terverifikasi (versi live).</li><li>Satu e-ticket untuk satu orang, nama sesuai identitas.</li><li>Tiket tidak dapat dikembalikan kecuali acara dibatalkan.</li><li>Ikuti aturan usia &amp; barang bawaan dari penyelenggara.</li></ul></div>
+        <div class="card-panel stack"><h3>Lokasi</h3><p class="muted small" data-loc></p><a class="arrow-link" data-maps target="_blank" rel="noopener">Buka di Google Maps</a></div>
+        <div class="card-panel stack"><h3>Penyelenggara</h3><p class="muted small" data-org></p><a class="arrow-link" href="../kontak/?topik=acara">Tanya soal acara ini</a></div>
+      </div>
+      <div class="section-head mt-4"><div><span class="eyebrow">Acara lain</span><h2>Mungkin kamu suka</h2></div></div>
+      <div class="grid grid-4" data-related></div>
+    </div>
+  </section>
+</main>
+<!--@footer-->
+<script type="module" src="/src/js/pages/event-detail.js"></script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+import { $, $$, esc, params, setParams, todayISO, fmtDate } from '../core/util.js';
+import { observeReveal } from '../core/ui.js';
+import { CLUBS, CLUB_TYPES, tableStatus } from '../data/clubs.js';
+import { CITIES } from '../data/cities.js';
+import { clubCard, emptyState } from '../components/cards.js';
+
+const form = $('[data-filters]');
+$('#f-city').insertAdjacentHTML('beforeend', CITIES.filter((c) => CLUBS.some((x) => x.city === c.id)).map((c) => `<option>${esc(c.id)}</option>`).join(''));
+$('#f-date').min = todayISO();
+const typeWrap = $('[data-types]');
+typeWrap.innerHTML = [['', 'Semua'], ...CLUB_TYPES.map((t) => [t.id, t.label])].map(([id, l]) => `<button type="button" class="chip" data-type="${id}" aria-pressed="false">${esc(l)}</button>`).join('');
+
+const p = params();
+let type = p.type || '';
+['q', 'city', 'date', 'guests', 'budget'].forEach((k) => p[k] && form.elements[k] && (form.elements[k].value = p[k]));
+if (!form.elements.date.value) form.elements.date.value = todayISO();
+
+function render() {
+  const f = Object.fromEntries(new FormData(form));
+  const q = (f.q || '').toLowerCase();
+  const g = +f.guests || 0, budget = +f.budget || 0;
+  const date = f.date || todayISO();
+  const list = CLUBS.map((c) => {
+    const fit = c.plan.tables.filter((t) => (!g || t.cap >= g) && (!budget || t.min <= budget) && tableStatus(c.id, t.id, date) !== 'booked');
+    return { c, fit };
+  }).filter(({ c, fit }) =>
+    (!q || `${c.name} ${c.area} ${c.music}`.toLowerCase().includes(q)) &&
+    (!f.city || c.city === f.city) && (!type || c.type === type) && fit.length);
+  $$('[data-type]', typeWrap).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.type === type)));
+  $('[data-count]').textContent = list.length;
+  $('[data-summary]').textContent = `meja tersedia ${fmtDate(date)}${g ? ` untuk ${g} orang` : ''}`;
+  $('[data-results]').innerHTML = list.length
+    ? list.map(({ c, fit }) => clubCard(c, { query: `&date=${date}${g ? '&guests=' + g : ''}`, extra: `<div class="meta mt-1"><span class="badge ok">${fit.length} meja cocok tersedia</span></div>` })).join('')
+    : emptyState('Tidak ada meja yang cocok di tanggal ini');
+  observeReveal($('[data-results]'));
+  setParams({ ...f, type });
+}
+form.addEventListener('input', render);
+form.addEventListener('submit', (e) => { e.preventDefault(); render(); });
+typeWrap.addEventListener('click', (e) => { const b = e.target.closest('[data-type]'); if (b) { type = b.dataset.type; render(); } });
+$('[data-results]').addEventListener('click', (e) => { if (e.target.closest('[data-reset]')) { form.reset(); form.elements.date.value = todayISO(); type = ''; render(); } });
+render();

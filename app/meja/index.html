@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="id">
+<head>
+<!--@head-->
+<title>Reservasi Meja & VIP: Klub, Lounge, Bar, Rooftop — VENOVIA</title>
+<meta name="description" content="Pesan meja reguler atau VIP booth di klub, lounge, bar, dan rooftop. Pilih dari denah, lihat min. spend, dan pandangan 3D dari meja ke DJ sebelum reservasi.">
+<meta property="og:title" content="Meja & VIP — VENOVIA">
+<link rel="canonical" href="https://venovia-tech.github.io/Venovia/meja/">
+</head>
+<body data-page="meja">
+<!--@header-->
+<main id="main">
+  <section class="page-hero with-img">
+    <div class="bg"><img src="../img/club-main.webp" alt="" width="1280" height="853"></div>
+    <div class="container">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="../">Beranda</a><span>/</span><span>Meja &amp; VIP</span></nav>
+      <span class="eyebrow">B · Meja &amp; VIP</span>
+      <h1>Pilih mejamu dari denah, bukan dari tebakan.</h1>
+      <p class="lead">Klub, lounge, bar, dan rooftop dengan denah interaktif. Lihat min. spend, kapasitas, dan pandangan dari setiap meja ke DJ atau panggung.</p>
+    </div>
+  </section>
+
+  <form class="filter-bar" data-filters aria-label="Filter tempat">
+    <div class="container">
+      <div class="filter-row">
+        <div class="field full-sm"><label for="f-q" class="sr-only">Cari</label><input class="input" id="f-q" name="q" type="search" placeholder="Cari klub, lounge, musik"></div>
+        <div class="field"><label for="f-city" class="sr-only">Kota</label><select class="input" id="f-city" name="city"><option value="">Semua kota</option></select></div>
+        <div class="field"><label for="f-date" class="sr-only">Tanggal</label><input class="input" id="f-date" name="date" type="date"></div>
+        <div class="field"><label for="f-guests" class="sr-only">Jumlah tamu</label><input class="input" id="f-guests" name="guests" type="number" min="1" max="20" placeholder="Jumlah tamu" inputmode="numeric"></div>
+        <div class="field"><label for="f-budget" class="sr-only">Budget</label><select class="input" id="f-budget" name="budget"><option value="">Semua budget</option><option value="1500000">≤ Rp1,5 jt</option><option value="3000000">≤ Rp3 jt</option><option value="6000000">≤ Rp6 jt</option></select></div>
+      </div>
+      <div class="chips" data-types role="group" aria-label="Jenis tempat" style="margin-top:12px"></div>
+    </div>
+  </form>
+
+  <section class="container" style="padding-bottom:40px">
+    <div class="results-head"><p aria-live="polite"><b data-count>0</b> tempat · <span class="muted small" data-summary></span></p><span class="badge demo">Data demo</span></div>
+    <div class="grid grid-4" data-results></div>
+  </section>
+
+  <section class="section soft">
+    <div class="container grid grid-3">
+      <div class="stack"><span class="eyebrow">Min. spend itu apa?</span><h3>Bukan biaya meja.</h3><p class="muted">Min. spend adalah jumlah minimal pesanan makanan &amp; minuman di meja itu. Mejanya gratis selama pesananmu mencapai angka tersebut.</p></div>
+      <div class="stack"><span class="eyebrow">Deposit</span><h3>Menahan meja untukmu.</h3><p class="muted">Setelah venue mengonfirmasi, kamu membayar deposit (umumnya 50% min. spend). Deposit dipotong dari tagihan di malam itu.</p></div>
+      <div class="stack"><span class="eyebrow">Biaya tambahan</span><h3>Pajak &amp; layanan.</h3><p class="muted">Pajak dan service charge venue (umumnya 15–21%) ditambahkan di tagihan akhir. Kami tampilkan perkiraannya di halaman meja.</p></div>
+    </div>
+  </section>
+</main>
+<!--@footer-->
+<script type="module" src="/src/js/pages/club-list.js"></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="id">
+<head>
+<!--@head-->
+<title>Aktivitas Saya — VENOVIA</title>
+<meta name="description" content="Permintaan, reservasi, pesanan demo, dan favorit yang tersimpan di perangkat ini.">
+<meta name="robots" content="noindex">
+</head>
+<body data-page="saya">
+<!--@header-->
+<main id="main">
+  <section class="section-sm">
+    <div class="container">
+      <nav class="crumbs" aria-label="Breadcrumb" style="color:var(--muted)"><a href="../">Beranda</a><span>/</span><span>Aktivitas saya</span></nav>
+      <div class="row mt-2" style="justify-content:space-between">
+        <h1 style="font-size:clamp(2rem,4vw,2.8rem)">Aktivitas saya</h1>
+        <button class="btn btn-ghost btn-sm" data-clear>Hapus data di perangkat ini</button>
+      </div>
+      <div class="notice mt-2"><b>Tanpa akun (versi demo).</b> Daftar ini hanya tersimpan di browser perangkat ini. Tidak ada yang dikirim ke venue, klub, atau penyelenggara, dan tidak ada pembayaran.</div>
+      <h2 class="mt-4" style="font-size:1.4rem">Permintaan &amp; pesanan</h2>
+      <div class="stack mt-2" style="gap:10px" data-acts aria-live="polite"></div>
+      <h2 class="mt-4" style="font-size:1.4rem">Favorit</h2>
+      <div class="grid grid-4 mt-2" data-favs></div>
+    </div>
+  </section>
+</main>
+<!--@footer-->
+<script type="module" src="/src/js/pages/me.js"></script>
+</body>
+</html>

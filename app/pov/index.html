@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="id">
+<head>
+<!--@head-->
+<title>POV 3D: Lihat dari Meja atau Kursimu — VENOVIA</title>
+<meta name="description" content="Coba pratinjau 3D dari meja VIP klub, kursi konser, tribun stadion, dan ballroom. Pandangan dihitung dari denah, bukan gambar dekoratif.">
+<meta property="og:title" content="POV 3D — VENOVIA">
+<link rel="canonical" href="https://venovia-tech.github.io/Venovia/pov/">
+</head>
+<body data-page="pov">
+<!--@header-->
+<main id="main">
+  <section class="section dark" style="padding:56px 0" aria-labelledby="pov-title">
+    <div class="container">
+      <div class="row" style="justify-content:space-between;align-items:end;margin-bottom:22px">
+        <div style="max-width:640px">
+          <span class="eyebrow" style="color:var(--glow)">POV 3D</span>
+          <h1 id="pov-title" style="color:#fff;font-size:clamp(2rem,4vw,3.2rem)">Duduk dulu di tempatmu, sebelum memesan.</h1>
+          <p class="lead" style="color:#c3d2e4">Pilih jenis tempat, lalu titik pandang. Kamera ditempatkan di posisi meja atau kursi berdasarkan denah, setinggi mata orang duduk atau berdiri.</p>
+        </div>
+        <span class="badge demo">Ilustrasi demo</span>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Jenis tempat" data-scenes style="border-color:var(--line-dark)"></div>
+      <div class="pov-split split-wide">
+        <div data-pov style="min-height:520px"></div>
+        <div class="stack" style="gap:14px">
+          <div class="pov-pick" data-views aria-label="Titik pandang"></div>
+          <div class="card-panel stack" style="gap:8px"><b style="color:#fff" data-scene-title></b><p class="small" style="color:var(--muted-dark);margin:0" data-scene-desc></p><a class="btn btn-glow btn-sm" style="justify-self:start" data-scene-cta></a></div>
+        </div>
+      </div>
+      <p class="xs mt-2" style="color:var(--muted-dark)">Kontrol: seret untuk menoleh · gulir atau cubit untuk zoom · tombol panah untuk menoleh · tombol ⟲ untuk menghadap panggung lagi.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head"><div><span class="eyebrow">Jujur soal 3D</span><h2>Apa yang nyata, apa yang ilustrasi</h2></div></div>
+      <div class="grid grid-3">
+        <div class="card-panel stack"><h3>Dihitung dari denah</h3><p class="muted small">Posisi kamera, jarak ke panggung, dan sudut pandang diambil dari koordinat meja atau kursi yang sama dengan denah 2D. Pindah meja, pandangan ikut berubah.</p></div>
+        <div class="card-panel stack"><h3>Tampilan ruangan masih ilustrasi</h3><p class="muted small">Dinding, lampu, dan penonton adalah model 3D umum, bukan pemindaian venue. Venue di versi demo ini fiktif.</p></div>
+        <div class="card-panel stack"><h3>Versi live</h3><p class="muted small">Mitra mengunggah denah asli dan foto 360° dari beberapa titik. Pratinjau 3D dikalibrasi dengan foto tersebut sebelum ditayangkan.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+<!--@footer-->
+<script type="module" src="/src/js/pages/pov.js"></script>
+</body>
+</html>
