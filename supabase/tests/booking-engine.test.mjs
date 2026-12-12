@@ -268,3 +268,21 @@ test('Tanpa login tidak bisa memesan', async () => {
   assert.equal(r.ok, false);
   assert.match(r.error, /permission denied/);
 });
+
+test('Stres: 5 putaran persetujuan sewa bersamaan untuk jadwal bentrok → selalu tepat 1, tanpa deadlock', async () => {
+  for (let round = 0; round < 5; round++) {
+    const start = new Date(Date.now() + (60 + round) * 86400e3); start.setUTCHours(1, 0, 0, 0);
+    const end = new Date(start.getTime() + 8 * 3600e3);
+    const reqs = [];
+    for (let i = 0; i < 4; i++) {
+      const c = await asUser(await createUser(su));
+      const r = await rpc(c, 'request_venue_booking', [ctx.space.id, new Date(start.getTime() + i * 1800e3), end, 100, key()]);
+      assert.ok(r.ok, r.error);
+      reqs.push(r.data.booking_id);
+    }
+    const managers = await Promise.all(reqs.map(() => asUser(ctx.otherStaff)));
+    const res = await Promise.all(reqs.map((id, i) => rpc(managers[i], 'partner_respond_venue_request', [id, true, null, 48])));
+    assert.equal(res.filter((r) => r.ok).length, 1, JSON.stringify(res.map((r) => r.error)));
+    assert.ok(res.filter((r) => !r.ok).every((r) => /SPACE_UNAVAILABLE/.test(r.error)), JSON.stringify(res.map((r) => r.error)));
+  }
+});

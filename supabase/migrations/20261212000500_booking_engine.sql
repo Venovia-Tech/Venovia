@@ -445,6 +445,9 @@ begin
   select * into b from public.bookings where id = p_booking;
   select * into sp from public.venue_spaces where id = b.space_id;
   v_period := public._space_period(sp, b.starts_at, b.ends_at);
+  -- Serialkan penahanan per ruang. Tanpa ini, dua insert yang bentrok pada exclusion constraint
+  -- bisa saling menunggu (deadlock) alih-alih salah satunya ditolak dengan rapi.
+  perform pg_advisory_xact_lock(hashtextextended('venovia:space:' || sp.id::text, 0));
   for r in select h.booking_id from public.inventory_holds h where h.kind = 'space' and h.space_id = sp.id
            and h.state = 'active' and h.expires_at <= now() and h.period && v_period
   loop perform public._expire_booking_if_due(r.booking_id); end loop;
