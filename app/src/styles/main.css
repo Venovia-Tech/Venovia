@@ -292,7 +292,7 @@ textarea.input { height: auto; min-height: 96px; padding: 12px 14px; resize: ver
 .filter-bar { position: sticky; top: var(--header-h); z-index: 20; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); padding: 14px 0; }
 .filter-row { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr auto; gap: 10px; }
 .results-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin: 28px 0 20px; flex-wrap: wrap; }
-.empty { text-align: center; padding: 64px 16px; border: 1px dashed var(--line); border-radius: var(--r-lg); color: var(--muted); display: grid; gap: 12px; justify-items: center; }
+.empty:not(.dp-btn) { text-align: center; padding: 64px 16px; border: 1px dashed var(--line); border-radius: var(--r-lg); color: var(--muted); display: grid; gap: 12px; justify-items: center; }
 
 /* ---------- Category / pillar cards ---------- */
 .pillar { position: relative; border-radius: var(--r-lg); overflow: hidden; min-height: 440px; display: flex; align-items: flex-end; color: #fff; isolation: isolate; }
@@ -680,6 +680,10 @@ textarea.input { height: auto; min-height: 96px; padding: 12px 14px; resize: ver
   .when-bar .field:first-child { grid-column: 1 / -1; }
   .plan-side [data-tinfo] { order: -1; }
   .pov-box { min-height: 0; }
+  /* 3D yang sudah dibuka tetap butuh tinggi (tanpa ini kanvas runtuh jadi 2px di HP) */
+  .pov-box.pov-viewport, .pov-home.pov-viewport { min-height: 340px; }
+  /* filter setinggi ±460px tidak boleh menempel di HP: hasil pencarian tertutup */
+  .filter-bar { position: static; }
   .sticky-cta { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 46; gap: 12px; align-items: center; justify-content: space-between; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: rgba(255,255,255,0.98); border-top: 1px solid var(--line); box-shadow: 0 -8px 24px rgba(8,19,31,0.08); }
   .sticky-cta > div { display: grid; min-width: 0; }
   .sticky-cta b { font-family: var(--font-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
