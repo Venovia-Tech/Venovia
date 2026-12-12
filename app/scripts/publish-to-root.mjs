@@ -10,7 +10,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const dist = resolve(here, '..', 'dist');
 const root = resolve(here, '..', '..');
 const manifestPath = join(root, '.published.json');
-const PROTECTED = new Set(['app', 'legacy', 'docs', '.git', '.github', 'README.md', '.gitignore', '.published.json']);
+const PROTECTED = new Set(['app', 'legacy', 'docs', 'supabase', '.git', '.github', 'README.md', '.gitignore', '.published.json']);
 
 if (!existsSync(join(dist, 'index.html'))) { console.error('dist/ belum ada. Jalankan "vite build" dulu.'); process.exit(1); }
 

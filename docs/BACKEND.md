@@ -1,4 +1,25 @@
-# Integrasi backend yang masih diperlukan
+# Integrasi backend
+
+> **Update 12 Des 2026 (branch `development`)** — Milestone 1 sudah dibangun: skema database lengkap,
+> mesin booking anti-dobel, RLS, pembayaran (struktur Xendit), komisi, QR aman, check-in.
+> Kode & cara uji: [`supabase/README.md`](../supabase/README.md). Belum diterapkan ke Supabase dan situs belum tersambung.
+> Tabel di bawah = rencana awal; kolom "Status" menunjukkan posisi sekarang.
+
+| # | Integrasi | Status |
+|---|---|---|
+| 1 | Database + API (Supabase) | Skema & fungsi selesai, teruji lokal (M1). Situs belum tersambung (M2) |
+| 2 | Akun & login | Tabel profil/peran + RLS siap. UI login: M2 |
+| 3 | Ketersediaan & penguncian | **Selesai di server** (M1), 16 uji termasuk rebutan bersamaan |
+| 4 | Payment gateway (Xendit, dipilih 12 Des 2026) | Struktur DB & webhook idempoten selesai. Edge Function + akun sandbox: M4 |
+| 5 | Notifikasi | Antrean notifikasi in-app/email di DB. Pengirim email: M7 |
+| 6 | E-ticket & check-in | **QR aman + fungsi check-in selesai** (M1). Layar pemindai: M3/M5 |
+| 7 | Dasbor mitra | Fungsi & RLS siap. UI: M5 |
+| 8 | Panel admin | Fungsi verifikasi/moderasi/peran siap. UI: M6 |
+| 9–11 | Aset 3D asli, analitik, legal | Belum |
+
+---
+
+## Rencana awal (v2)
 
 Versi v2 saat ini adalah **frontend demo**. Semua permintaan, reservasi, dan pesanan hanya disimpan di
 browser pengguna (`localStorage`) dan selalu diberi label "demo". Tidak ada server, database, atau pembayaran.

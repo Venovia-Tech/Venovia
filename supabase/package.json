@@ -1,0 +1,14 @@
+{
+  "name": "venovia-backend",
+  "private": true,
+  "type": "module",
+  "description": "Database & mesin booking VENOVIA (Supabase/PostgreSQL) + tes otomatis",
+  "scripts": {
+    "seed:build": "node dev/build-seed.mjs",
+    "db:reset": "bash tests/apply.sh",
+    "test": "bash tests/apply.sh && node --test --test-concurrency=1 --test-reporter=spec tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "pg": "^8.13.1"
+  }
+}
