@@ -42,7 +42,7 @@ async function test(name, vp, fn) {
 const expect = (cond, msg) => { if (!cond) throw new Error(msg); };
 const shot = (page, n) => page.screenshot({ path: resolve(out, n + '.png') });
 
-const PAGES = ['', 'venue/', 'venue/detail.html?id=aurelia-grand-ballroom', 'meja/', 'meja/detail.html?id=obsidian-club', 'acara/', 'acara/detail.html?id=neon-tide-tour', 'acara/checkout.html', 'pov/', 'mitra/', 'tentang/', 'kontak/', 'saya/'];
+const PAGES = ['', 'venue/', 'venue/detail.html?id=aurelia-grand-ballroom', 'meja/', 'meja/detail.html?id=obsidian-club', 'acara/', 'acara/detail.html?id=neon-tide-tour', 'acara/checkout.html', 'pov/', 'mitra/', 'tentang/', 'kontak/', 'saya/', 'masuk/'];
 
 for (const vp of ['desktop', 'mobile']) {
   // 1) Semua halaman terbuka tanpa error, punya <h1> dan judul
@@ -66,6 +66,20 @@ await test('Beranda: cari Meja & VIP → hasil pencarian', 'desktop', async (pag
   await page.click('[data-search] button[type=submit]');
   await page.waitForURL(/meja\//);
   expect(await page.locator('[data-results] .card').count() > 0, 'tidak ada klub di hasil');
+});
+
+await test('Beranda: tanpa 3D, semua kartu menuju halaman detail', 'desktop', async (page) => {
+  await page.goto(BASE, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(800);
+  expect(await page.locator('canvas, [data-pov], .pov-viewport').count() === 0, 'ada viewer 3D di beranda');
+  const hrefs = await page.locator('[data-venues] a.card, [data-clubs] a.card, [data-events] a.card').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+  expect(hrefs.length === 12, `jumlah kartu ${hrefs.length}`);
+  expect(hrefs.every((h) => /(venue|meja|acara)\/detail\.html\?id=/.test(h)), 'ada kartu tanpa tautan detail');
+  const cats = await page.locator('[data-cats] a').count();
+  expect(cats === 10, `kategori ${cats}`);
+  await page.locator('[data-clubs] a.card').first().click();
+  await page.waitForURL(/meja\/detail/);
+  expect(await page.locator('[data-plan] .tbl').count() > 0, 'denah klub tidak muncul di detail');
 });
 
 // 3) Reservasi meja (demo) end-to-end

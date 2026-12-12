@@ -2,124 +2,114 @@
 <html lang="id">
 <head>
 <!--@head-->
-<title>VENOVIA — Pesan Meja VIP, Sewa Venue &amp; Tiket Acara, Lihat Dulu dari Posisimu</title>
-<meta name="description" content="Pesan meja VIP di klub, sewa venue acara, dan beli tiket konser. Pilih dari denah dan lihat pandangan 3D dari meja atau kursimu sebelum memesan.">
-<meta property="og:title" content="VENOVIA — Pesan meja, kursi, atau venue. Lihat dulu dari posisimu.">
-<meta property="og:description" content="Denah interaktif dan pandangan 3D untuk klub, konser, dan venue acara di Indonesia.">
-<link rel="canonical" href="https://venovia-tech.github.io/Venovia/">
-<link rel="preload" as="image" href="img/scbd-night.webp" fetchpriority="high">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"VENOVIA","url":"https://venovia-tech.github.io/Venovia/","description":"Platform booking visual untuk reservasi meja & VIP, sewa venue, dan tiket acara di Indonesia."}</script>
+<title>VENOVIA — Sewa venue, reservasi meja VIP, dan tiket acara di Indonesia</title>
+<meta name="description" content="Temukan venue acara, meja VIP di klub & lounge, dan tiket konser di Indonesia. Bandingkan foto, kapasitas, dan harga, lalu lihat pandangan 3D di halaman detail.">
+<meta property="og:title" content="VENOVIA — Venue, meja VIP, dan tiket acara">
+<meta property="og:description" content="Marketplace venue, meja VIP, dan tiket acara di Indonesia.">
 </head>
 <body data-page="home">
 <!--@header-->
 <main id="main">
 
-  <!-- 1. HERO: apa yang bisa dipesan + satu pencarian + produk terlihat -->
-  <section class="hero hero-v2" aria-labelledby="hero-title">
-    <div class="hero-media"><img src="img/scbd-night.webp" srcset="img/scbd-night-sm.webp 640w, img/scbd-night.webp 1280w" sizes="100vw" alt="" fetchpriority="high" width="1280" height="853"></div>
-    <div class="container hero-grid">
-      <div class="stack hero-copy">
-        <h1 id="hero-title">Pesan meja, kursi, atau venue. <em>Lihat dulu dari posisimu.</em></h1>
-        <p class="lead">Denah interaktif dan pandangan 3D untuk klub, konser, dan venue acara di Indonesia.</p>
+  <!-- 1. Hero: foto besar + judul + pencarian -->
+  <section class="mk-hero" aria-labelledby="hero-title">
+    <div class="mk-hero-bg">
+      <img src="{{root}}img/grand-ballsaal.webp" srcset="{{root}}img/grand-ballsaal-sm.webp 640w, {{root}}img/grand-ballsaal.webp 1280w" sizes="100vw" alt="" width="1280" height="853" fetchpriority="high">
+    </div>
+    <div class="container mk-hero-inner">
+      <h1 id="hero-title">Tempat terbaik untuk setiap malam &amp; acara.</h1>
+      <p class="mk-lead">Sewa venue, reservasi meja VIP, dan beli tiket acara di Indonesia, dalam satu tempat.</p>
 
-        <form class="search-card search-v2" data-search aria-label="Cari">
-          <div class="search-fields">
-            <div class="sf"><label for="s-what">Mau apa?</label><select id="s-what" name="what">
-              <option value="meja">Meja &amp; VIP di klub</option><option value="venue">Sewa venue acara</option><option value="tiket">Tiket konser &amp; acara</option></select></div>
-            <div class="sf"><label for="s-city">Di mana?</label><select id="s-city" name="city"><option value="">Semua kota</option></select></div>
-            <div class="sf"><label for="s-when">Kapan?</label><select id="s-when" name="when"></select></div>
-            <div class="sf" data-date-sf hidden><label for="s-date">Tanggal</label><input id="s-date" name="date" type="date"></div>
-            <button class="btn btn-primary go" type="submit">Cari</button>
-          </div>
+      <form class="search-card search-v2 mk-search" data-search aria-label="Cari">
+        <div class="search-fields">
+          <div class="sf"><label for="s-what">Mau apa?</label><select id="s-what" name="what">
+            <option value="venue">Sewa venue acara</option><option value="meja">Meja &amp; VIP di klub</option><option value="tiket">Tiket konser &amp; acara</option></select></div>
+          <div class="sf"><label for="s-city">Di mana?</label><select id="s-city" name="city"><option value="">Semua kota</option></select></div>
+          <div class="sf"><label for="s-when">Kapan?</label><select id="s-when" name="when"></select></div>
+          <div class="sf" data-date-sf hidden><label for="s-date">Tanggal</label><input id="s-date" name="date" type="date"></div>
+          <button class="btn btn-primary go" type="submit">Cari</button>
+        </div>
+      </form>
+
+      <nav class="mk-pillars" aria-label="Layanan VENOVIA" data-pillars></nav>
+    </div>
+    <p class="mk-credit container">Foto ilustrasi · Ballroom</p>
+  </section>
+
+  <!-- 2. Jelajahi menurut kategori -->
+  <section class="section-sm" aria-labelledby="cat-title">
+    <div class="container">
+      <div class="section-head"><div><h2 id="cat-title">Jelajahi menurut kategori</h2><p class="muted">Dari resepsi pernikahan sampai meja VIP malam ini.</p></div></div>
+      <div class="mk-cats" data-cats></div>
+    </div>
+  </section>
+
+  <!-- 3. Venue unggulan -->
+  <section class="section-sm" aria-labelledby="venue-title">
+    <div class="container">
+      <div class="section-head"><div><span class="eyebrow">Sewa venue</span><h2 id="venue-title">Venue unggulan</h2></div><a class="arrow-link" href="{{root}}venue/">Lihat semua venue</a></div>
+      <div class="grid grid-4" data-venues></div>
+    </div>
+  </section>
+
+  <!-- 4. Klub & VIP -->
+  <section class="section-sm" aria-labelledby="club-title">
+    <div class="container">
+      <div class="section-head"><div><span class="eyebrow">Meja &amp; VIP</span><h2 id="club-title">Klub, lounge &amp; pengalaman VIP</h2></div><a class="arrow-link" href="{{root}}meja/">Lihat semua klub</a></div>
+      <div class="grid grid-4" data-clubs></div>
+    </div>
+  </section>
+
+  <!-- 5. Acara mendatang -->
+  <section class="section-sm" aria-labelledby="event-title">
+    <div class="container">
+      <div class="section-head"><div><span class="eyebrow">Tiket acara</span><h2 id="event-title">Acara mendatang</h2></div><a class="arrow-link" href="{{root}}acara/">Lihat semua acara</a></div>
+      <div class="grid grid-4" data-events></div>
+    </div>
+  </section>
+
+  <!-- 6. Destinasi populer -->
+  <section class="section-sm" aria-labelledby="city-title">
+    <div class="container">
+      <div class="section-head"><div><h2 id="city-title">Destinasi populer</h2><p class="muted">Pilih kota, lalu lihat venue, klub, dan acaranya.</p></div></div>
+      <div class="mk-cities" data-cities></div>
+    </div>
+  </section>
+
+  <!-- 7. Kenapa VENOVIA + akses awal -->
+  <section class="section-sm" aria-labelledby="why-title">
+    <div class="container mk-why">
+      <div class="stack" style="gap:22px">
+        <h2 id="why-title">Kenapa VENOVIA</h2>
+        <ol class="mk-why-list">
+          <li><b>Lihat dulu sebelum memesan</b><span>Di halaman detail, lihat denah dan pandangan 3D dari meja atau kursimu.</span></li>
+          <li><b>Harga jelas di depan</b><span>Harga mulai, min. spend, dan deposit tampil sebelum kamu mengisi data.</span></li>
+          <li><b>Tiga kebutuhan, satu tempat</b><span>Venue acara, meja VIP, dan tiket, tanpa pindah aplikasi.</span></li>
+        </ol>
+      </div>
+      <div class="card-panel stack" id="akses-awal" style="gap:14px">
+        <h3>Daftar akses awal</h3>
+        <p class="muted small">Ini versi demo, belum ada transaksi nyata. Tinggalkan kontakmu, kami kabari saat pemesanan dibuka.</p>
+        <form class="stack" data-waitlist novalidate style="gap:12px">
+          <div class="field"><label for="w-name">Nama</label><input class="input" id="w-name" name="name" autocomplete="name" data-req="Isi nama"><span class="err"></span></div>
+          <div class="field"><label for="w-wa">Nomor WhatsApp</label><input class="input" id="w-wa" name="whatsapp" inputmode="tel" autocomplete="tel" placeholder="0812…" data-req="Isi nomor WhatsApp" data-phone><span class="err"></span></div>
+          <div class="field"><label for="w-want">Paling ingin</label><select class="input" id="w-want" name="want"><option>Sewa venue acara</option><option>Pesan meja &amp; VIP</option><option>Beli tiket acara</option></select></div>
+          <button class="btn btn-primary" type="submit" style="justify-self:start">Daftar</button>
         </form>
-        <p class="hero-note">Versi demo: belum ada transaksi nyata. <a href="#akses-awal">Daftar akses awal</a> atau <a href="#coba">coba pratinjau 3D</a>.</p>
-      </div>
-
-      <figure class="hero-product" aria-label="Contoh: denah klub dengan meja VIP terpilih">
-        <div class="hp-top"><b>Obsidian Club</b><span class="badge demo">Contoh</span></div>
-        <div class="hp-plan" data-hero-plan></div>
-        <figcaption class="hp-info" data-hero-info></figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <!-- 2. Tiga layanan -->
-  <section class="section-sm" aria-label="Layanan">
-    <div class="container grid grid-3 services" data-services></div>
-  </section>
-
-  <!-- 3. Coba sendiri: denah ↔ 3D -->
-  <section class="section dark" aria-labelledby="pov-title" id="coba">
-    <div class="container">
-      <div class="pov-split split-wide">
-        <div data-pov-home class="pov-home"></div>
-        <div class="stack" style="gap:16px;align-content:start">
-          <h2 id="pov-title">Coba sendiri: pilih meja, lihat pandangannya.</h2>
-          <p style="color:#c3d2e4;margin:0">Kamera pindah ke posisi duduk di meja itu, menghadap DJ. Jarak dihitung dari denah.</p>
-          <div class="pov-pick" data-pov-pick></div>
-          <p class="xs" style="color:var(--muted-dark);margin:0">Ilustrasi 3D dari denah klub contoh, bukan pemindaian venue nyata.</p>
-        </div>
       </div>
     </div>
   </section>
 
-  <!-- 4. Populer minggu ini -->
-  <section class="section" aria-labelledby="pop-title">
+  <!-- 8. Untuk mitra -->
+  <section class="section-sm" aria-labelledby="partner-title">
     <div class="container">
-      <div class="section-head"><h2 id="pop-title">Populer minggu ini</h2><a class="arrow-link" data-pop-all href="meja/">Lihat semua</a></div>
-      <div class="tabs" role="tablist" aria-label="Kategori" data-pop-tabs>
-        <button role="tab" aria-selected="true" data-k="meja">Meja &amp; VIP</button>
-        <button role="tab" aria-selected="false" data-k="venue">Venue</button>
-        <button role="tab" aria-selected="false" data-k="acara">Acara</button>
-      </div>
-      <div class="grid grid-4" data-pop role="tabpanel"></div>
-      <p class="xs muted mt-2">Semua tempat, acara, dan harga di versi ini adalah contoh.</p>
-    </div>
-  </section>
-
-  <!-- 5. Cara kerja + kepercayaan + akses awal -->
-  <section class="section soft" aria-labelledby="how-title">
-    <div class="container">
-      <h2 id="how-title">Cara kerjanya</h2>
-      <div class="steps mt-3">
-        <div class="step"><span class="n">1</span><h3>Cari</h3><p>Pilih layanan, kota, dan tanggal. Harga dan min. spend tampil sejak awal.</p></div>
-        <div class="step"><span class="n">2</span><h3>Lihat dari posisimu</h3><p>Pilih meja atau kursi di denah, lalu lihat pandangannya dalam 3D.</p></div>
-        <div class="step"><span class="n">3</span><h3>Pesan &amp; datang</h3><p>Venue mengonfirmasi lewat WhatsApp. Tunjukkan kode booking di pintu.</p></div>
-      </div>
-
-      <div class="grid grid-2 mt-4 trust" style="gap:40px;align-items:start">
-        <div>
-          <h3 style="font-size:1.3rem">Pertanyaan umum</h3>
-          <div class="faq mt-1" data-faq></div>
-        </div>
-        <div class="card-panel stack" id="akses-awal" style="gap:14px">
-          <h3 style="font-size:1.3rem">Daftar akses awal</h3>
-          <p class="muted small" style="margin:0">VENOVIA dibuka bertahap, mulai dari Jakarta. Kami kabari saat pemesanan nyata sudah bisa dipakai.</p>
-          <form class="stack" data-waitlist novalidate style="gap:12px">
-            <div class="field"><label for="w-name">Nama</label><input class="input" id="w-name" name="name" autocomplete="name" data-req="Isi nama"><span class="err"></span></div>
-            <div class="field"><label for="w-wa">Nomor WhatsApp</label><input class="input" id="w-wa" name="whatsapp" inputmode="tel" autocomplete="tel" placeholder="0812…" data-req="Isi nomor WhatsApp" data-phone><span class="err"></span></div>
-            <div class="field"><label for="w-want">Paling ingin</label><select class="input" id="w-want" name="want"><option>Pesan meja &amp; VIP</option><option>Sewa venue acara</option><option>Beli tiket acara</option></select></div>
-            <button class="btn btn-primary" type="submit" style="justify-self:start">Daftar</button>
-          </form>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 6. Untuk mitra -->
-  <section class="section dark" aria-labelledby="partner-title">
-    <div class="container">
-      <div class="pov-split split-partner">
-        <div class="stack" style="gap:16px">
-          <h2 id="partner-title">Punya venue, klub, atau acara?</h2>
-          <p style="color:#c3d2e4;margin:0">Tamu yang sudah melihat posisinya lebih jarang bertanya ulang dan lebih jarang membatalkan. Bayar hanya saat berhasil.</p>
-          <a class="btn btn-glow" href="mitra/#daftar" style="justify-self:start">Jadi mitra pilot</a>
-        </div>
-        <div class="grid grid-2" style="gap:14px">
-          <div class="stat"><b>Rp0</b><span>Biaya bulanan &amp; setup</span></div>
-          <div class="stat"><b>1 bulan</b><span>Pilot gratis</span></div>
-          <div class="stat"><b>10%</b><span>Dari deposit meja, hanya saat tamu check-in</span></div>
-          <div class="stat"><b>5%</b><span>Sewa venue, maks. Rp5 jt per acara, hanya jika terlaksana</span></div>
+      <div class="mk-partner">
+        <img src="{{root}}img/club-main.webp" alt="" loading="lazy" width="1280" height="853">
+        <div class="mk-partner-copy">
+          <span class="eyebrow">Untuk pemilik venue, klub &amp; EO</span>
+          <h2 id="partner-title">Isi meja, venue, dan kursimu lewat VENOVIA</h2>
+          <p class="muted">Pilot gratis 1 bulan. Tanpa biaya bulanan dan tanpa biaya setup. Komisi hanya saat tamu datang atau acara berjalan.</p>
+          <div class="row"><a class="btn btn-primary" href="{{root}}mitra/">Daftarkan venue</a><a class="btn btn-ghost" href="{{root}}mitra/#harga">Lihat skema biaya</a></div>
         </div>
       </div>
     </div>

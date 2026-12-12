@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="id">
+<head>
+<!--@head-->
+<title>Masuk / Daftar — VENOVIA</title>
+<meta name="description" content="Masuk atau daftar akun VENOVIA untuk memesan venue, meja VIP, dan tiket acara.">
+<meta name="robots" content="noindex">
+</head>
+<body data-page="masuk">
+<!--@header-->
+<main id="main">
+  <section class="section-sm">
+    <div class="container auth-wrap">
+      <div class="card-panel stack auth-card" style="gap:16px">
+        <h1 style="font-size:clamp(1.8rem,3.4vw,2.4rem)">Masuk atau daftar</h1>
+        <div class="notice info"><b>Akun belum aktif di versi demo.</b> Belum ada login sungguhan dan tidak ada data yang dikirim. Tinggalkan kontakmu untuk akses awal, kami kabari saat akun dibuka.</div>
+        <form class="stack" data-auth novalidate style="gap:12px">
+          <div class="field"><label for="a-name">Nama</label><input class="input" id="a-name" name="name" autocomplete="name" data-req="Isi nama"><span class="err"></span></div>
+          <div class="field"><label for="a-email">Email</label><input class="input" id="a-email" name="email" type="email" autocomplete="email" data-req="Isi email"><span class="err"></span></div>
+          <div class="field"><label for="a-wa">Nomor WhatsApp</label><input class="input" id="a-wa" name="whatsapp" inputmode="tel" autocomplete="tel" placeholder="0812…" data-req="Isi nomor WhatsApp" data-phone><span class="err"></span></div>
+          <button class="btn btn-primary btn-block" type="submit">Daftar akses awal</button>
+        </form>
+        <p class="small muted">Sudah mencoba demo? <a class="arrow-link" href="../saya/">Lihat aktivitas di perangkat ini</a></p>
+      </div>
+      <div class="card-panel stack auth-card" style="gap:12px">
+        <span class="eyebrow">Pemilik venue, klub, atau EO?</span>
+        <h2 style="font-size:1.4rem">Daftarkan venue atau acaramu</h2>
+        <p class="muted small">Hotel, ballroom, convention hall, klub malam, lounge, event organizer, dan promotor. Pilot gratis 1 bulan.</p>
+        <a class="btn btn-ghost" href="../mitra/" style="justify-self:start">Daftarkan Venue</a>
+      </div>
+    </div>
+  </section>
+</main>
+<!--@footer-->
+<script type="module" src="/src/js/pages/login.js"></script>
+</body>
+</html>

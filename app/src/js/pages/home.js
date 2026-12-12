@@ -1,23 +1,23 @@
-import { $, $$, esc, url, todayISO, refCode, store, fmtDate } from '../core/util.js';
+// Beranda = penemuan (marketplace). Tanpa 3D di sini: 3D ada di halaman detail.
+import { $, esc, img, url, todayISO, refCode, store, fmtDate } from '../core/util.js';
 import { observeReveal, validate, formData, modal, demoNote } from '../core/ui.js';
 import { ICON } from '../core/icons.js';
 import { VENUES } from '../data/venues.js';
-import { CLUBS, TABLE_CATS, tableInsight } from '../data/clubs.js';
+import { CLUBS } from '../data/clubs.js';
 import { EVENTS } from '../data/events.js';
 import { CITIES } from '../data/cities.js';
-import { venueCard, tableCard, eventCard } from '../components/cards.js';
-import { clubPlanSVG, drawCone } from '../components/plans.js';
-import { mountPov, whenVisible } from '../components/pov.js';
+import { venueCard, clubCard, eventCard } from '../components/cards.js';
 import { CONFIG } from '../config.js';
-
-const club = CLUBS.find((c) => c.id === 'obsidian-club');
-const tbl = (id) => club.plan.tables.find((t) => t.id === id);
 
 // ---------- 1. Pencarian: Mau apa · Di mana · Kapan ----------
 const form = $('[data-search]');
 const opt = (v, l) => `<option value="${esc(v)}">${esc(l)}</option>`;
 $('#s-city').insertAdjacentHTML('beforeend', CITIES.map((c) => opt(c.id, c.id)).join(''));
-const WHEN = { meja: [['today', 'Malam ini'], ['tomorrow', 'Besok malam'], ['weekend', 'Akhir pekan ini'], ['pick', 'Pilih tanggal…']], venue: [['', 'Kapan saja'], ['pick', 'Pilih tanggal…']], tiket: [['', 'Kapan saja'], ['weekend', 'Akhir pekan ini'], ['month', '30 hari ke depan'], ['pick', 'Pilih tanggal…']] };
+const WHEN = {
+  venue: [['', 'Kapan saja'], ['pick', 'Pilih tanggal…']],
+  meja: [['today', 'Malam ini'], ['tomorrow', 'Besok malam'], ['weekend', 'Akhir pekan ini'], ['pick', 'Pilih tanggal…']],
+  tiket: [['', 'Kapan saja'], ['weekend', 'Akhir pekan ini'], ['month', '30 hari ke depan'], ['pick', 'Pilih tanggal…']],
+};
 const setWhen = () => {
   $('#s-when').innerHTML = WHEN[form.elements.what.value].map(([v, l]) => opt(v, l)).join('');
   $('[data-date-sf]').hidden = true;
@@ -42,86 +42,43 @@ form.addEventListener('submit', (e) => {
   location.href = url(path) + (q.toString() ? '?' + q : '');
 });
 
-// ---------- Visual hero: denah dengan meja VIP terpilih ----------
-const heroT = tbl('R2');
-$('[data-hero-plan]').innerHTML = clubPlanSVG(club, '2026-01-01').replace('class="plan-svg"', 'class="plan-svg" aria-hidden="true"');
-$$('[data-hero-plan] .tbl').forEach((g) => { g.removeAttribute('tabindex'); g.removeAttribute('role'); g.classList.remove('booked', 'few'); g.classList.toggle('sel', g.dataset.id === heroT.id); });
-drawCone($('[data-hero-plan] .plan-svg'), heroT, club.plan.stage);
-const heroIns = tableInsight(club, heroT);
-$('[data-hero-info]').innerHTML = `<div><b>${esc(TABLE_CATS[heroT.cat].label)} ${heroT.id}</b><span>${heroIns.dist.toFixed(1).replace('.', ',')} m ke DJ · s/d ${heroT.cap} orang</span></div>
-  <a class="btn btn-glow btn-sm" href="#coba">Lihat pandangan 3D</a>`;
+// Akses cepat ke tiga layanan
+$('[data-pillars]').innerHTML = [
+  ['venue', 'Sewa Venue', 'venue/'],
+  ['table', 'Meja & VIP', 'meja/'],
+  ['ticket', 'Tiket Acara', 'acara/'],
+].map(([ic, t, h]) => `<a href="${url(h)}"><span class="ic">${ICON[ic]}</span>${esc(t)}</a>`).join('');
 
-// ---------- 2. Tiga layanan ----------
-$('[data-services]').innerHTML = [
-  ['table', 'Meja & VIP', 'Pilih meja di klub, lounge, atau rooftop dari denahnya.', 'meja/'],
-  ['venue', 'Sewa venue', 'Ballroom, hall, dan ruang acara. Bandingkan lalu minta penawaran.', 'venue/'],
-  ['ticket', 'Tiket acara', 'Konser, festival, dan pertandingan. Pilih kursi di peta.', 'acara/'],
-].map(([ic, t, d, h]) => `<a class="service" href="${url(h)}"><span class="ic">${ICON[ic]}</span><span><b>${esc(t)}</b><span>${esc(d)}</span></span><span class="go" aria-hidden="true">→</span></a>`).join('');
+// ---------- 2. Kategori ----------
+const CATS = [
+  ['Venue pernikahan', 'mansion-ballroom', 'venue/?type=wedding'],
+  ['Ballroom', 'grand-ballroom', 'venue/?type=ballroom'],
+  ['Convention hall', 'convention-exterior', 'venue/?type=convention'],
+  ['Stadion & arena', 'football-stadium', 'venue/?type=stadium'],
+  ['Ruang acara korporat', 'loft-ballroom', 'venue/?type=corporate'],
+  ['Ruang privat', 'jazz-concert', 'venue/?type=private'],
+  ['Klub & lounge', 'dj-booth', 'meja/'],
+  ['Meja VIP', 'club-lounge-seating', 'meja/?type=club'],
+  ['Konser & festival', 'arena-concert', 'acara/?cat=konser'],
+  ['Pertandingan olahraga', 'basketball-arena', 'acara/?cat=olahraga'],
+];
+$('[data-cats]').innerHTML = CATS.map(([l, im, h]) => `<a class="mk-cat reveal" href="${url(h)}">
+  <img src="${img(im, 'sm')}" alt="" loading="lazy" decoding="async" width="640" height="480"><span>${esc(l)}</span></a>`).join('');
 
-// ---------- 3. Coba sendiri ----------
-const choices = ['R2', 'V4', 'L4'].map(tbl);
-const pick = $('[data-pov-pick]');
-pick.innerHTML = choices.map((t, i) => {
-  const ins = tableInsight(club, t);
-  return `<button data-t="${t.id}" aria-pressed="${i === 0}"><b>${esc(TABLE_CATS[t.cat].label)} · ${t.id}</b><span>${ins.dist.toFixed(1).replace('.', ',')} m ke DJ · s/d ${t.cap} orang · min. spend Rp${(t.min / 1e6).toLocaleString('id-ID')} jt</span></button>`;
-}).join('') + `<a class="arrow-link" href="${url('meja/detail.html?id=' + club.id)}" style="color:#fff">Buka denah lengkap</a>`;
+// ---------- 3–5. Listing ----------
+const byPrice = [...VENUES].sort((a, b) => b.priceFrom - a.priceFrom);
+$('[data-venues]').innerHTML = byPrice.filter((v, i, a) => a.findIndex((x) => x.type === v.type) === i).slice(0, 4).map(venueCard).join('');
+$('[data-clubs]').innerHTML = CLUBS.slice(0, 4).map((c) => clubCard(c)).join('');
+$('[data-events]').innerHTML = [...EVENTS].filter((e) => e.date >= todayISO()).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 4).map(eventCard).join('');
 
-const holder = $('[data-pov-home]');
-let pov = null;
-let current = 'R2';
-const show = (id, animate = true) => {
-  current = id;
-  $$('button', pick).forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.t === id)));
-  if (!pov) return;
-  const t = tbl(id);
-  pov.world.select(id);
-  pov.go(pov.world.eyeFor(t), animate);
-  pov.info(`<b>${t.id}</b> · ${esc(TABLE_CATS[t.cat].label)}`);
-};
-pick.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) show(b.dataset.t); });
-const load = async () => {
-  holder.innerHTML = '';
-  pov = await mountPov(holder, { build: (s) => s.buildClub(club) });
-  if (pov) setTimeout(() => show(current), 300);
-};
-// Di HP, 3D baru dimuat saat diketuk (hemat data & baterai)
-if (matchMedia('(max-width: 640px)').matches) {
-  holder.innerHTML = `<button class="pov-poster" type="button"><span class="ic">${ICON.pov}</span><b>Buka pratinjau 3D</b><span>±140 KB · ilustrasi dari denah</span></button>`;
-  holder.querySelector('button').addEventListener('click', load, { once: true });
-} else whenVisible(holder, load);
+// ---------- 6. Destinasi ----------
+const count = (city) => VENUES.filter((v) => v.city === city).length + CLUBS.filter((c) => c.city === city).length + EVENTS.filter((e) => e.city === city).length;
+const cityHref = (city) => (VENUES.some((v) => v.city === city) ? 'venue/' : CLUBS.some((c) => c.city === city) ? 'meja/' : 'acara/') + '?city=' + encodeURIComponent(city);
+$('[data-cities]').innerHTML = CITIES.map((c) => `<a class="mk-city reveal" href="${url(cityHref(c.id))}">
+  <img src="${img(c.img, 'sm')}" alt="" loading="lazy" decoding="async" width="640" height="480">
+  <span><b>${esc(c.id)}</b><small>${esc(c.tag)} · ${count(c.id)} tempat &amp; acara</small></span></a>`).join('');
 
-// ---------- 4. Populer minggu ini ----------
-const POP = {
-  meja: { all: 'meja/', render: () => [['obsidian-club', 'V1'], ['helios-sky', 'C3'], ['velvet-room', 'V1'], ['lantern-rooftop-jkt', 'C2']].map(([c, t]) => { const cl = CLUBS.find((x) => x.id === c); return tableCard(cl, cl.plan.tables.find((x) => x.id === t)); }).join('') },
-  venue: { all: 'venue/', render: () => VENUES.slice(0, 4).map(venueCard).join('') },
-  acara: { all: 'acara/', render: () => [...EVENTS].sort((a, b) => a.date.localeCompare(b.date)).slice(0, 4).map(eventCard).join('') },
-};
-const popTabs = $$('[data-pop-tabs] [data-k]');
-const renderPop = (k) => {
-  popTabs.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.k === k)));
-  $('[data-pop]').innerHTML = POP[k].render();
-  $('[data-pop-all]').href = url(POP[k].all);
-  observeReveal($('[data-pop]'));
-};
-popTabs.forEach((b, i) => {
-  b.addEventListener('click', () => renderPop(b.dataset.k));
-  b.addEventListener('keydown', (e) => {
-    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-    if (!d) return;
-    const n = popTabs[(i + d + popTabs.length) % popTabs.length];
-    renderPop(n.dataset.k); n.focus();
-  });
-});
-renderPop('meja');
-
-// ---------- 5. FAQ + akses awal ----------
-$('[data-faq]').innerHTML = [
-  ['Apakah saya sudah bisa memesan sekarang?', 'Belum. Ini versi demo untuk mencoba alurnya. Daftar akses awal agar kami kabari saat pemesanan nyata dibuka.'],
-  ['Bagaimana cara bayar dan apakah aman?', 'Versi live memakai payment gateway berlisensi di Indonesia. VENOVIA tidak menyimpan data kartu.'],
-  ['Apa itu min. spend dan deposit?', 'Min. spend adalah belanja minimal di meja selama malam itu. Deposit dibayar di muka setelah venue konfirmasi, lalu dipotong dari tagihanmu.'],
-  ['Bagaimana kalau saya batal?', 'Aturan pembatalan ditentukan tiap venue dan ditampilkan sebelum kamu memesan.'],
-].map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
-
+// ---------- 7. Akses awal ----------
 const wl = $('[data-waitlist]');
 if (CONFIG.waitlistUrl) {
   wl.outerHTML = `<a class="btn btn-primary" href="${esc(CONFIG.waitlistUrl)}" target="_blank" rel="noopener" style="justify-self:start">Daftar akses awal</a>`;
