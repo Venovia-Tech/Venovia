@@ -64,14 +64,15 @@ export async function init() {
         return row(ic, `${esc(b.title || label)}`, badge(STATUS[b.status] || ['', b.status]),
           `<div class="small muted">${esc(label)} · ${esc(period)}${b.guest_count ? ` · ${b.guest_count} tamu` : ''}</div>
            <div class="xs muted">Kode ${esc(b.reference)}${money ? ' · ' + esc(money) : ''}${b.valid_passes ? ` · ${b.valid_passes} tiket/pass berlaku` : ''}${b.status === 'held' || b.status === 'awaiting_payment' ? ` · batas ${esc(when(b.hold_expires_at))}` : ''}</div>`,
-          `<div class="row mt-1" style="gap:8px">${b.slug ? `<a class="btn btn-ghost btn-sm" href="${url(link + encodeURIComponent(b.slug))}">Lihat tempat</a>` : ''}${CANCELLABLE.includes(b.status) ? `<button class="btn btn-ghost btn-sm" type="button" data-cancel="${esc(b.id)}" data-ref="${esc(b.reference)}">Batalkan</button>` : ''}</div>`);
+          `<div class="row mt-1" style="gap:8px"><a class="btn btn-primary btn-sm" href="${url('saya/pesanan.html?id=' + encodeURIComponent(b.id))}">${['held', 'awaiting_payment'].includes(b.status) ? 'Bayar / detail' : 'Detail'}</a>${b.slug ? `<a class="btn btn-ghost btn-sm" href="${url(link + encodeURIComponent(b.slug))}">Lihat tempat</a>` : ''}${CANCELLABLE.includes(b.status) ? `<button class="btn btn-ghost btn-sm" type="button" data-cancel="${esc(b.id)}" data-ref="${esc(b.reference)}">Batalkan</button>` : ''}</div>`);
       }).join('')}</div>` : empty('Belum ada pesanan', `<p class="small">Mulai dari mencari venue, meja, atau acara.</p><div class="row" style="justify-content:center"><a class="btn btn-primary btn-sm" href="${url('meja/')}">Pesan meja</a><a class="btn btn-ghost btn-sm" href="${url('acara/')}">Cari acara</a></div>`);
     },
     async tiket(el) {
-      const list = await be.myTickets();
+      const list = await be.rpc('my_passes');
       el.innerHTML = list.length ? `<div class="stack" style="gap:10px">${list.map((t) => row(t.kind === 'event_ticket' ? 'ticket' : t.kind === 'table_pass' ? 'table' : 'venue', esc(t.label), badge(TICKET[t.status] || ['', t.status]),
-        `<div class="small muted">${t.holder_name ? esc(t.holder_name) + ' · ' : ''}terbit ${esc(when(t.issued_at))}${t.used_at ? ` · dipakai ${esc(when(t.used_at))}` : ''}</div>`)).join('')}</div>
-        <p class="xs muted mt-2">Kode QR untuk masuk ditampilkan di sini setelah modul checkout aktif.</p>` : empty('Belum ada tiket', '<p class="small">Tiket dan pass meja muncul di sini setelah pesanan terkonfirmasi.</p>');
+        `<div class="small muted">${esc(t.title || '')}${t.starts_at ? ' · ' + esc(when(t.starts_at)) : ''}</div><div class="xs muted">Kode ${esc(t.reference)}${t.used_at ? ` · dipakai ${esc(when(t.used_at))}` : ''}</div>`,
+        `<div class="row mt-1"><a class="btn ${t.token ? 'btn-primary' : 'btn-ghost'} btn-sm" href="${url('saya/pesanan.html?id=' + encodeURIComponent(t.booking_id))}">${t.token ? 'Tampilkan QR' : 'Lihat pesanan'}</a></div>`)).join('')}</div>`
+        : empty('Belum ada tiket', '<p class="small">Tiket dan pass meja muncul di sini setelah pesanan terkonfirmasi.</p>');
     },
     async notif(el) {
       const list = await be.myNotifications(50);

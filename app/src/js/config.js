@@ -15,7 +15,11 @@ export const CONFIG = {
   supabaseUrl: env.VITE_SUPABASE_URL || '',
   supabaseKey: env.VITE_SUPABASE_PUBLISHABLE_KEY || '',
   envLabel: env.VITE_ENV_LABEL || '',
+  // Pembayaran: 'xendit' (sandbox/production ditentukan oleh kunci RAHASIA di server, bukan di sini) atau kosong.
+  paymentsProvider: env.VITE_PAYMENTS_PROVIDER || '',
 };
 // live = tersambung ke database. Data tetap contoh (berlabel demo) sampai ada listing mitra sungguhan.
 CONFIG.live = Boolean(CONFIG.supabaseUrl && CONFIG.supabaseKey);
 CONFIG.demo = !CONFIG.live;
+CONFIG.paymentsEnabled = CONFIG.live && Boolean(CONFIG.paymentsProvider);
+CONFIG.paymentsLabel = CONFIG.paymentsProvider === 'xendit' ? 'Xendit' : CONFIG.paymentsProvider;

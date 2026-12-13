@@ -133,7 +133,11 @@ export const eventCatLabel = (id) => EVENT_CATS.find((c) => c.id === id)?.label 
 export const minTicket = (e) => Math.min(...Object.values(e.tickets).map((t) => t[1]));
 
 // Kursi terjual (demo, deterministik)
+// Mode live: kursi yang sudah ditahan/terjual menurut database. eventId → Set(label kursi)
+export const LIVE_TAKEN = new Map();
 export function seatSold(eventId, seatId) {
+  const live = LIVE_TAKEN.get(eventId);
+  if (live) return live.has(seatId);
   let h = 2166136261;
   for (const ch of `${eventId}|${seatId}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
   return ((h >>> 0) % 100) < 34;

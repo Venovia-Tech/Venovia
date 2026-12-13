@@ -6,6 +6,9 @@ import { chromium } from 'playwright';
 import { preview } from 'vite';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { CLUBS } from '../src/js/data/clubs.js';
+
+const OBS = CLUBS.find((c) => c.id === 'obsidian-club');
 
 const appDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const server = await preview({ root: appDir, preview: { port: 4318, strictPort: true }, build: { outDir: 'dist-staging' }, logLevel: 'silent' });
@@ -40,6 +43,24 @@ function mock({ failSearch = false } = {}) {
         return json({ total: 15, items });
       }
       if (u.pathname === '/rest/v1/rpc/my_favorites') return json([]);
+      if (u.pathname === '/rest/v1/rpc/club_live') {
+        return json({ club_id: 'c1', hold_minutes: 10, session: { id: 's1', open: true, multiplier: 1 },
+          tables: OBS.plan.tables.map((t, i) => ({ id: 't-' + t.id, code: t.id, capacity: t.cap, min_spend: t.min, deposit: t.min / 2, status: i === 0 ? 'held' : 'available' })) });
+      }
+      if (u.pathname === '/rest/v1/rpc/hold_table') return json({ booking_id: 'bk-table', reference: 'VNV-TBL00001', status: 'held' });
+      if (u.pathname === '/rest/v1/rpc/event_live') return json({ event_id: 'e1', on_sale: true, hold_minutes: 10, taken: ['A1-A1'],
+        categories: [['Festival (berdiri)', 1250000, false], ['VIP Seated', 2950000, true], ['Kategori 1 · Tribun samping', 1650000, true], ['Kategori 2 · Tribun belakang', 950000, true]]
+          .map(([name, price, is_seated], i) => ({ category_id: 'cat' + i, name, price, is_seated, remaining: 50, max_per_order: 6 })) });
+      if (u.pathname === '/rest/v1/rpc/hold_tickets_by_label') return json({ booking_id: 'bk-ticket', reference: 'VNV-TIK00001', status: 'held' });
+      if (u.pathname === '/rest/v1/rpc/my_booking_detail') {
+        const paid = body.p_booking_id === 'bk-paid';
+        return json({ id: body.p_booking_id, reference: paid ? 'VNV-PAID0001' : 'VNV-TBL00001', pillar: 'table_reservation', status: paid ? 'confirmed' : 'held',
+          starts_at: '2026-12-20T15:00:00Z', guest_count: 4, subtotal: 3750000, min_spend: 7500000, amount_due_now: 3750000, amount_paid: paid ? 3750000 : 0, amount_refunded: 0,
+          hold_expires_at: new Date(Date.now() + 9 * 60e3).toISOString(), now: new Date().toISOString(), title: 'Obsidian Club', slug: 'obsidian-club', contact_name: 'Pengguna Uji',
+          items: [{ description: 'Deposit meja V1', quantity: 1, unit_price: 3750000, amount: 3750000 }],
+          passes: paid ? [{ id: 'p1', label: 'Meja V1', status: 'valid', kind: 'table_pass', token: 'tok_' + 'x'.repeat(40) }] : [] });
+      }
+      if (u.pathname === '/rest/v1/rpc/check_in') return json(body.p_token === 'tok-baik' ? { result: 'ok', label: 'Meja V1', holder: 'Pengguna Uji', reference: 'VNV-PAID0001', guest_count: 4 } : { result: 'invalid' });
       if (u.pathname === '/rest/v1/rpc/my_bookings') return json([{ id: 'b1', reference: 'VNV-AB12CD34', pillar: 'table_reservation', status: 'awaiting_payment', starts_at: '2026-12-20T15:00:00Z', guest_count: 6, min_spend: 5000000, amount_due_now: 1500000, amount_paid: 0, hold_expires_at: '2026-12-13T10:00:00Z', created_at: '2026-12-13T09:50:00Z', title: 'Obsidian Club', slug: 'obsidian-club', valid_passes: 0 }]);
       if (u.pathname === '/rest/v1/profiles') {
         const row = { full_name: 'Pengguna Uji', phone: null, city_id: 'jakarta', marketing_opt_in: false };
@@ -103,7 +124,7 @@ await test('Masuk → Akun saya: pesanan dari database tampil, lalu keluar', asy
   await page.fill('#a-email', 'uji@contoh.id');
   await page.fill('#a-pw', 'sandi-benar-123');
   await page.click('[data-live-form] button[type=submit]');
-  await page.waitForURL(/saya\/(#.*)?$/);
+  await page.waitForURL(/saya\//, { waitUntil: 'commit' });
   await page.waitForSelector('text=VNV-AB12CD34');
   await page.waitForSelector('text=Menunggu pembayaran');
   await page.click('[data-tab=profil]');
@@ -112,6 +133,62 @@ await test('Masuk → Akun saya: pesanan dari database tampil, lalu keluar', asy
   await page.click('[data-logout]');
   await page.waitForURL(/masuk\/$/);
   await page.waitForSelector('text=Masuk');
+});
+
+// Masuk lewat formulir (sesi tersimpan di localStorage halaman)
+async function login(page) {
+  await page.goto(BASE + 'masuk/');
+  await page.fill('#a-email', 'uji@contoh.id');
+  await page.fill('#a-pw', 'sandi-benar-123');
+  await page.click('[data-live-form] button[type=submit]');
+  await page.waitForURL(/saya\//, { waitUntil: 'commit' });
+  await page.waitForSelector('[data-logout]');
+}
+
+await test('Meja: status dari database, tahan meja di server → halaman pesanan dengan hitung mundur', async (page, m) => {
+  await login(page);
+  await page.goto(BASE + 'meja/detail.html?id=obsidian-club');
+  await page.waitForFunction(() => document.querySelector('.tbl[data-id="S1"]')?.dataset.status === 'booked');
+  await page.click('.tbl[data-id="V1"]');
+  await page.fill('#r-name', 'Pengguna Uji');
+  await page.fill('#r-wa', '081234567890');
+  if (!(await page.inputValue('#r-email'))) await page.fill('#r-email', 'uji@contoh.id');
+  await page.check('[data-res] [name=agree]');
+  await page.click('[data-res] button[type=submit]');
+  await page.waitForURL(/saya\/pesanan\.html\?id=bk-table/);
+  await page.waitForSelector('text=VNV-TBL00001');
+  await page.waitForSelector('[data-countdown]');
+  const call = m.calls.find((c) => c.path.endsWith('/hold_table'));
+  expect(call.body.p_table_id === 't-V1' && call.body.p_contact_phone === '+6281234567890' && call.body.p_idempotency_key, 'parameter hold_table salah');
+});
+
+await test('Tiket: kursi terambil abu-abu, tahan tiket per label kursi → halaman pesanan', async (page, m) => {
+  await login(page);
+  await page.goto(BASE + 'acara/detail.html?id=neon-tide-tour');
+  await page.waitForFunction(() => document.querySelector('.seat[data-id="A1-A1"]')?.classList.contains('sold'));
+  await page.click('.seat[data-id="A1-A3"]');
+  await page.click('[data-checkout]');
+  await page.waitForURL(/saya\/pesanan\.html\?id=bk-ticket/);
+  const call = m.calls.find((c) => c.path.endsWith('/hold_tickets_by_label'));
+  expect(call.body.p_slug === 'neon-tide-tour' && call.body.p_seat_labels.includes('A1-A3'), 'label kursi tidak terkirim');
+});
+
+await test('Pesanan lunas: QR e-ticket digambar di perangkat', async (page) => {
+  await login(page);
+  await page.goto(BASE + 'saya/pesanan.html?id=bk-paid');
+  await page.waitForSelector('[data-qr] svg');
+  await page.waitForSelector('text=Terkonfirmasi');
+});
+
+await test('Mitra: pemindai check-in menampilkan hasil dari server', async (page) => {
+  await login(page);
+  await page.goto(BASE + 'mitra/scan.html');
+  await page.fill('#s-code', 'tok-baik');
+  await page.click('[data-manual] button');
+  await page.waitForSelector('text=Boleh masuk');
+  await page.fill('#s-code', 'palsu');
+  await page.click('[data-manual] button');
+  await page.waitForSelector('text=QR tidak dikenal');
 });
 
 await test('Daftar: validasi sandi < 8 karakter & persetujuan', async (page) => {

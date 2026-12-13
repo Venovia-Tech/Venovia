@@ -1,7 +1,8 @@
 import { $, $$, esc, img, url, params, setParams, rupiah, rupiahShort, todayISO, fmtDate, refCode, store } from '../core/util.js';
 import { modal, toast, validate, formData, demoNote, lightbox, observeReveal } from '../core/ui.js';
 import { ICON } from '../core/icons.js';
-import { CLUBS, findClub, clubTypeLabel, TABLE_CATS, tableStatus, tableInsight } from '../data/clubs.js';
+import { CLUBS, findClub, clubTypeLabel, TABLE_CATS, tableStatus, tableInsight, LIVE_TABLES } from '../data/clubs.js';
+import { CONFIG } from '../config.js';
 import { clubCard } from '../components/cards.js';
 import { clubPlanSVG, drawCone, planLegend } from '../components/plans.js';
 import { mountPov } from '../components/pov.js';
@@ -133,6 +134,7 @@ when.addEventListener('change', () => { renderPlan(); renderInfo(); });
 // ---------- Reservasi ----------
 $('[data-res]').addEventListener('submit', (e) => {
   e.preventDefault();
+  if (CONFIG.live) { liveReserve(e.currentTarget); return; }
   const form = e.currentTarget;
   if (!selected) { toast('Pilih meja di denah terlebih dahulu'); $('[data-plan]').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
   const { date, time, guests } = state();
@@ -157,6 +159,69 @@ $('[data-res]').addEventListener('submit', (e) => {
     <div class="row"><a class="btn btn-primary" href="${url('saya/')}">Lihat aktivitas saya</a><button class="btn btn-ghost" data-close>Tutup</button></div>`);
   form.reset();
 });
+
+// ---------- Mode live: status meja & reservasi dari database ----------
+let liveData = null;
+async function loadLive() {
+  const { date } = state();
+  const { be } = await import('../core/live-booking.js');
+  try {
+    liveData = await be.rpc('club_live', { p_slug: club.id, p_date: date });
+  } catch (err) { toast(err.friendly || 'Gagal memuat ketersediaan meja'); return; }
+  if (!liveData) return;
+  const map = {};
+  for (const t of liveData.tables) map[t.code] = liveData.session?.open && t.status === 'available' ? 'open' : 'booked';
+  LIVE_TABLES.set(`${club.id}|${date}`, map);
+  // Harga dari database (bisa berbeda per malam, mis. malam tahun baru)
+  for (const t of liveData.tables) { const x = club.plan.tables.find((y) => y.id === t.code); if (x) x.min = Number(t.min_spend); }
+  const note = $('[data-live-note]');
+  if (note) note.textContent = liveData.session?.open ? '' : 'Malam ini belum dibuka untuk reservasi. Pilih tanggal lain.';
+  renderPlan(); renderInfo();
+}
+if (CONFIG.live) {
+  when.addEventListener('change', loadLive);
+  $('[data-plan]').insertAdjacentHTML('beforebegin', '<p class="small" data-live-note style="color:#fcd34d"></p>');
+  const agree = $('[data-res] [name=agree]')?.nextElementSibling;
+  if (agree) agree.innerHTML = 'Saya memahami ketentuan min. spend &amp; deposit. Meja ditahan sementara sampai deposit dibayar.<span class="err" style="display:block"></span>';
+  const btn = $('[data-res] button[type=submit]');
+  if (btn) btn.textContent = 'Tahan meja & lanjut bayar deposit';
+  // tamu login: isi nama & email dari akun
+  import('../core/live-booking.js').then(async ({ be }) => {
+    const u = await be.getUser(); if (!u) return;
+    const f = $('[data-res]');
+    if (!f.elements.email.value) f.elements.email.value = u.email;
+    const p = await be.getProfile().catch(() => null);
+    if (p?.full_name && !f.elements.name.value) f.elements.name.value = p.full_name;
+  });
+  loadLive();
+}
+
+async function liveReserve(form) {
+  if (!selected) { toast('Pilih meja di denah terlebih dahulu'); $('[data-plan]').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  const { date, time, guests } = state();
+  if (selected.cap < guests) { toast(`Meja ${selected.id} maksimal ${selected.cap} orang`); return; }
+  if (!validate(form)) return;
+  const lb = await import('../core/live-booking.js');
+  await lb.ensureLogin();
+  const t = liveData?.tables.find((x) => x.code === selected.id);
+  if (!liveData?.session?.open || !t) { toast('Malam ini belum dibuka untuk reservasi. Pilih tanggal lain.'); return; }
+  const d = formData(form);
+  const scope = `table:${t.id}:${liveData.session.id}`;
+  const btn = $('button[type=submit]', form); btn.disabled = true;
+  try {
+    const r = await lb.be.rpc('hold_table', {
+      p_session_id: liveData.session.id, p_table_id: t.id, p_guest_count: guests, p_idempotency_key: lb.idemKey(scope),
+      p_contact_name: d.name.trim(), p_contact_phone: lb.normPhone(d.whatsapp),
+      p_notes: [`Jam datang ${time}`, d.occasion, d.note].filter(Boolean).join(' · ').slice(0, 1000),
+    });
+    lb.clearIdem(scope);
+    location.assign(lb.orderUrl(r.booking_id));
+  } catch (err) {
+    toast(lb.bookingError(err));
+    if (/TABLE_UNAVAILABLE/.test(err.message)) { lb.clearIdem(scope); selected = null; loadLive(); }
+    btn.disabled = false;
+  }
+}
 
 // ---------- Init ----------
 renderPlan();

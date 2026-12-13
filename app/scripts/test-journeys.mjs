@@ -42,7 +42,7 @@ async function test(name, vp, fn) {
 const expect = (cond, msg) => { if (!cond) throw new Error(msg); };
 const shot = (page, n) => page.screenshot({ path: resolve(out, n + '.png') });
 
-const PAGES = ['', 'venue/', 'venue/detail.html?id=aurelia-grand-ballroom', 'meja/', 'meja/detail.html?id=obsidian-club', 'acara/', 'acara/detail.html?id=neon-tide-tour', 'acara/checkout.html', 'pov/', 'mitra/', 'tentang/', 'kontak/', 'saya/', 'masuk/'];
+const PAGES = ['', 'venue/', 'venue/detail.html?id=aurelia-grand-ballroom', 'meja/', 'meja/detail.html?id=obsidian-club', 'acara/', 'acara/detail.html?id=neon-tide-tour', 'acara/checkout.html', 'pov/', 'mitra/', 'tentang/', 'kontak/', 'saya/', 'masuk/', 'saya/pesanan.html', 'mitra/scan.html'];
 
 for (const vp of ['desktop', 'mobile']) {
   // 1) Semua halaman terbuka tanpa error, punya <h1> dan judul

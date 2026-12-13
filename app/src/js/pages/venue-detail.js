@@ -6,6 +6,7 @@ import { CLUBS } from '../data/clubs.js';
 import { SEATMAPS } from '../data/events.js';
 import { venueCard } from '../components/cards.js';
 import { mountPov, whenVisible } from '../components/pov.js';
+import { CONFIG } from '../config.js';
 
 const v = findVenue(params().id) || VENUES[0];
 document.title = `${v.name} — Sewa venue di ${v.city} | VENOVIA`;
@@ -52,6 +53,7 @@ function goStep(n) {
 }
 $('[data-next]', form).addEventListener('click', () => {
   if (!validate(step1)) return;
+  if (CONFIG.live) { liveQuote(); return; }
   if (+$('#i-guests').value > v.standing) { toast(`Kapasitas maksimal ${num(v.standing)} tamu`); return; }
   $('[data-recap]', form).innerHTML = `<b>${esc($('#i-pkg').value)}</b> · ${fmtDate($('#i-date').value)} · ${num($('#i-guests').value)} tamu · ${esc($('#i-kind').value)}`;
   goStep(2);
@@ -60,6 +62,7 @@ $('[data-back]', form).addEventListener('click', () => goStep(1));
 
 form.addEventListener('submit', (e) => {
   e.preventDefault();
+  if (CONFIG.live) { liveRequest(); return; }
   if (!validate(form)) return;
   const d = formData(form);
   if (+d.guests > v.standing) { toast(`Kapasitas maksimal ${num(v.standing)} tamu`); return; }
@@ -90,6 +93,74 @@ const saveBtn = $('[data-save]');
 const paintSave = () => (saveBtn.textContent = store.isFav(v.id) ? '♥ Tersimpan' : 'Simpan');
 paintSave();
 saveBtn.addEventListener('click', () => { const on = store.toggleFav(v.id); paintSave(); toast(on ? 'Disimpan ke favorit' : 'Dihapus dari favorit'); });
+
+// ---------- Mode live: paket, harga & jadwal dari database; permintaan dikirim ke venue ----------
+let liveV = null, quote = null;
+const HOURS = Array.from({ length: 24 }, (_, h) => `${String(h).padStart(2, '0')}:00`);
+const wib = (date, hhmm) => new Date(`${date}T${hhmm}:00+07:00`);
+function livePeriod() {
+  const date = $('#i-date').value, s = $('#i-start').value, e = $('#i-end').value;
+  const start = wib(date, s);
+  let end = wib(date, e);
+  if (end <= start) end = new Date(end.getTime() + 86400e3); // selesai lewat tengah malam
+  return { start, end };
+}
+async function initLiveVenue() {
+  const { be } = await import('../core/live-booking.js');
+  try { liveV = await be.rpc('venue_live', { p_slug: v.id }); } catch (err) { toast(err.friendly || 'Gagal memuat data venue'); return; }
+  if (!liveV?.space) return;
+  $('#i-pkg').innerHTML = liveV.packages.map((p) => `<option value="${esc(p.id)}">${esc(p.name)} · ${rupiahShort(p.price)}${p.unit === 'per_pax' ? '/pax' : p.unit === 'per_hour' ? '/jam' : p.unit === 'per_day' ? '/hari' : ''}</option>`).join('')
+    + (liveV.space.price_per_hour || liveV.space.price_per_day ? '<option value="">Sewa ruang saja (tarif standar)</option>' : '');
+  $('#i-date').closest('.form-grid').insertAdjacentHTML('afterend', `<div class="form-grid">
+    <div class="field"><label for="i-start">Jam mulai (WIB)</label><select class="input" id="i-start">${HOURS.map((h) => `<option${h === '10:00' ? ' selected' : ''}>${h}</option>`).join('')}</select></div>
+    <div class="field"><label for="i-end">Jam selesai (WIB)</label><select class="input" id="i-end">${HOURS.map((h) => `<option${h === '22:00' ? ' selected' : ''}>${h}</option>`).join('')}</select></div></div>
+    <p class="xs muted" data-busy></p>`);
+  $('#i-guests').max = liveV.space.capacity || v.standing;
+  const agree = form.querySelector('[name=agree]')?.nextElementSibling;
+  if (agree) agree.innerHTML = 'Saya mengerti permintaan ini dikirim ke venue untuk disetujui. Deposit dibayar setelah venue menyetujui.<span class="err" style="display:block"></span>';
+  $('button[type=submit]', form).textContent = 'Kirim permintaan ke venue';
+  const busy = liveV.busy.filter((b) => b.kind !== 'held');
+  if (busy.length) $('[data-busy]').textContent = 'Tanggal terisi: ' + [...new Set(busy.map((b) => fmtDate(new Date(b.starts_at).toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' }))))].slice(0, 6).join(', ');
+  import('../core/live-booking.js').then(async ({ be: b }) => {
+    const u = await b.getUser(); if (!u) return;
+    if (!$('#i-email').value) $('#i-email').value = u.email;
+    const p = await b.getProfile().catch(() => null);
+    if (p?.full_name && !$('#i-name').value) $('#i-name').value = p.full_name;
+  });
+}
+async function liveQuote() {
+  if (!liveV?.space) { toast('Data venue belum termuat, coba lagi'); return; }
+  const { be, bookingError } = await import('../core/live-booking.js');
+  const { start, end } = livePeriod();
+  const overlap = liveV.busy.some((b) => new Date(b.starts_at) < end && new Date(b.ends_at) > start);
+  try {
+    quote = await be.rpc('quote_venue', { p_space_id: liveV.space.id, p_starts: start.toISOString(), p_ends: end.toISOString(), p_package_id: $('#i-pkg').value || null, p_guest_count: +$('#i-guests').value });
+  } catch (err) { toast(bookingError(err)); return; }
+  $('[data-recap]', form).innerHTML = `<b>${esc($('#i-pkg').selectedOptions[0]?.textContent || '')}</b><br>${fmtDate($('#i-date').value)} · ${$('#i-start').value}–${$('#i-end').value} WIB · ${num($('#i-guests').value)} tamu
+    <div class="sum-row mt-1"><span>Perkiraan total</span><b>${rupiah(quote.subtotal)}</b></div>
+    <div class="sum-row"><span>Deposit ${quote.deposit_pct}% (setelah disetujui)</span><b>${rupiah(quote.deposit)}</b></div>
+    ${overlap ? '<div class="notice warn mt-1">Jadwal ini bentrok dengan booking lain. Pilih tanggal/jam lain.</div>' : ''}`;
+  goStep(2);
+}
+async function liveRequest() {
+  if (!validate(form)) return;
+  const lb = await import('../core/live-booking.js');
+  await lb.ensureLogin();
+  const d = formData(form);
+  const { start, end } = livePeriod();
+  const scope = `venue:${liveV.space.id}:${start.toISOString()}:${end.toISOString()}`;
+  const btn = $('button[type=submit]', form); btn.disabled = true;
+  try {
+    const r = await lb.be.rpc('request_venue_booking', {
+      p_space_id: liveV.space.id, p_starts: start.toISOString(), p_ends: end.toISOString(), p_guest_count: +d.guests,
+      p_idempotency_key: lb.idemKey(scope), p_package_id: d.package || null, p_contact_name: d.name.trim(), p_contact_phone: lb.normPhone(d.whatsapp),
+      p_notes: [d.kind, d.note].filter(Boolean).join(' · ').slice(0, 1000),
+    });
+    lb.clearIdem(scope);
+    location.assign(lb.orderUrl(r.booking_id));
+  } catch (err) { toast(lb.bookingError(err)); btn.disabled = false; }
+}
+if (CONFIG.live) initLiveVenue();
 
 // Venue serupa
 const related = VENUES.filter((x) => x.id !== v.id).sort((a, b) => (b.type === v.type) - (a.type === v.type) || (b.city === v.city) - (a.city === v.city)).slice(0, 4);

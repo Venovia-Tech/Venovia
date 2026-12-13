@@ -1,7 +1,8 @@
 import { $, $$, esc, img, url, params, rupiah, rupiahShort, fmtDate, session } from '../core/util.js';
 import { toast, observeReveal } from '../core/ui.js';
 import { ICON } from '../core/icons.js';
-import { EVENTS, SEATMAPS, CAT_COLORS, findEvent, eventCatLabel, seatSold } from '../data/events.js';
+import { EVENTS, SEATMAPS, CAT_COLORS, findEvent, eventCatLabel, seatSold, LIVE_TAKEN } from '../data/events.js';
+import { CONFIG } from '../config.js';
 import { findClub } from '../data/clubs.js';
 import { seatsFor } from '../data/seat-geometry.js';
 import { seatMapSVG } from '../components/plans.js';
@@ -9,8 +10,9 @@ import { eventCard } from '../components/cards.js';
 import { mountPov, whenVisible } from '../components/pov.js';
 
 const ev = findEvent(params().id) || EVENTS[0];
-const MAX = 8;
-const FEE = 10000; // biaya layanan per tiket (contoh, belum final)
+const MAX = CONFIG.live ? 10 : 8;
+// Demo: contoh biaya layanan. Live: harga tiket = harga akhir (komisi VENOVIA dipotong dari bagian penyelenggara).
+const FEE = CONFIG.live ? 0 : 10000;
 
 // ---------- Info dasar ----------
 document.title = `${ev.title} — Tiket di ${ev.venue}, ${ev.city} | VENOVIA`;
@@ -118,11 +120,11 @@ function renderSummary() {
   $('[data-summary]').innerHTML = `<div class="price-line"><span class="muted small">Mulai</span><b>${rupiahShort(Math.min(...Object.values(ev.tickets).map((t) => t[1])))}</b></div>
     <div class="small"><b>${esc(ev.title)}</b><br><span class="muted">${fmtDate(ev.date)} · ${esc(ev.time)} · ${esc(ev.venue)}</span></div>
     ${n ? `${lines}
-      <div class="sum-row"><span class="muted">Biaya layanan (contoh, ${rupiah(FEE)}/tiket)</span><span>${rupiah(FEE * n)}</span></div>
+      ${FEE ? `<div class="sum-row"><span class="muted">Biaya layanan (contoh, ${rupiah(FEE)}/tiket)</span><span>${rupiah(FEE * n)}</span></div>` : ''}
       <div class="sum-row total"><span>Total (semua sudah termasuk)</span><span>${rupiah(sub + FEE * n)}</span></div>
       <button class="btn btn-primary btn-block" data-checkout>Lanjut ke checkout</button>`
     : '<p class="muted small">Belum ada tiket dipilih. Tambah jumlah tiket di kategori sebelah kiri.</p>'}
-    <p class="xs muted">Harga yang tampil adalah harga akhir. Versi demo: tidak ada pembayaran atau tiket sah yang dibuat.</p>`;
+    <p class="xs muted">${CONFIG.live ? 'Harga yang tampil adalah harga akhir. Tiket ditahan sementara untukmu saat lanjut ke pembayaran.' : 'Harga yang tampil adalah harga akhir. Versi demo: tidak ada pembayaran atau tiket sah yang dibuat.'}</p>`;
   const bar = $('[data-sticky]');
   if (bar) {
     $('[data-sticky-text]', bar).innerHTML = n ? `<b>${n} tiket · ${rupiah(sub + FEE * n)}</b><span>Sudah termasuk biaya layanan</span>` : '<b>Belum ada tiket</b><span>Pilih kategori tiket</span>';
@@ -131,7 +133,8 @@ function renderSummary() {
     btn.setAttribute('href', n ? '#' : '#tiket');
     btn.onclick = n ? (e) => { e.preventDefault(); $('[data-checkout]')?.click(); } : null;
   }
-  $('[data-checkout]')?.addEventListener('click', () => {
+  $('[data-checkout]')?.addEventListener('click', (e) => {
+    if (CONFIG.live) { liveCheckout(e.currentTarget); return; }
     const order = {
       eventId: ev.id, createdAt: Date.now(), expires: Date.now() + 10 * 60 * 1000, fee: FEE,
       items: Object.entries(qty).filter(([, q]) => q).map(([k, q]) => ({ cat: k, label: ev.tickets[k][0], price: ev.tickets[k][1], qty: q, seats: [...chosen].filter((x) => seatById[x].cat === k) })),
@@ -210,5 +213,67 @@ if (matchMedia('(max-width: 640px)').matches) {
   povHolder.innerHTML = `<button class="pov-poster pov-poster-sm" type="button"><span class="ic">${ICON.pov}</span><b>Lihat pandangan dari kursi</b><span>Pratinjau 3D · ±140 KB</span></button>`;
   povHolder.querySelector('button').addEventListener('click', () => { povHolder.innerHTML = ''; loadPov(); }, { once: true });
 } else whenVisible(povHolder, loadPov);
+
+// ---------- Mode live: stok & kursi dari database, tahan tiket di server ----------
+let liveEv = null;
+async function loadLive() {
+  const { be } = await import('../core/live-booking.js');
+  try { liveEv = await be.rpc('event_live', { p_slug: ev.id }); } catch (err) { toast(err.friendly || 'Gagal memuat ketersediaan tiket'); return; }
+  if (!liveEv) return;
+  const taken = new Set(liveEv.taken);
+  LIVE_TAKEN.set(ev.id, taken);
+  for (const id of [...chosen]) if (taken.has(id)) { chosen.delete(id); qty[seatById[id].cat]--; toast(`Kursi ${id} baru saja diambil orang lain`); }
+  if (map) { $('[data-map]').innerHTML = seatMapSVG(ev, map); }
+  // stok per kategori (dicocokkan lewat nama)
+  for (const [k, [label]] of Object.entries(ev.tickets)) {
+    const c = liveEv.categories.find((x) => x.name === label);
+    const row = $(`.tcat[data-k="${k}"]`);
+    if (!row) continue;
+    const left = c ? Number(c.remaining) : 0;
+    row.dataset.left = left;
+    const note = row.querySelector('.xs');
+    if (note && (left <= 20 || !c)) note.textContent = left ? `Sisa ${left} tiket` : 'Habis';
+  }
+  if (!liveEv.on_sale) toast('Penjualan tiket acara ini belum dibuka atau sudah ditutup');
+  update();
+}
+async function liveCheckout(btn) {
+  for (const [k, q] of Object.entries(qty)) {
+    const row = $(`.tcat[data-k="${k}"]`);
+    if (q && row?.dataset.left !== undefined && q > +row.dataset.left) { toast(`Sisa tiket ${ev.tickets[k][0]} tidak cukup`); return; }
+  }
+  const lb = await import('../core/live-booking.js');
+  const user = await lb.be.getUser();
+  if (!user) {
+    sessionStorage.setItem('venovia.evsel.' + ev.id, JSON.stringify({ qty, seats: [...chosen] }));
+    return lb.ensureLogin();
+  }
+  const items = Object.entries(qty).filter(([k, q]) => q && !seatedCats.has(k)).map(([k, q]) => ({ name: ev.tickets[k][0], quantity: q }));
+  const seatLabels = [...chosen];
+  const scope = `event:${ev.id}:${JSON.stringify(items)}:${seatLabels.sort().join(',')}`;
+  btn.disabled = true;
+  try {
+    const p = await lb.be.getProfile().catch(() => null);
+    const r = await lb.be.rpc('hold_tickets_by_label', {
+      p_slug: ev.id, p_items: items, p_seat_labels: seatLabels, p_idempotency_key: lb.idemKey(scope),
+      p_contact_name: p?.full_name || null, p_contact_phone: p?.phone || null,
+    });
+    lb.clearIdem(scope);
+    sessionStorage.removeItem('venovia.evsel.' + ev.id);
+    location.assign(lb.orderUrl(r.booking_id));
+  } catch (err) {
+    toast(lb.bookingError(err));
+    if (/SEAT_UNAVAILABLE|SOLD_OUT/.test(err.message)) { lb.clearIdem(scope); loadLive(); }
+    btn.disabled = false;
+  }
+}
+if (CONFIG.live) {
+  // kembalikan pilihan setelah login
+  try {
+    const saved = JSON.parse(sessionStorage.getItem('venovia.evsel.' + ev.id) || 'null');
+    if (saved) { Object.assign(qty, saved.qty); saved.seats.forEach((id) => seatById[id] && chosen.add(id)); }
+  } catch { /* abaikan */ }
+  loadLive();
+}
 
 update();

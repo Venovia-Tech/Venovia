@@ -98,7 +98,11 @@ export const findClub = (id) => CLUBS.find((c) => c.id === id);
 export const clubTypeLabel = (id) => CLUB_TYPES.find((t) => t.id === id)?.label || id;
 
 // Ketersediaan demo: deterministik per tanggal+meja (agar hasil uji konsisten). BUKAN data nyata.
+// Mode live: status meja dari database menggantikan simulasi. key = `${clubId}|${date}` → { kodeMeja: 'open'|'booked' }
+export const LIVE_TABLES = new Map();
 export function tableStatus(clubId, tableId, date) {
+  const live = LIVE_TABLES.get(`${clubId}|${date}`);
+  if (live) return live[tableId] || 'booked';
   let h = 2166136261;
   for (const ch of `${clubId}|${tableId}|${date}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
   const r = ((h >>> 0) % 100) / 100;

@@ -2,6 +2,10 @@ import { $, esc, url, params, rupiah, fmtDate, refCode, store, session } from '.
 import { validate, formData, demoNote } from '../core/ui.js';
 import { ICON } from '../core/icons.js';
 import { findEvent } from '../data/events.js';
+import { CONFIG } from '../config.js';
+
+// Mode live: checkout terjadi di server (tiket ditahan) lalu lanjut di halaman detail pesanan.
+if (CONFIG.live) location.replace(url('saya/#pesanan'));
 
 const body = $('[data-body]');
 let order = null;

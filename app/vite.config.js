@@ -17,6 +17,8 @@ const pages = {
   tentang: 'tentang/index.html',
   kontak: 'kontak/index.html',
   saya: 'saya/index.html',
+  pesanan: 'saya/pesanan.html',
+  scan: 'mitra/scan.html',
   masuk: 'masuk/index.html',
   notFound: '404.html',
 };
