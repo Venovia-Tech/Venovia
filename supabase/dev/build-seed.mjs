@@ -27,12 +27,36 @@ const city = (c) => slug(c);
 const photo = (n) => `img/${n}.webp`;
 
 const out = [];
+let expectedSeats = 0;
 const line = (s) => out.push(s);
 line('-- DIBANGKITKAN OTOMATIS oleh supabase/dev/build-seed.mjs — JANGAN diedit manual.');
 line('-- DATA CONTOH (fiktif) untuk pengembangan. JANGAN dijalankan di database produksi yang berisi data nyata.');
 line('-- Tanggal sesi & acara dihitung relatif terhadap hari ini saat seed dijalankan (sesi & acara).');
 line('begin;');
 line("set local venovia.trusted = 'on';");
+line(`create or replace function pg_temp.gen_seats(p_event uuid, p_secs jsonb, p_stage jsonb, p_cats jsonb) returns void language plpgsql as $f$
+declare sec jsonb; r int; c int; rows int; cols int; gap numeric := 1.55; w numeric; h numeric; rad numeric; lx numeric; ly numeric;
+  dx numeric; dy numeric; horiz boolean; ri int; lbl text; num int;
+begin
+  for sec in select * from jsonb_array_elements(p_secs) loop
+    rows := (sec->>'rows')::int; cols := (sec->>'cols')::int;
+    w := (cols - 1) * gap; h := (rows - 1) * gap; rad := radians((sec->>'rot')::numeric);
+    dx := (p_stage->>'x')::numeric - (sec->>'x')::numeric; dy := (p_stage->>'y')::numeric - (sec->>'y')::numeric;
+    horiz := abs(dx) > abs(dy);
+    for r in 0..rows - 1 loop for c in 0..cols - 1 loop
+      lx := c * gap - w / 2; ly := r * gap - h / 2;
+      if (p_stage->>'pitch')::boolean then
+        if horiz then ri := case when dx > 0 then cols - (c + 1) else c end; num := r + 1;
+        else ri := case when dy > 0 then rows - 1 - r else r end; num := c + 1; end if;
+      else ri := r; num := c + 1; end if;
+      lbl := chr(65 + ri);
+      insert into public.seats (event_id, category_id, section, row_label, seat_number, x, y)
+      values (p_event, (p_cats->>(sec->>'cat'))::uuid, sec->>'id', lbl, num,
+              round(((sec->>'x')::numeric + lx * cos(rad) - ly * sin(rad))::numeric, 2), round(((sec->>'y')::numeric + lx * sin(rad) + ly * cos(rad))::numeric, 2))
+      on conflict (event_id, section, row_label, seat_number) do nothing;
+    end loop; end loop;
+  end loop;
+end $f$;`);
 
 // ---------- Mitra demo ----------
 const partners = new Map();
@@ -63,6 +87,7 @@ for (const v of VENUES) {
   line(`insert into public.pov_assets (id, partner_id, venue_space_id, asset_type, scene_key, caption, is_demo) values (${q(uid('pov:venue:' + v.id))}, ${q(pid)}, ${q(sid)}, 'scene_3d', ${q(v.pov)}, 'Simulasi 3D — bukan foto asli venue', true) on conflict (id) do nothing;`);
 }
 
+line('-- @@bagian');
 // ---------- Klub & meja ----------
 const TCAT = { vip: 'vip', stage: 'stage', sofa: 'sofa', reguler: 'regular', bar: 'bar' };
 const clubPartner = {};
@@ -73,9 +98,7 @@ for (const c of CLUBS) {
   line(`insert into public.floor_plans (id, partner_id, name, width, depth, elements, is_demo) values (${q(fp)}, ${q(pid)}, ${q('Denah ' + c.name)}, 100, 70, ${js([{ kind: 'stage', ...c.plan.stage }, ...c.plan.zones.map((z) => ({ kind: 'zone', ...z }))])}, true) on conflict (id) do nothing;`);
   const [open] = c.hours.split('–');
   line(`insert into public.clubs (id, partner_id, slug, name, type, city_id, area, description, music, dress_code, min_age, schedule, cover_url, photos, floor_plan_id, status, is_featured, is_demo, cancellation_policy) values (${q(cid)}, ${q(pid)}, ${q(c.id)}, ${q(c.name)}, ${q(c.type)}, ${q(city(c.city))}, ${q(c.area)}, ${q(c.desc)}, ${arr(c.music.split(' · '))}, ${q(c.dress)}, ${parseInt(c.age, 10)}, ${js({ days: c.days, hours: c.hours })}, ${q(photo(c.img))}, ${js(c.gallery.map(photo))}, ${q(fp)}, 'published', ${c.featured}, true, 'Deposit hangus bila tidak datang tanpa kabar (contoh kebijakan demo).') on conflict (id) do nothing;`);
-  for (const t of c.plan.tables) {
-    line(`insert into public.club_tables (id, club_id, code, category, capacity, min_spend, deposit_amount, x, y, w, h, r) values (${q(uid(`table:${c.id}:${t.id}`))}, ${q(cid)}, ${q(t.id)}, ${q(TCAT[t.cat])}, ${t.cap}, ${t.min}, ${Math.round(t.min * 0.5)}, ${t.x}, ${t.y}, ${t.w ?? 'null'}, ${t.h ?? 'null'}, ${t.r ?? 'null'}) on conflict (id) do nothing;`);
-  }
+  line(`insert into public.club_tables (id, club_id, code, category, capacity, min_spend, deposit_amount, x, y, w, h, r) values\n  ${c.plan.tables.map((t) => `(${q(uid(`table:${c.id}:${t.id}`))}, ${q(cid)}, ${q(t.id)}, ${q(TCAT[t.cat])}, ${t.cap}, ${t.min}, ${Math.round(t.min * 0.5)}, ${t.x}, ${t.y}, ${t.w ?? 'null'}, ${t.h ?? 'null'}, ${t.r ?? 'null'})`).join(',\n  ')}\non conflict (id) do nothing;`);
   // Sesi 14 malam ke depan (WIB), relatif terhadap waktu seed dijalankan
   const [hh, mm] = open.split('.').map(Number);
   line(`insert into public.club_sessions (club_id, session_date, name, starts_at, ends_at)
@@ -86,6 +109,7 @@ for (const c of CLUBS) {
   line(`insert into public.pov_assets (id, partner_id, club_id, asset_type, scene_key, caption, is_demo) values (${q(uid('pov:club:' + c.id))}, ${q(pid)}, ${q(cid)}, 'scene_3d', ${q(c.type === 'rooftop' ? 'rooftop' : 'club')}, 'Simulasi 3D dari denah — bukan foto asli', true) on conflict (id) do nothing;`);
 }
 
+line('-- @@bagian');
 // ---------- Acara, kategori tiket, kursi ----------
 const ECAT = { konser: 'konser', festival: 'festival', olahraga: 'olahraga', pertunjukan: 'pertunjukan', nightlife: 'nightlife' };
 for (const e of EVENTS) {
@@ -107,24 +131,32 @@ for (const e of EVENTS) {
 
   const seats = map ? seatsFor(map) : [];
   const seatedCats = new Set(map ? map.sections.filter((s) => !s.ga).map((s) => s.cat) : []);
+  const catIds = {};
   Object.entries(e.tickets).forEach(([key, [name, price]], i) => {
     const isSeated = seatedCats.has(key);
-    const catSeats = seats.filter((s) => s.cat === key);
-    const total = isSeated ? catSeats.length : 500;
+    const total = isSeated ? seats.filter((s) => s.cat === key).length : 500;
     const cid = uid(`cat:${e.id}:${key}`);
+    catIds[key] = cid;
     line(`insert into public.ticket_categories (id, event_id, name, price, is_seated, quantity_total, max_per_order, sort) values (${q(cid)}, ${q(eid)}, ${q(name)}, ${price}, ${isSeated}, ${total}, 6, ${i}) on conflict (id) do nothing;`);
-    if (isSeated && catSeats.length) {
-      const rows = catSeats.map((s) => {
-        const num = Number(s.id.split('-')[1].replace(/^[A-Z]+/, ''));
-        return `(${q(uid(`seat:${e.id}:${s.id}`))}, ${q(eid)}, ${q(cid)}, ${q(s.sec)}, ${q(s.row)}, ${num}, ${s.x.toFixed(2)}, ${s.y.toFixed(2)})`;
-      });
-      line(`insert into public.seats (id, event_id, category_id, section, row_label, seat_number, x, y) values\n  ${rows.join(',\n  ')}\non conflict (id) do nothing;`);
-    }
   });
+  // Kursi dihitung di database dari geometri denah (rumus sama dengan app/src/js/data/seat-geometry.js)
+  if (map) {
+    const secs = map.sections.filter((s) => !s.ga && seatedCats.has(s.cat)).map(({ id, cat, x, y, rows, cols, rot }) => ({ id, cat, x, y, rows, cols, rot: rot || 0 }));
+    line(`select pg_temp.gen_seats(${q(eid)}, ${js(secs)}, ${js({ x: map.stage.x, y: map.stage.y, pitch: !!map.stage.pitch })}, ${js(catIds)});`);
+    expectedSeats += seats.length;
+  }
   line(`insert into public.pov_assets (id, partner_id, event_id, asset_type, scene_key, caption, is_demo) values (${q(uid('pov:event:' + e.id))}, ${q(pid)}, ${q(eid)}, 'scene_3d', ${q(e.pov)}, 'Simulasi 3D — bukan pandangan asli dari kursi', true) on conflict (id) do nothing;`);
 }
+line(`do $c$ begin if (select count(*) from public.seats s join public.events e on e.id = s.event_id where e.is_demo) <> ${expectedSeats} then raise exception 'Jumlah kursi seed tidak sesuai (${expectedSeats})'; end if; end $c$;`);
 line('commit;');
 
 const file = resolve(here, 'seed-dev.sql');
 writeFileSync(file, out.join('\n') + '\n');
+// Versi terpecah (3 bagian, masing-masing transaksi sendiri) untuk ditempel di SQL Editor / API yang membatasi ukuran
+const text = out.join('\n');
+const head = text.slice(0, text.indexOf('end $f$;') + 'end $f$;'.length);
+const body = text.slice(head.length).replace(/\ncommit;$/, '');
+body.split('-- @@bagian').forEach((part, i) => {
+  writeFileSync(resolve(here, `seed-dev-bagian-${i + 1}.sql`), `${head}\n${part.trim()}\ncommit;\n`);
+});
 console.log(`seed-dev.sql: ${partners.size} mitra, ${VENUES.length} venue, ${CLUBS.length} klub, ${EVENTS.length} acara`);
