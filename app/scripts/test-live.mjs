@@ -20,7 +20,7 @@ const expect = (c, m) => { if (!c) throw new Error(m); };
 const USER = { id: '11111111-1111-4111-8111-111111111111', aud: 'authenticated', role: 'authenticated', email: 'uji@contoh.id', email_confirmed_at: '2026-12-01T00:00:00Z', app_metadata: { provider: 'email' }, user_metadata: { full_name: 'Pengguna Uji' }, created_at: '2026-12-01T00:00:00Z' };
 const venue = (i) => ({ slug: `venue-uji-${i}`, name: `Venue Uji ${i}`, category: 'ballroom', city_name: 'Jakarta', area: 'Sudirman', cover_url: 'img/banquet-hall.webp', cap_seated: 300, cap_max: 500, price_from: 25000000, response_time: '< 2 jam', has_pov: true, event_kinds: ['Pernikahan'], is_demo: true });
 
-function mock({ failSearch = false } = {}) {
+function mock({ failSearch = false, partner = null } = {}) {
   const calls = [];
   return {
     calls,
@@ -67,6 +67,15 @@ function mock({ failSearch = false } = {}) {
       if (u.pathname === '/functions/v1/payments-simulate') return json({ result: body.outcome === 'PAID' && body.external_id ? 'confirmed' : 'x' });
       if (u.pathname === '/rest/v1/rpc/check_in') return json(body.p_token === 'tok-baik' ? { result: 'ok', label: 'Meja V1', holder: 'Pengguna Uji', reference: 'VNV-PAID0001', guest_count: 4 } : { result: 'invalid' });
       if (u.pathname === '/rest/v1/rpc/my_bookings') return json([{ id: 'b1', reference: 'VNV-AB12CD34', pillar: 'table_reservation', status: 'awaiting_payment', starts_at: '2026-12-20T15:00:00Z', guest_count: 6, min_spend: 5000000, amount_due_now: 1500000, amount_paid: 0, hold_expires_at: '2026-12-13T10:00:00Z', created_at: '2026-12-13T09:50:00Z', title: 'Obsidian Club', slug: 'obsidian-club', valid_passes: 0 }]);
+      // ---- Portal mitra ----
+      const one = (row) => ((req.headers().accept || '').includes('vnd.pgrst.object') ? json(row) : json([row]));
+      if (u.pathname === '/rest/v1/rpc/my_partners') return json(partner ? [partner] : []);
+      if (u.pathname === '/rest/v1/rpc/register_partner') return json('22222222-2222-4222-8222-222222222222');
+      if (u.pathname === '/rest/v1/rpc/partner_dashboard') return json({ upcoming: 3, pending_requests: 2, awaiting_payment: 1, month_gross: 12500000, month_bookings: 4, month_commission: 625000, month_tickets: 10, checkins_today: 5, unsettled_net: 9000000, listings: { venues: { published: 1 } } });
+      if (u.pathname === '/rest/v1/rpc/partner_bookings') return json({ total: 1, items: [{ id: 'pb1', reference: 'VNV-VEN00001', pillar: 'venue_rental', status: 'pending', starts_at: '2027-01-10T03:00:00Z', guest_count: 200, contact_name: 'Tamu Uji', contact_phone: '+6281111111', amount_paid: 0, amount_refunded: 0, listing: 'Grand Ballroom Uji', items: 'Ruang utama 6 jam', checked_in: 0, commission: null }] });
+      if (u.pathname === '/rest/v1/rpc/partner_respond_venue_request') return json({ status: 'awaiting_payment' });
+      if (u.pathname === '/rest/v1/venues' && req.method() === 'POST') return one({ id: 'v-new' });
+      if (u.pathname === '/rest/v1/venues' && u.searchParams.get('id') === 'eq.v-new') return one({ id: 'v-new', partner_id: partner?.id, slug: 'aula-uji-abcd', name: 'Aula Uji', category: 'ballroom', city_id: 'jakarta', status: 'draft', photos: [], amenities: [], event_kinds: [] });
       if (u.pathname === '/rest/v1/profiles') {
         const row = { full_name: 'Pengguna Uji', phone: null, city_id: 'jakarta', marketing_opt_in: false };
         return (req.headers().accept || '').includes('vnd.pgrst.object') ? json(row) : json([row]);
@@ -118,6 +127,7 @@ await test('Akun: tanpa login diarahkan ke halaman masuk', async (page) => {
 
 await test('Masuk: sandi salah ditolak dengan pesan jelas', async (page) => {
   await page.goto(BASE + 'masuk/');
+  await page.waitForSelector('[data-live-form]');
   await page.fill('#a-email', 'uji@contoh.id');
   await page.fill('#a-pw', 'salah-sekali');
   await page.click('[data-live-form] button[type=submit]');
@@ -126,6 +136,7 @@ await test('Masuk: sandi salah ditolak dengan pesan jelas', async (page) => {
 
 await test('Masuk → Akun saya: pesanan dari database tampil, lalu keluar', async (page) => {
   await page.goto(BASE + 'masuk/?next=saya%2F');
+  await page.waitForSelector('[data-live-form]');
   await page.fill('#a-email', 'uji@contoh.id');
   await page.fill('#a-pw', 'sandi-benar-123');
   await page.click('[data-live-form] button[type=submit]');
@@ -143,6 +154,7 @@ await test('Masuk → Akun saya: pesanan dari database tampil, lalu keluar', asy
 // Masuk lewat formulir (sesi tersimpan di localStorage halaman)
 async function login(page) {
   await page.goto(BASE + 'masuk/');
+  await page.waitForSelector('[data-live-form]');
   await page.fill('#a-email', 'uji@contoh.id');
   await page.fill('#a-pw', 'sandi-benar-123');
   await page.click('[data-live-form] button[type=submit]');
@@ -210,12 +222,54 @@ await test('Mitra: pemindai check-in menampilkan hasil dari server', async (page
 
 await test('Daftar: validasi sandi < 8 karakter & persetujuan', async (page) => {
   await page.goto(BASE + 'masuk/?mode=daftar');
+  await page.waitForSelector('[data-live-form]');
   await page.fill('#a-name', 'Uji');
   await page.fill('#a-email', 'uji@contoh.id');
   await page.fill('#a-pw', 'pendek');
   await page.click('[data-live-form] button[type=submit]');
   await page.waitForSelector('text=Setujui syarat untuk lanjut');
 });
+
+const PARTNER = { id: '22222222-2222-4222-8222-222222222222', display_name: 'Mitra Uji', type: 'venue_owner', status: 'verified', role: 'owner', slug: 'mitra-uji' };
+
+await test('Mitra: belum punya akun mitra → formulir pendaftaran memanggil register_partner', async (page, m) => {
+  await login(page);
+  await page.goto(BASE + 'mitra/dashboard.html');
+  await page.waitForSelector('text=Daftar sebagai mitra');
+  await page.selectOption('[data-onboard] [name=type]', 'club_lounge');
+  await page.fill('[data-onboard] [name=display_name]', 'Klub Uji');
+  await page.fill('[data-onboard] [name=email]', 'klub@contoh.id');
+  await page.fill('[data-onboard] [name=phone]', '081234567890');
+  await page.click('[data-onboard] button[type=submit]');
+  await page.waitForFunction(() => location.hash === '#profil');
+  const call = m.calls.find((c) => c.path.endsWith('/register_partner'));
+  expect(call && call.body.p_type === 'club_lounge' && call.body.p_phone === '+6281234567890' && /^klub-uji-/.test(call.body.p_slug), 'parameter register_partner salah');
+});
+
+await test('Mitra: ringkasan dari database, pesanan venue bisa diterima', async (page, m) => {
+  await login(page);
+  await page.goto(BASE + 'mitra/dashboard.html');
+  await page.waitForSelector('text=Mitra Uji');
+  await page.waitForSelector('text=Rp12.500.000');
+  await page.click('[data-tab=pesanan]');
+  await page.waitForSelector('text=VNV-VEN00001');
+  await page.click('[data-act=approve]');
+  await page.waitForFunction(() => document.body.innerText.includes('48 jam'));
+  const call = m.calls.find((c) => c.path.endsWith('/partner_respond_venue_request'));
+  expect(call.body.p_booking_id === 'pb1' && call.body.p_approve === true, 'persetujuan tidak terkirim');
+}, { partner: PARTNER });
+
+await test('Mitra: tambah venue sebagai draf (partner_id dari akun) → editor ruang & status', async (page, m) => {
+  await login(page);
+  await page.goto(BASE + 'mitra/dashboard.html#listing');
+  await page.click('[data-new=venue]');
+  await page.fill('[data-base] [name=name]', 'Aula Uji');
+  await page.click('[data-base] button[type=submit]');
+  await page.waitForSelector('text=Ruang & paket');
+  await page.waitForSelector('text=Kirim untuk ditinjau');
+  const ins = m.calls.find((c) => c.path === '/rest/v1/venues' && c.body && c.body.name === 'Aula Uji');
+  expect(ins && ins.body.partner_id === PARTNER.id && !('status' in ins.body) && /^aula-uji-/.test(ins.body.slug), 'insert venue salah');
+}, { partner: PARTNER });
 
 await browser.close();
 await server.close();

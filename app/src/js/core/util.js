@@ -3,7 +3,8 @@ export const $ = (s, el = document) => el.querySelector(s);
 export const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 
 export const ROOT = document.querySelector('meta[name="site-root"]')?.content || './';
-export const img = (name, size = '') => `${ROOT}img/${name}${size ? '-' + size : ''}.webp`;
+// Gambar: nama aset bawaan (img/<nama>.webp) atau URL penuh (foto unggahan mitra di Supabase Storage)
+export const img = (name, size = '') => (/^https?:\/\//.test(name || '') ? name : `${ROOT}img/${name}${size ? '-' + size : ''}.webp`);
 export const url = (path) => ROOT + path;
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };

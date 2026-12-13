@@ -31,7 +31,7 @@ export async function init() {
   main.innerHTML = `
     <nav class="crumbs" aria-label="Breadcrumb" style="color:var(--muted)"><a href="../">Beranda</a><span>/</span><span>Akun saya</span></nav>
     <div class="row mt-2" style="justify-content:space-between"><h1 style="font-size:clamp(2rem,4vw,2.8rem)">Akun saya</h1>
-      <button class="btn btn-ghost btn-sm" type="button" data-logout>Keluar</button></div>
+      <div class="row" style="gap:8px"><a class="btn btn-ghost btn-sm" href="${url('mitra/dashboard.html')}">Dashboard mitra</a><button class="btn btn-ghost btn-sm" type="button" data-logout>Keluar</button></div></div>
     <p class="muted small" data-hello></p>
     <div class="notice info mt-2"><b>Lingkungan uji.</b> Pembayaran online belum aktif, jadi belum ada transaksi sungguhan di akun ini.</div>
     <div class="acct-tabs mt-3" role="tablist">${TABS.map(([id, l]) => `<button class="chip" type="button" role="tab" data-tab="${id}" aria-pressed="false" aria-selected="false">${l}</button>`).join('')}</div>

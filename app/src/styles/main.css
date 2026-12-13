@@ -948,3 +948,19 @@ button.link { background: none; border: 0; padding: 0; cursor: pointer; font: in
 .acct-panel[hidden] { display: none; }
 .acct-row { display: flex; gap: 14px; align-items: flex-start; padding: 14px 16px; }
 .acct-row .grow { flex: 1; min-width: 0; }
+
+/* ---------- Dashboard mitra & admin ---------- */
+.dash-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.kpi { border: 1px solid var(--line); border-radius: 14px; padding: 16px; background: rgba(16, 27, 53, 0.55); }
+.kpi b { display: block; font-size: 1.45rem; font-family: var(--font-display); }
+.kpi span { font-size: 0.8rem; color: var(--muted); }
+.dtable-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; }
+.dtable { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+.dtable th, .dtable td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.dtable th { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); background: rgba(10, 16, 32, 0.6); position: sticky; top: 0; }
+.dtable tr:last-child td { border-bottom: 0; }
+.dtable td.num, .dtable th.num { text-align: right; white-space: nowrap; }
+.dform { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.dform .full { grid-column: 1 / -1; }
+.btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
