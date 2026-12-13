@@ -10,6 +10,7 @@
     "preview": "vite preview --outDir dist",
     "test": "node scripts/test-journeys.mjs",
     "build:staging": "vite build --mode staging --outDir dist-staging",
+    "build:production": "vite build --mode production-live --outDir dist-production",
     "test:live": "vite build --mode staging --outDir dist-staging && node scripts/test-live.mjs"
   },
   "dependencies": {

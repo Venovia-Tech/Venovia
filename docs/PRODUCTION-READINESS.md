@@ -27,9 +27,11 @@ Label:
 | Email / WhatsApp | MENUNGGU KONFIGURASI | Resend / Fonnte |
 | Tur 3D | DEMO (ilustrasi) | Hanya listing demo; listing mitra tanpa 3D palsu |
 | Listing & data di situs live sekarang | DEMO | Semua fiktif, berlabel demo |
-| Syarat & ketentuan, kebijakan privasi | MENUNGGU | Perlu ditinjau ahli hukum |
+| Syarat & ketentuan, kebijakan privasi | DRAF DIBUAT | Halaman `syarat/` & `privasi/` (berlabel draf); wajib ditinjau ahli hukum, isi badan usaha/kontak |
 
 ## Sebelum go-live (urut)
+Rencana rinci per tahap + rollback: `docs/GO-LIVE-PLAN.md`.
+
 1. [ ] Semua file SQL staging dijalankan; uji ujung-ke-ujung di preview (daftar → cari → pesan → bayar simulator → QR → check-in; mitra daftar → admin verifikasi → listing tayang; refund; settlement).
 2. [ ] Xendit sandbox: kunci di Supabase secrets, webhook URL di dashboard Xendit, uji bayar + refund.
 3. [ ] Email: domain pengirim terverifikasi (Resend), Cron dispatch aktif.

@@ -81,7 +81,7 @@ Status per 13 Des 2026 (branch `development`).
    - `PAYMENTS_PROVIDER` = `xendit`
    - `XENDIT_SECRET_KEY` = kunci tadi
    - `XENDIT_CALLBACK_TOKEN` = verification token
-   - `SITE_ORIGINS` = alamat preview, mis. `https://venovia-preview.pages.dev`
+   - `SITE_ORIGINS` = alamat preview, mis. `https://venovia.dimzindra0.workers.dev`
    - `SITE_BASE_PATH` = `/`
 5. Kunci tidak pernah ditulis di kode, di GitHub, atau di chat.
 
