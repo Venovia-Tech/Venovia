@@ -3,12 +3,14 @@ import { toast, observeReveal } from '../core/ui.js';
 import { ICON } from '../core/icons.js';
 import { EVENTS, SEATMAPS, CAT_COLORS, findEvent, eventCatLabel, seatSold, LIVE_TAKEN } from '../data/events.js';
 import { CONFIG } from '../config.js';
+import { ensureListing } from '../core/live-listing.js';
 import { findClub } from '../data/clubs.js';
 import { seatsFor } from '../data/seat-geometry.js';
 import { seatMapSVG } from '../components/plans.js';
 import { eventCard } from '../components/cards.js';
 import { mountPov, whenVisible } from '../components/pov.js';
 
+if (CONFIG.live) await ensureListing('event', params().id);
 const ev = findEvent(params().id) || EVENTS[0];
 const MAX = CONFIG.live ? 10 : 8;
 // Demo: contoh biaya layanan. Live: harga tiket = harga akhir (komisi VENOVIA dipotong dari bagian penyelenggara).
@@ -27,7 +29,7 @@ $('[data-meta]').innerHTML = [['calendar', fmtDate(ev.date)], ['clock', `${ev.ti
 $('[data-desc]').textContent = ev.desc;
 $('[data-facts]').innerHTML = [['Tanggal', fmtDate(ev.date, false)], ['Pintu dibuka', openTime(ev.time)], ['Jenis tiket', ev.seatmap ? 'Kursi bernomor + area' : 'Berdiri / bebas'], ['Batas pesanan', `${MAX} tiket`]]
   .map(([k, v]) => `<div class="card-panel" style="padding:14px 16px"><span class="xs muted">${k}</span><br><b>${esc(v)}</b></div>`).join('');
-$('[data-loc]').textContent = `${ev.venue}, ${ev.city}. Venue dan alamat pada versi demo bersifat ilustrasi.`;
+$('[data-loc]').textContent = ev.fromDb ? `${ev.venue}, ${ev.city}.` : `${ev.venue}, ${ev.city}. Venue dan alamat pada versi demo bersifat ilustrasi.`;
 $('[data-maps]').href = `https://www.google.com/maps/search/${encodeURIComponent(ev.city)}`;
 $('[data-org]').textContent = `${ev.organizer}. Penyelenggara bertanggung jawab atas pelaksanaan acara; VENOVIA menyediakan pemesanan (versi live).`;
 $('[data-related]').innerHTML = EVENTS.filter((e) => e.id !== ev.id && (e.cat === ev.cat || e.city === ev.city)).slice(0, 4).map(eventCard).join('');

@@ -44,10 +44,12 @@ function mock({ failSearch = false, partner = null } = {}) {
       }
       if (u.pathname === '/rest/v1/rpc/my_favorites') return json([]);
       if (u.pathname === '/rest/v1/rpc/club_live') {
+        if (body.p_slug === 'klub-db') return json({ club_id: 'cdb', hold_minutes: 10, session: { id: 's9', open: true, multiplier: 1 }, tables: [{ id: 'tv1', code: 'V1', capacity: 8, min_spend: 6000000, deposit: 2000000, status: 'available' }, { id: 'tr1', code: 'R1', capacity: 4, min_spend: 2000000, deposit: 500000, status: 'reserved' }] });
         return json({ club_id: 'c1', hold_minutes: 10, session: { id: 's1', open: true, multiplier: 1 },
           tables: OBS.plan.tables.map((t, i) => ({ id: 't-' + t.id, code: t.id, capacity: t.cap, min_spend: t.min, deposit: t.min / 2, status: i === 0 ? 'held' : 'available' })) });
       }
       if (u.pathname === '/rest/v1/rpc/hold_table') return json({ booking_id: 'bk-table', reference: 'VNV-TBL00001', status: 'held' });
+      if (u.pathname === '/rest/v1/rpc/event_live' && body.p_slug === 'konser-db') return json({ event_id: 'edb', on_sale: true, hold_minutes: 10, taken: ['A-A1'], categories: [{ category_id: 'k0', name: 'VIP', price: 500000, is_seated: true, remaining: 23, max_per_order: 6 }, { category_id: 'k1', name: 'Festival', price: 200000, is_seated: false, remaining: 300, max_per_order: 6 }] });
       if (u.pathname === '/rest/v1/rpc/event_live') return json({ event_id: 'e1', on_sale: true, hold_minutes: 10, taken: ['A1-A1'],
         categories: [['Festival (berdiri)', 1250000, false], ['VIP Seated', 2950000, true], ['Kategori 1 · Tribun samping', 1650000, true], ['Kategori 2 · Tribun belakang', 950000, true]]
           .map(([name, price, is_seated], i) => ({ category_id: 'cat' + i, name, price, is_seated, remaining: 50, max_per_order: 6 })) });
@@ -67,6 +69,17 @@ function mock({ failSearch = false, partner = null } = {}) {
       if (u.pathname === '/functions/v1/payments-simulate') return json({ result: body.outcome === 'PAID' && body.external_id ? 'confirmed' : 'x' });
       if (u.pathname === '/rest/v1/rpc/check_in') return json(body.p_token === 'tok-baik' ? { result: 'ok', label: 'Meja V1', holder: 'Pengguna Uji', reference: 'VNV-PAID0001', guest_count: 4 } : { result: 'invalid' });
       if (u.pathname === '/rest/v1/rpc/my_bookings') return json([{ id: 'b1', reference: 'VNV-AB12CD34', pillar: 'table_reservation', status: 'awaiting_payment', starts_at: '2026-12-20T15:00:00Z', guest_count: 6, min_spend: 5000000, amount_due_now: 1500000, amount_paid: 0, hold_expires_at: '2026-12-13T10:00:00Z', created_at: '2026-12-13T09:50:00Z', title: 'Obsidian Club', slug: 'obsidian-club', valid_passes: 0 }]);
+      // ---- Listing dari database (bukan demo) ----
+      if (u.pathname === '/rest/v1/rpc/public_listing') {
+        const base = { status: 'published', is_demo: false, partner_name: 'Mitra Uji', city_name: 'Bandung', photos: [], cover_url: null };
+        if (body.p_slug === 'gedung-db') return json({ ...base, slug: 'gedung-db', name: 'Gedung Database Uji', category: 'ballroom', area: 'Dago', description: 'Aula dari database.', amenities: ['AC'], event_kinds: ['Seminar'], capacity_max: 500, price_from: 8000000, response_time: '24 jam',
+          spaces: [{ name: 'Aula', capacity_seated: 300, capacity_standing: 500, size_m2: 600, layouts: [], price_per_hour: 2000000, min_hours: 4, packages: [{ name: 'Paket A', price: 10000000, unit: 'per_event' }] }] });
+        if (body.p_slug === 'konser-db') return json({ ...base, slug: 'konser-db', title: 'Konser Database Uji', category: 'konser', venue_name: 'Gedung Database Uji', starts_at: '2027-01-20T12:30:00Z', lineup: ['Band Uji'], seating_mode: 'mixed',
+          categories: [{ name: 'VIP', price: 500000, is_seated: true, sections: [{ section: 'A', rows: 3, cols: 8 }] }, { name: 'Festival', price: 200000, is_seated: false, sections: [] }] });
+        if (body.p_slug === 'klub-db') return json({ ...base, slug: 'klub-db', name: 'Klub Database Uji', type: 'lounge', music: ['House'], min_age: 21, schedule: { fri: { open: '22:00', close: '03:00' } },
+          tables: [{ code: 'V1', category: 'vip', capacity: 8, min_spend: 6000000, deposit: 2000000, x: 20, y: 30, w: 8, h: 5 }, { code: 'R1', category: 'regular', capacity: 4, min_spend: 2000000, deposit: 500000, x: 50, y: 40 }] });
+        return json(null);
+      }
       // ---- Portal mitra ----
       const one = (row) => ((req.headers().accept || '').includes('vnd.pgrst.object') ? json(row) : json([row]));
       if (u.pathname === '/rest/v1/rpc/my_partners') return json(partner ? [partner] : []);
@@ -270,6 +283,31 @@ await test('Mitra: tambah venue sebagai draf (partner_id dari akun) → editor r
   const ins = m.calls.find((c) => c.path === '/rest/v1/venues' && c.body && c.body.name === 'Aula Uji');
   expect(ins && ins.body.partner_id === PARTNER.id && !('status' in ins.body) && /^aula-uji-/.test(ins.body.slug), 'insert venue salah');
 }, { partner: PARTNER });
+
+await test('Listing database: venue mitra tampil dari database, tanpa tur 3D palsu', async (page) => {
+  await page.goto(BASE + 'venue/detail.html?id=gedung-db');
+  await page.waitForSelector('text=Gedung Database Uji');
+  await page.waitForSelector('text=Tur 3D belum tersedia');
+  expect(!(await page.locator('canvas').count()), 'tidak boleh ada kanvas 3D');
+  expect((await page.locator('[data-packages]').textContent()).includes('Paket A'), 'paket dari database tidak tampil');
+});
+
+await test('Listing database: acara dengan kursi dari mitra (kursi terambil dari server)', async (page, m) => {
+  await page.goto(BASE + 'acara/detail.html?id=konser-db');
+  await page.waitForSelector('text=Konser Database Uji');
+  await page.waitForSelector('.seat[data-id="A-C8"]', { state: 'attached' });
+  await page.waitForFunction(() => document.querySelector('.seat[data-id="A-A1"]')?.classList.contains('sold'));
+  expect(await page.locator('.seat').count() === 24, 'jumlah kursi bukan 24');
+  expect((await page.locator('[data-tickets]').textContent()).includes('Festival'), 'kategori berdiri tidak tampil');
+  expect(m.calls.some((c) => c.path.endsWith('/event_live') && c.body.p_slug === 'konser-db'), 'status kursi tidak diambil dari server');
+});
+
+await test('Listing database: denah meja klub dari mitra, status dari server', async (page) => {
+  await page.goto(BASE + 'meja/detail.html?id=klub-db');
+  await page.waitForSelector('text=Klub Database Uji');
+  await page.waitForFunction(() => document.querySelector('.tbl[data-id="R1"]')?.dataset.status === 'booked');
+  expect(await page.locator('.tbl').count() === 2, 'jumlah meja bukan 2');
+});
 
 await browser.close();
 await server.close();

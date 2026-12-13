@@ -1,12 +1,14 @@
 import { $, $$, esc, img, url, params, setParams, rupiah, rupiahShort, todayISO, fmtDate, refCode, store } from '../core/util.js';
 import { modal, toast, validate, formData, demoNote, lightbox, observeReveal } from '../core/ui.js';
 import { ICON } from '../core/icons.js';
+import { ensureListing } from '../core/live-listing.js';
 import { CLUBS, findClub, clubTypeLabel, TABLE_CATS, tableStatus, tableInsight, LIVE_TABLES } from '../data/clubs.js';
 import { CONFIG } from '../config.js';
 import { clubCard } from '../components/cards.js';
 import { clubPlanSVG, drawCone, planLegend } from '../components/plans.js';
 import { mountPov } from '../components/pov.js';
 
+if (CONFIG.live) await ensureListing('club', params().id);
 const club = findClub(params().id) || CLUBS[0];
 const P = params();
 const TAX = 0.21; // perkiraan pajak + service (demo)
@@ -24,7 +26,7 @@ $('[data-meta]').innerHTML = [['pin', club.area], ['clock', `${club.days} · ${c
 $('[data-hours]').textContent = `${club.days}, ${club.hours}. Reservasi meja dihormati hingga 60 menit setelah jam datang yang dipilih.`;
 $('[data-rules]').innerHTML = [`Usia ${club.age}, bawa KTP/paspor`, `Dress code: ${club.dress}`, 'Min. spend berlaku untuk F&B di meja', 'Deposit hangus bila tidak datang tanpa kabar', 'Venue berhak menolak tamu yang tidak sesuai aturan'].map((r) => `<li>${esc(r)}</li>`).join('');
 $('[data-gal]').innerHTML = club.gallery.map((g, i) => `<button style="padding:0;border:0;border-radius:10px;overflow:hidden;aspect-ratio:1" data-i="${i}" aria-label="Buka foto ${i + 1}"><img src="${img(g, 'sm')}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover"></button>`).join('');
-$('[data-gal]').addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (b) lightbox(club.gallery.map((g) => ({ src: img(g), alt: `${club.name} (foto ilustrasi)` })), +b.dataset.i); });
+$('[data-gal]').addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (b) lightbox(club.gallery.map((g) => ({ src: img(g), alt: `${club.name}${club.fromDb ? "" : " (foto ilustrasi)"}` })), +b.dataset.i); });
 $('[data-related]').innerHTML = CLUBS.filter((c) => c.id !== club.id).slice(0, 4).map((c) => clubCard(c)).join('');
 observeReveal();
 

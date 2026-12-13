@@ -55,6 +55,7 @@ export default defineConfig(({ mode }) => ({
   plugins: [partials(loadEnv(mode, __dirname, 'VITE_').VITE_SITE_BASE || '/Venovia/')],
   build: {
     outDir: 'dist',
+    target: 'es2022', // top-level await (detail listing dari database dimuat sebelum halaman dirender)
     emptyOutDir: true,
     assetsInlineLimit: 2048,
     chunkSizeWarningLimit: 600, // three.js (~134 KB gzip) dimuat malas, hanya saat POV dibuka

@@ -7,6 +7,9 @@ import { SEATMAPS } from '../data/events.js';
 import { venueCard } from '../components/cards.js';
 import { mountPov, whenVisible } from '../components/pov.js';
 import { CONFIG } from '../config.js';
+import { ensureListing } from '../core/live-listing.js';
+
+if (CONFIG.live) await ensureListing('venue', params().id);
 
 const v = findVenue(params().id) || VENUES[0];
 document.title = `${v.name} — Sewa venue di ${v.city} | VENOVIA`;
@@ -17,7 +20,7 @@ $('[data-name]').textContent = v.name;
 $('[data-sub]').innerHTML = [venueTypeLabel(v.type), v.area, `${num(v.seated)} duduk · ${num(v.standing)} berdiri`, `Membalas ${v.response}`].map((s) => `<span>${esc(s)}</span>`).join('<span>·</span>');
 
 // Galeri
-const pics = v.gallery.map((g, i) => ({ src: img(g), alt: `${v.name}, foto ${i + 1} (ilustrasi)` }));
+const pics = v.gallery.map((g, i) => ({ src: img(g), alt: `${v.name}, foto ${i + 1}${v.fromDb ? '' : ' (ilustrasi)'}` }));
 $('[data-gallery]').innerHTML = v.gallery.slice(0, 5).map((g, i) => `<button data-i="${i}" aria-label="Buka foto ${i + 1}"><img src="${img(g, i ? 'sm' : '')}" alt="${esc(pics[i].alt)}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} width="1280" height="853"></button>`).join('') +
   `<button class="btn btn-white btn-sm all" data-i="0">${ICON.grid} Lihat ${pics.length} foto</button>`;
 $('[data-gallery]').addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (b) lightbox(pics, +b.dataset.i); });
@@ -170,7 +173,10 @@ observeReveal();
 // Tur 3D
 const holder = $('[data-pov]');
 const viewsWrap = $('[data-views]');
-whenVisible(holder, async () => {
+if (v.fromDb) {
+  holder.style.minHeight = '0';
+  holder.innerHTML = `<div class="notice info">Tur 3D belum tersedia untuk venue ini. Lihat foto dari pengelola di atas, atau ajukan kunjungan lokasi.</div>`;
+} else whenVisible(holder, async () => {
   let views;
   const pov = await mountPov(holder, {
     build: (s) => {

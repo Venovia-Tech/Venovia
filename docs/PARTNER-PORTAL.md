@@ -30,3 +30,10 @@ Database: migrasi `supabase/migrations/20261213001200_partner_portal.sql` (stagi
 - Listing baru dari database belum tampil di halaman detail publik (halaman detail masih memakai data demo berdasarkan slug) → M5b.
 - Editor denah meja visual (drag) belum ada; meja diletakkan otomatis berbaris.
 - Undangan anggota tim mitra (manager/staff) belum ada UI.
+
+## M5b: detail listing dari database
+- Fungsi `public_listing(kind, slug)` (migrasi 13, staging `08-detail-listing.sql`): satu panggilan untuk info tampilan venue/klub/acara. Publik hanya untuk listing tayang; pemilik/staf bisa pratinjau draf. Tidak mengembalikan data internal (partner_id, email).
+- Frontend `app/src/js/core/live-listing.js`: di mode live, slug yang bukan data demo dimuat dari database lalu diubah ke bentuk data halaman (top-level await; build target es2022).
+- Venue dari database: tanpa tur 3D preset (diganti catatan jujur). Acara: peta kursi disusun otomatis dari kursi yang dibuat mitra; pratinjau 3D tetap berlabel "ilustrasi dari peta kursi". Klub: denah dari posisi meja di database.
+- Sebelum status asli termuat, meja klub dari database dianggap tidak tersedia (tanpa simulasi).
+- Keterbatasan: seksi kursi sangat lebar (>60 kursi per baris) bisa keluar dari kanvas peta; editor denah visual belum ada.
