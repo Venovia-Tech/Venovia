@@ -788,7 +788,7 @@ h1, h2, h3, h4 { color: var(--text); }
 .arrow-link, .dark .arrow-link { color: var(--blue-600); }
 
 /* Header & navigasi */
-.site-header { background: rgba(5, 8, 16, 0.78); border-bottom: 1px solid var(--line); }
+.site-header { background: rgba(5, 8, 16, 0.96); -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid var(--line); }
 .main-nav a { color: var(--text); }
 .main-nav a:hover { background: var(--surface); }
 .main-nav a[aria-current='page'] { background: var(--ice); color: var(--blue-600); }
