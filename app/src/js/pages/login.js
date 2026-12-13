@@ -50,7 +50,7 @@ async function initLive() {
       <form class="stack" data-live-form="daftar" novalidate style="gap:12px">
         ${field('a-name', 'Nama lengkap', 'text', 'name', 'autocomplete="name" maxlength="120" data-req="Isi nama"')}${email}
         ${pw('a-pw', 'Kata sandi (min. 8 karakter)', 'password', 'new-password')}
-        <label class="check"><input type="checkbox" name="agree" data-req="Setujui syarat untuk lanjut"><span>Saya setuju dengan syarat layanan dan kebijakan privasi VENOVIA.<span class="err" style="display:block"></span></span></label>
+        <label class="check"><input type="checkbox" name="agree" data-req="Setujui syarat untuk lanjut"><span>Saya setuju dengan <a class="link" href="${url('syarat/')}" target="_blank" rel="noopener">syarat layanan</a> dan <a class="link" href="${url('privasi/')}" target="_blank" rel="noopener">kebijakan privasi</a> VENOVIA.<span class="err" style="display:block"></span></span></label>
         <button class="btn btn-primary btn-block" type="submit">Daftar</button></form>
       <p class="xs muted">Kami mengirim tautan verifikasi ke email kamu. Akun aktif setelah email diverifikasi.</p>`,
     lupa: () => `<h1 style="font-size:clamp(1.8rem,3.4vw,2.4rem)">Lupa kata sandi</h1>

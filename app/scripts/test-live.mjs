@@ -11,8 +11,9 @@ import { CLUBS } from '../src/js/data/clubs.js';
 const OBS = CLUBS.find((c) => c.id === 'obsidian-club');
 
 const appDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const server = await preview({ root: appDir, preview: { port: 4318, strictPort: true }, build: { outDir: 'dist-staging' }, logLevel: 'silent' });
-const BASE = 'http://localhost:4318/';
+// LIVE_BASE=https://…workers.dev/ → uji build yang sudah dideploy (Supabase tetap tiruan)
+const server = process.env.LIVE_BASE ? null : await preview({ root: appDir, preview: { port: 4318, strictPort: true }, build: { outDir: 'dist-staging' }, logLevel: 'silent' });
+const BASE = process.env.LIVE_BASE || 'http://localhost:4318/';
 const browser = await chromium.launch();
 const results = [];
 const expect = (c, m) => { if (!c) throw new Error(m); };
@@ -194,7 +195,7 @@ await test('Meja: status dari database, tahan meja di server → halaman pesanan
   if (!(await page.inputValue('#r-email'))) await page.fill('#r-email', 'uji@contoh.id');
   await page.check('[data-res] [name=agree]');
   await page.click('[data-res] button[type=submit]');
-  await page.waitForURL(/saya\/pesanan\.html\?id=bk-table/);
+  await page.waitForURL(/saya\/pesanan(\.html)?\?id=bk-table/);
   await page.waitForSelector('text=VNV-TBL00001');
   await page.waitForSelector('[data-countdown]');
   const call = m.calls.find((c) => c.path.endsWith('/hold_table'));
@@ -207,7 +208,7 @@ await test('Tiket: kursi terambil abu-abu, tahan tiket per label kursi → halam
   await page.waitForFunction(() => document.querySelector('.seat[data-id="A1-A1"]')?.classList.contains('sold'));
   await page.click('.seat[data-id="A1-A3"]');
   await page.click('[data-checkout]');
-  await page.waitForURL(/saya\/pesanan\.html\?id=bk-ticket/);
+  await page.waitForURL(/saya\/pesanan(\.html)?\?id=bk-ticket/);
   const call = m.calls.find((c) => c.path.endsWith('/hold_tickets_by_label'));
   expect(call.body.p_slug === 'neon-tide-tour' && call.body.p_seat_labels.includes('A1-A3'), 'label kursi tidak terkirim');
 });
@@ -216,9 +217,9 @@ await test('Bayar: server membuat tagihan → halaman simulasi → kembali ke pe
   await login(page);
   await page.goto(BASE + 'saya/pesanan.html?id=bk-table');
   await page.click('[data-pay]');
-  await page.waitForURL(/bayar-simulasi\.html/);
+  await page.waitForURL(/bayar-simulasi(\.html)?/);
   await page.click('[data-out="PAID"]');
-  await page.waitForURL(/pesanan\.html\?id=bk-table&paid=1/);
+  await page.waitForURL(/pesanan(\.html)?\?id=bk-table&paid=1/);
   const create = m.calls.find((c) => c.path.endsWith('payments-create'));
   expect(create.body.booking_id === 'bk-table' && !('amount' in create.body), 'frontend tidak boleh mengirim jumlah');
   expect(m.calls.some((c) => c.path.endsWith('payments-simulate')), 'simulasi tidak memanggil server');
@@ -353,7 +354,7 @@ await test('Admin (keuangan): tarif komisi baru dikirim dalam basis poin + catat
 }, { staff: ['finance'] });
 
 await browser.close();
-await server.close();
+await server?.close();
 const pass = results.filter(Boolean).length;
 console.log(`\n${pass}/${results.length} uji mode live lulus.`);
 process.exit(pass === results.length ? 0 : 1);

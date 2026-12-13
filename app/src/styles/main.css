@@ -964,3 +964,8 @@ button.link { background: none; border: 0; padding: 0; cursor: pointer; font: in
 .dform { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
 .dform .full { grid-column: 1 / -1; }
 .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Halaman hukum */
+.legal h2 { font-size: 1.2rem; margin-top: 28px; margin-bottom: 8px; }
+.legal p, .legal li { line-height: 1.65; }
+.legal ul { padding-left: 20px; display: grid; gap: 6px; }
