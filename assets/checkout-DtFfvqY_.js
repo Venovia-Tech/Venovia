@@ -1,4 +1,4 @@
-import"./modulepreload-polyfill-B5Qt9EMX.js";import{u as l,$ as p,s as c,p as $,e as s,f as w,r,a as x,b as I}from"./util-LSk43Ov6.js";import{v as T,f as j,d as q}from"./ui-B8IGYEpj.js";import{I as f}from"./icons-DtaIkPNh.js";import{f as S}from"./events-BeIoKugi.js";import{C as D}from"./config-0V6CX2UR.js";D.live&&location.replace(l("saya/#pesanan"));const b=p("[data-body]");let e=null;try{e=JSON.parse(c.get("venovia.order")||$().o||"null")}catch{e=null}const t=e&&S(e.eventId);function h(i,d){p("[data-hold]").hidden=!0,b.innerHTML=`<div class="empty"><div style="width:48px;height:48px">${f.ticket}</div><b>${s(i)}</b><p class="small">${s(d)}</p><a class="btn btn-primary btn-sm" href="${t?l("acara/detail.html?id="+t.id):l("acara/")}">${t?"Pilih tiket lagi":"Lihat acara"}</a></div>`}!e||!t||!e.items?.length?h("Belum ada pesanan","Pilih acara dan tiket terlebih dahulu."):Date.now()>e.expires?(c.del("venovia.order"),h("Waktu penahanan habis","Kursi sudah dilepas kembali. Silakan pilih ulang.")):M();function M(){const i=e.items.reduce((a,n)=>a+n.qty,0),m=e.items.reduce((a,n)=>a+n.price*n.qty,0)+e.fee*i;b.innerHTML=`<div class="detail-layout">
+import{v as $,f as w,I as f,d as x}from"./ui-BPpXx6tK.js";import{u as l,$ as p,s as c,p as I,e as s,f as T,r,a as j,b as q}from"./util-LSk43Ov6.js";import{f as S}from"./events-BeIoKugi.js";import{C as D}from"./config-0V6CX2UR.js";D.live&&location.replace(l("saya/#pesanan"));const b=p("[data-body]");let e=null;try{e=JSON.parse(c.get("venovia.order")||I().o||"null")}catch{e=null}const t=e&&S(e.eventId);function h(i,d){p("[data-hold]").hidden=!0,b.innerHTML=`<div class="empty"><div style="width:48px;height:48px">${f.ticket}</div><b>${s(i)}</b><p class="small">${s(d)}</p><a class="btn btn-primary btn-sm" href="${t?l("acara/detail.html?id="+t.id):l("acara/")}">${t?"Pilih tiket lagi":"Lihat acara"}</a></div>`}!e||!t||!e.items?.length?h("Belum ada pesanan","Pilih acara dan tiket terlebih dahulu."):Date.now()>e.expires?(c.del("venovia.order"),h("Waktu penahanan habis","Kursi sudah dilepas kembali. Silakan pilih ulang.")):M();function M(){const i=e.items.reduce((a,n)=>a+n.qty,0),m=e.items.reduce((a,n)=>a+n.price*n.qty,0)+e.fee*i;b.innerHTML=`<div class="detail-layout">
     <form class="stack" style="gap:28px" data-form novalidate>
       <div class="notice"><b>Versi demo.</b> Halaman ini menunjukkan alur checkout. Tidak ada pembayaran yang diproses dan tidak ada e-ticket sah yang diterbitkan.</div>
       <fieldset class="stack" style="border:0;padding:0;margin:0;gap:14px">
@@ -21,13 +21,13 @@ import"./modulepreload-polyfill-B5Qt9EMX.js";import{u as l,$ as p,s as c,p as $,
     </form>
     <aside class="sticky"><div class="booking-card">
       <b>${s(t.title)}</b>
-      <span class="small muted">${w(t.date)} · ${s(t.time)} · ${s(t.venue)}, ${s(t.city)}</span>
+      <span class="small muted">${T(t.date)} · ${s(t.time)} · ${s(t.venue)}, ${s(t.city)}</span>
       ${e.items.map(a=>`<div class="sum-row"><span>${a.qty}× ${s(a.label)}${a.seats.length?`<br><span class="xs muted">Kursi ${a.seats.map(s).join(", ")}</span>`:""}</span><b>${r(a.price*a.qty)}</b></div>`).join("")}
       <div class="sum-row"><span class="muted">Biaya layanan (contoh)</span><span>${r(e.fee*i)}</span></div>
       <div class="sum-row total"><span>Total</span><span>${r(m)}</span></div>
       <a class="small" href="${l("acara/detail.html?id="+t.id)}">Ubah tiket</a>
     </div></aside>
-  </div>`,p("[data-form]").addEventListener("submit",a=>{a.preventDefault();const n=a.currentTarget;if(!T(n))return;const u=j(n),k=x("VTK"),o=e.items.flatMap(g=>g.seats);I.addActivity({type:"tiket",code:k,title:t.title,detail:`${i} tiket · ${r(m)}${o.length?" · kursi "+o.join(", "):""}`,link:`acara/detail.html?id=${t.id}`,status:"Demo — tidak dibayar"}),c.del("venovia.order"),clearInterval(v),p("[data-hold]").hidden=!0,b.innerHTML=`<div class="card-panel stack" style="max-width:640px;margin:0 auto;gap:16px;text-align:left">
+  </div>`,p("[data-form]").addEventListener("submit",a=>{a.preventDefault();const n=a.currentTarget;if(!$(n))return;const u=w(n),k=j("VTK"),o=e.items.flatMap(g=>g.seats);q.addActivity({type:"tiket",code:k,title:t.title,detail:`${i} tiket · ${r(m)}${o.length?" · kursi "+o.join(", "):""}`,link:`acara/detail.html?id=${t.id}`,status:"Demo — tidak dibayar"}),c.del("venovia.order"),clearInterval(v),p("[data-hold]").hidden=!0,b.innerHTML=`<div class="card-panel stack" style="max-width:640px;margin:0 auto;gap:16px;text-align:left">
       <div class="success-ic">${f.check}</div>
       <h2 style="font-size:1.6rem">Pesanan demo dibuat</h2>
       <p class="muted">Tidak ada pembayaran yang ditarik dan <b>belum ada e-ticket sah</b>. Pada versi live, setelah pembayaran terverifikasi, e-ticket dengan kode unik dikirim ke ${s(u.email)}.</p>
@@ -35,6 +35,6 @@ import"./modulepreload-polyfill-B5Qt9EMX.js";import{u as l,$ as p,s as c,p as $,
       <div class="sum-row"><span>${s(t.title)}</span><b>${i} tiket</b></div>
       ${o.length?`<div class="sum-row"><span>Kursi</span><b>${o.map(s).join(", ")}</b></div>`:""}
       <div class="sum-row total"><span>Total (tidak ditagih)</span><span>${r(m)}</span></div>
-      ${q("Pesanan ini")}
+      ${x("Pesanan ini")}
       <div class="row"><a class="btn btn-primary" href="${l("saya/")}">Lihat aktivitas saya</a><a class="btn btn-ghost" href="${l("acara/")}">Cari acara lain</a></div>
     </div>`,window.scrollTo({top:0,behavior:"smooth"})})}const v=e&&t?setInterval(y,1e3):null;function y(){const i=Math.max(0,e.expires-Date.now()),d=p("[data-timer]");d&&(d.textContent=`${String(Math.floor(i/6e4)).padStart(2,"0")}:${String(Math.floor(i%6e4/1e3)).padStart(2,"0")}`),i||(clearInterval(v),c.del("venovia.order"),h("Waktu penahanan habis","Kursi sudah dilepas kembali. Silakan pilih ulang."))}v&&y();

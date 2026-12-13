@@ -42,7 +42,7 @@ async function test(name, vp, fn) {
 const expect = (cond, msg) => { if (!cond) throw new Error(msg); };
 const shot = (page, n) => page.screenshot({ path: resolve(out, n + '.png') });
 
-const PAGES = ['', 'venue/', 'venue/detail.html?id=aurelia-grand-ballroom', 'meja/', 'meja/detail.html?id=obsidian-club', 'acara/', 'acara/detail.html?id=neon-tide-tour', 'acara/checkout.html', 'pov/', 'mitra/', 'tentang/', 'kontak/', 'saya/', 'masuk/', 'saya/pesanan.html', 'mitra/scan.html', 'mitra/dashboard.html', 'admin/', 'syarat/', 'privasi/'];
+const PAGES = ['', 'venue/', 'venue/detail.html?id=aurelia-grand-ballroom', 'meja/', 'meja/detail.html?id=obsidian-club', 'acara/', 'acara/detail.html?id=neon-tide-tour', 'acara/checkout.html', 'pov/', 'mitra/', 'tentang/', 'kontak/', 'saya/', 'masuk/', 'saya/pesanan.html', 'mitra/scan.html', 'mitra/dashboard.html', 'admin/', 'syarat/', 'privasi/', 'saya/bayar-simulasi.html'];
 
 for (const vp of ['desktop', 'mobile']) {
   // 1) Semua halaman terbuka tanpa error, punya <h1> dan judul
@@ -51,6 +51,7 @@ for (const vp of ['desktop', 'mobile']) {
       await page.goto(BASE + p, { waitUntil: 'networkidle' });
       expect(await page.locator('h1').count() >= 1, 'tidak ada <h1>');
       expect((await page.title()).includes('VENOVIA'), 'judul tidak memuat VENOVIA');
+      expect(await page.locator('link[rel="stylesheet"]').count() >= 1, 'CSS tidak dimuat (skrip halaman lupa import core/ui.js)');
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       expect(overflow <= 1, `halaman melebar ${overflow}px (scroll horizontal)`);
       await page.waitForTimeout(400);

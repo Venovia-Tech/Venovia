@@ -1,4 +1,5 @@
 // Halaman simulasi pembayaran (hanya staging). Server menolak bila simulator tidak diaktifkan.
+import '../core/ui.js';
 import { $, esc, params, rupiah, url } from '../core/util.js';
 import { CONFIG } from '../config.js';
 

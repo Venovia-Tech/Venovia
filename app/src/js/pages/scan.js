@@ -1,5 +1,6 @@
 // Pemindai check-in untuk staf mitra. Validasi 100% di server (fungsi check_in):
 // QR palsu, tiket sudah dipakai, belum lunas, salah venue, atau bukan harinya → ditolak dan dicatat.
+import '../core/ui.js';
 import { $, esc, url } from '../core/util.js';
 import { CONFIG } from '../config.js';
 import { ICON } from '../core/icons.js';
