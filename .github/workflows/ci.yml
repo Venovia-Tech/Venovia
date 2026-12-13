@@ -48,6 +48,12 @@ jobs:
         run: npm run seed:build
       - name: Migrasi + seed + uji konkurensi/RLS/pembayaran
         run: npm test
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Cek tipe Edge Functions
+        working-directory: supabase/functions
+        run: deno check --no-lock --node-modules-dir=none */index.ts
 
   website:
     name: Build & uji situs

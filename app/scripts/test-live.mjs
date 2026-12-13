@@ -60,6 +60,11 @@ function mock({ failSearch = false } = {}) {
           items: [{ description: 'Deposit meja V1', quantity: 1, unit_price: 3750000, amount: 3750000 }],
           passes: paid ? [{ id: 'p1', label: 'Meja V1', status: 'valid', kind: 'table_pass', token: 'tok_' + 'x'.repeat(40) }] : [] });
       }
+      if (u.pathname === '/functions/v1/payments-create') {
+        const back = body.success_url;
+        return json({ payment_id: 'pay1', checkout_url: BASE + `saya/bayar-simulasi.html?ext=VNV-TBL00001-deposit-x&amount=3750000&ref=VNV-TBL00001&back=${encodeURIComponent(back)}` });
+      }
+      if (u.pathname === '/functions/v1/payments-simulate') return json({ result: body.outcome === 'PAID' && body.external_id ? 'confirmed' : 'x' });
       if (u.pathname === '/rest/v1/rpc/check_in') return json(body.p_token === 'tok-baik' ? { result: 'ok', label: 'Meja V1', holder: 'Pengguna Uji', reference: 'VNV-PAID0001', guest_count: 4 } : { result: 'invalid' });
       if (u.pathname === '/rest/v1/rpc/my_bookings') return json([{ id: 'b1', reference: 'VNV-AB12CD34', pillar: 'table_reservation', status: 'awaiting_payment', starts_at: '2026-12-20T15:00:00Z', guest_count: 6, min_spend: 5000000, amount_due_now: 1500000, amount_paid: 0, hold_expires_at: '2026-12-13T10:00:00Z', created_at: '2026-12-13T09:50:00Z', title: 'Obsidian Club', slug: 'obsidian-club', valid_passes: 0 }]);
       if (u.pathname === '/rest/v1/profiles') {
@@ -171,6 +176,18 @@ await test('Tiket: kursi terambil abu-abu, tahan tiket per label kursi → halam
   await page.waitForURL(/saya\/pesanan\.html\?id=bk-ticket/);
   const call = m.calls.find((c) => c.path.endsWith('/hold_tickets_by_label'));
   expect(call.body.p_slug === 'neon-tide-tour' && call.body.p_seat_labels.includes('A1-A3'), 'label kursi tidak terkirim');
+});
+
+await test('Bayar: server membuat tagihan → halaman simulasi → kembali ke pesanan (status dari server)', async (page, m) => {
+  await login(page);
+  await page.goto(BASE + 'saya/pesanan.html?id=bk-table');
+  await page.click('[data-pay]');
+  await page.waitForURL(/bayar-simulasi\.html/);
+  await page.click('[data-out="PAID"]');
+  await page.waitForURL(/pesanan\.html\?id=bk-table&paid=1/);
+  const create = m.calls.find((c) => c.path.endsWith('payments-create'));
+  expect(create.body.booking_id === 'bk-table' && !('amount' in create.body), 'frontend tidak boleh mengirim jumlah');
+  expect(m.calls.some((c) => c.path.endsWith('payments-simulate')), 'simulasi tidak memanggil server');
 });
 
 await test('Pesanan lunas: QR e-ticket digambar di perangkat', async (page) => {

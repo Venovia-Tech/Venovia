@@ -1,0 +1,4 @@
+# Konfigurasi Supabase CLI (hanya bagian yang relevan untuk deploy Edge Functions).
+# Webhook Xendit tidak membawa JWT Supabase → verifikasi JWT dimatikan; keaslian dicek lewat x-callback-token.
+[functions.payments-webhook]
+verify_jwt = false

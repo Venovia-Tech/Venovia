@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="id">
+<head>
+<!--@head-->
+<title>Simulasi Pembayaran (Staging) — VENOVIA</title>
+<meta name="description" content="Halaman simulasi pembayaran untuk lingkungan uji.">
+<meta name="robots" content="noindex">
+</head>
+<body data-page="bayar-simulasi">
+<!--@header-->
+<main id="main">
+  <section class="section-sm">
+    <div class="container" style="max-width:560px">
+      <h1 style="font-size:clamp(1.6rem,3.4vw,2.2rem)">Simulasi pembayaran</h1>
+      <div class="notice mt-2"><b>Lingkungan uji.</b> Halaman ini meniru halaman pembayaran. Tidak ada uang yang ditarik. Statusnya diproses server lewat jalur yang sama dengan webhook pembayaran sungguhan.</div>
+      <div class="card-panel stack mt-3" style="gap:12px" data-sim aria-live="polite"><p class="muted">Memuat…</p></div>
+    </div>
+  </section>
+</main>
+<!--@footer-->
+<script type="module" src="/src/js/pages/pay-sim.js"></script>
+</body>
+</html>

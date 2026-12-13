@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import { resolve, relative, dirname } from 'node:path';
 import { readFileSync } from 'node:fs';
 
@@ -18,6 +18,7 @@ const pages = {
   kontak: 'kontak/index.html',
   saya: 'saya/index.html',
   pesanan: 'saya/pesanan.html',
+  bayarSimulasi: 'saya/bayar-simulasi.html',
   scan: 'mitra/scan.html',
   masuk: 'masuk/index.html',
   notFound: '404.html',
@@ -25,7 +26,7 @@ const pages = {
 
 // Plugin kecil: menyisipkan header/footer bersama + menghitung path relatif ke root
 // sehingga situs bisa berjalan di subfolder mana pun (mis. /Venovia/ di GitHub Pages).
-function partials() {
+function partials(siteBase) {
   const read = (n) => readFileSync(resolve(__dirname, 'partials', n), 'utf8');
   return {
     name: 'venovia-partials',
@@ -36,7 +37,7 @@ function partials() {
         let root = relative(dirname(file), __dirname).replace(/\\/g, '/');
         root = root ? root + '/' : './';
         // 404.html dilayani dari URL mana pun → pakai path absolut repo
-        if (file.endsWith('404.html')) root = '/Venovia/';
+        if (file.endsWith('404.html')) root = siteBase;
         return html
           .replace('<!--@head-->', read('head.html'))
           .replace('<!--@header-->', read('header.html'))
@@ -47,9 +48,10 @@ function partials() {
   };
 }
 
-export default defineConfig({
+// VITE_SITE_BASE = path situs di domain (GitHub Pages: /Venovia/, Cloudflare/ domain sendiri: /)
+export default defineConfig(({ mode }) => ({
   base: './',
-  plugins: [partials()],
+  plugins: [partials(loadEnv(mode, __dirname, 'VITE_').VITE_SITE_BASE || '/Venovia/')],
   build: {
     outDir: 'dist',
     emptyOutDir: true,
@@ -60,4 +62,4 @@ export default defineConfig({
       output: { manualChunks: { three: ['three'] } },
     },
   },
-});
+}));
