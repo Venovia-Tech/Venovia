@@ -20,7 +20,7 @@ const expect = (c, m) => { if (!c) throw new Error(m); };
 const USER = { id: '11111111-1111-4111-8111-111111111111', aud: 'authenticated', role: 'authenticated', email: 'uji@contoh.id', email_confirmed_at: '2026-12-01T00:00:00Z', app_metadata: { provider: 'email' }, user_metadata: { full_name: 'Pengguna Uji' }, created_at: '2026-12-01T00:00:00Z' };
 const venue = (i) => ({ slug: `venue-uji-${i}`, name: `Venue Uji ${i}`, category: 'ballroom', city_name: 'Jakarta', area: 'Sudirman', cover_url: 'img/banquet-hall.webp', cap_seated: 300, cap_max: 500, price_from: 25000000, response_time: '< 2 jam', has_pov: true, event_kinds: ['Pernikahan'], is_demo: true });
 
-function mock({ failSearch = false, partner = null } = {}) {
+function mock({ failSearch = false, partner = null, staff = [] } = {}) {
   const calls = [];
   return {
     calls,
@@ -80,6 +80,15 @@ function mock({ failSearch = false, partner = null } = {}) {
           tables: [{ code: 'V1', category: 'vip', capacity: 8, min_spend: 6000000, deposit: 2000000, x: 20, y: 30, w: 8, h: 5 }, { code: 'R1', category: 'regular', capacity: 4, min_spend: 2000000, deposit: 500000, x: 50, y: 40 }] });
         return json(null);
       }
+      // ---- Konsol admin ----
+      if (u.pathname === '/rest/v1/rpc/my_staff_roles') return json(staff);
+      if (u.pathname === '/rest/v1/rpc/admin_overview') return json({ customers: 120, partners: { submitted: 2, verified: 5 }, listings_pending: 3, listings_published: 4, month_bookings: 9, month_gmv: 45000000, month_commission_earned: 900000, month_commission_pending: 300000, pending_venue_requests: 1, refunds_open: 1, payouts_open: 0, support_open: 2, payment_events_unprocessed: 0, reviews_flagged: 0 });
+      if (u.pathname === '/rest/v1/rpc/admin_listings') return json([{ kind: 'venue', id: 'lv1', slug: 'gedung-db', name: 'Gedung Tinjau', status: 'pending_review', is_demo: false, is_featured: false, city_id: 'bandung', updated_at: '2026-12-13T03:00:00Z', partner_id: 'p1', partner: 'Mitra Uji', partner_status: 'verified' }]);
+      if (u.pathname === '/rest/v1/rpc/admin_set_listing_status') return route.fulfill({ status: 204 });
+      if (u.pathname === '/rest/v1/rpc/admin_commission_rules') return json([{ id: 'r1', pillar: 'event_ticket', partner_id: null, partner: null, basis: 'ticket_total', rate_bps: 500, cap_amount: null, active_from: '2026-12-01T00:00:00Z', active_until: null, note: 'Keputusan 13 Des', current: true }]);
+      if (u.pathname === '/rest/v1/rpc/admin_partners') return json({ total: 1, items: [{ id: 'p1', display_name: 'Mitra Uji', status: 'verified', type: 'venue_owner', docs: 1, docs_pending: 0, listings: 1, bookings: 0 }] });
+      if (u.pathname === '/rest/v1/rpc/commission_report') return json([]);
+      if (u.pathname === '/rest/v1/rpc/admin_set_commission_rule') return json('r2');
       // ---- Portal mitra ----
       const one = (row) => ((req.headers().accept || '').includes('vnd.pgrst.object') ? json(row) : json([row]));
       if (u.pathname === '/rest/v1/rpc/my_partners') return json(partner ? [partner] : []);
@@ -308,6 +317,40 @@ await test('Listing database: denah meja klub dari mitra, status dari server', a
   await page.waitForFunction(() => document.querySelector('.tbl[data-id="R1"]')?.dataset.status === 'booked');
   expect(await page.locator('.tbl').count() === 2, 'jumlah meja bukan 2');
 });
+
+await test('Admin: akun tanpa peran staf ditolak', async (page) => {
+  await login(page);
+  await page.goto(BASE + 'admin/');
+  await page.waitForSelector('text=Khusus tim VENOVIA');
+});
+
+await test('Admin (moderator): ringkasan dari database, tayangkan listing; tab keuangan tidak muncul', async (page, m) => {
+  await login(page);
+  await page.goto(BASE + 'admin/');
+  await page.waitForSelector('text=Rp45.000.000');
+  expect(!(await page.locator('[data-tab=keuangan]').count()), 'moderator tidak boleh melihat tab keuangan');
+  await page.click('[data-tab=listing]');
+  await page.waitForSelector('text=Gedung Tinjau');
+  await page.click('[data-pub]');
+  await page.waitForFunction(() => document.body.innerText.includes('Listing tayang'));
+  const call = m.calls.find((c) => c.path.endsWith('/admin_set_listing_status'));
+  expect(call.body.p_kind === 'venue' && call.body.p_id === 'lv1' && call.body.p_status === 'published', 'parameter moderasi salah');
+}, { staff: ['moderator'] });
+
+await test('Admin (keuangan): tarif komisi baru dikirim dalam basis poin + catatan wajib', async (page, m) => {
+  await login(page);
+  await page.goto(BASE + 'admin/#komisi');
+  await page.waitForSelector('text=Keputusan 13 Des');
+  await page.click('text=+ Tetapkan tarif baru');
+  await page.selectOption('[data-rule] [name=pillar]', 'event_ticket');
+  await page.selectOption('[data-rule] [name=basis]', 'ticket_total');
+  await page.fill('[data-rule] [name=rate]', '4.5');
+  await page.fill('[data-rule] [name=note]', 'Uji');
+  await page.click('[data-rule] button[type=submit]');
+  await page.waitForFunction(() => document.body.innerText.includes('Tarif disimpan'));
+  const call = m.calls.find((c) => c.path.endsWith('/admin_set_commission_rule'));
+  expect(call.body.p_rate_bps === 450 && call.body.p_partner_id === null && call.body.p_note === 'Uji', 'parameter tarif salah');
+}, { staff: ['finance'] });
 
 await browser.close();
 await server.close();

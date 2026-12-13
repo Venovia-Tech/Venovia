@@ -21,6 +21,7 @@ const pages = {
   bayarSimulasi: 'saya/bayar-simulasi.html',
   scan: 'mitra/scan.html',
   mitraDashboard: 'mitra/dashboard.html',
+  admin: 'admin/index.html',
   masuk: 'masuk/index.html',
   notFound: '404.html',
 };
