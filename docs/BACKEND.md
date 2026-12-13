@@ -4,11 +4,17 @@
 > mesin booking anti-dobel, RLS, pembayaran (struktur Xendit), komisi, QR aman, check-in.
 > Kode & cara uji: [`supabase/README.md`](../supabase/README.md). Belum diterapkan ke Supabase dan situs belum tersambung.
 > Tabel di bawah = rencana awal; kolom "Status" menunjukkan posisi sekarang.
+>
+> **Update 13 Des 2026 — Milestone 2:** situs punya dua mode. Build biasa (`npm run build`, yang dipakai situs live)
+> tetap **mode demo** (tanpa env Supabase). Build `npm run build:staging` memakai `app/.env.staging` → **mode live**
+> ke proyek `venovia-staging`: pencarian Venue/Meja/Acara dari database, masuk/daftar/verifikasi/lupa sandi,
+> halaman Akun saya (pesanan, tiket, notifikasi, favorit, refund, bantuan, profil & kata sandi).
+> Uji: `npm run test:live` (UI mode live dengan Supabase tiruan) + 23 uji database.
 
 | # | Integrasi | Status |
 |---|---|---|
-| 1 | Database + API (Supabase) | Skema & fungsi selesai, teruji lokal (M1). Situs belum tersambung (M2) |
-| 2 | Akun & login | Tabel profil/peran + RLS siap. UI login: M2 |
+| 1 | Database + API (Supabase) | Skema & fungsi selesai (M1). Pencarian dari DB di build staging (M2) |
+| 2 | Akun & login | UI masuk/daftar/verifikasi/reset + Akun saya (M2, build staging) |
 | 3 | Ketersediaan & penguncian | **Selesai di server** (M1), 17 uji termasuk rebutan bersamaan |
 | 4 | Payment gateway (Xendit, dipilih 12 Des 2026) | Struktur DB & webhook idempoten selesai. Edge Function + akun sandbox: M4 |
 | 5 | Notifikasi | Antrean notifikasi in-app/email di DB. Pengirim email: M7 |

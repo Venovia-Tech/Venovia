@@ -1,11 +1,12 @@
 import { esc, img, url, rupiahShort, num, fmtDate, store } from '../core/util.js';
 import { ICON } from '../core/icons.js';
+import { CONFIG } from '../config.js';
 import { venueTypeLabel } from '../data/venues.js';
 import { clubTypeLabel, TABLE_CATS } from '../data/clubs.js';
 import { eventCatLabel, minTicket } from '../data/events.js';
 
-const favBtn = (id, label) =>
-  `<button class="fav" data-id="${esc(id)}" aria-pressed="${store.isFav(id)}" aria-label="Simpan ${esc(label)} ke favorit">${ICON.heart}</button>`;
+const favBtn = (id, label, type) =>
+  `<button class="fav" data-id="${esc(id)}" data-kind="${type}" aria-pressed="${CONFIG.live ? 'false' : store.isFav(id)}" aria-label="Simpan ${esc(label)} ke favorit">${ICON.heart}</button>`;
 
 const picture = (name, alt, eager = false) =>
   `<img src="${img(name, 'sm')}" srcset="${img(name, 'sm')} 640w, ${img(name)} 1280w" sizes="(max-width: 640px) 90vw, (max-width: 960px) 45vw, 25vw" alt="${esc(alt)}" ${eager ? '' : 'loading="lazy"'} decoding="async" width="640" height="480">`;
@@ -14,7 +15,7 @@ export function venueCard(v) {
   return `<a class="card reveal" href="${url('venue/detail.html?id=' + v.id)}">
     <div class="media">${picture(v.img, v.name)}
       <div class="tl"><span class="badge light">${esc(venueTypeLabel(v.type))}</span></div>
-      <div class="tr">${favBtn(v.id, v.name)}</div>
+      <div class="tr">${favBtn(v.id, v.name, 'venue')}</div>
     </div>
     <div class="body">
       <div class="title">${esc(v.name)}</div>
@@ -29,7 +30,7 @@ export function clubCard(c, { extra = '', query = '' } = {}) {
   return `<a class="card reveal" href="${url('meja/detail.html?id=' + c.id + query)}">
     <div class="media">${picture(c.img, c.name)}
       <div class="tl"><span class="badge light">${esc(clubTypeLabel(c.type))}</span></div>
-      <div class="tr">${favBtn(c.id, c.name)}</div>
+      <div class="tr">${favBtn(c.id, c.name, 'club')}</div>
     </div>
     <div class="body">
       <div class="title">${esc(c.name)}</div>
@@ -59,7 +60,7 @@ export function eventCard(e) {
   return `<a class="card reveal" href="${url('acara/detail.html?id=' + e.id)}">
     <div class="media">${picture(e.img, e.title)}
       <div class="tl"><span class="badge light">${esc(eventCatLabel(e.cat))}</span></div>
-      <div class="tr">${favBtn(e.id, e.title)}</div>
+      <div class="tr">${favBtn(e.id, e.title, 'event')}</div>
     </div>
     <div class="body">
       <div class="title">${esc(e.title)}</div>

@@ -2,3 +2,4 @@ node_modules/
 app/dist/
 app/test-results/
 .DS_Store
+app/dist-staging/

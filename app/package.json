@@ -8,11 +8,14 @@
     "dev": "vite",
     "build": "vite build && node scripts/publish-to-root.mjs",
     "preview": "vite preview --outDir dist",
-    "test": "node scripts/test-journeys.mjs"
+    "test": "node scripts/test-journeys.mjs",
+    "build:staging": "vite build --mode staging --outDir dist-staging",
+    "test:live": "vite build --mode staging --outDir dist-staging && node scripts/test-live.mjs"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.1",
     "@fontsource/plus-jakarta-sans": "^5.3.1",
+    "@supabase/supabase-js": "^2.120.0",
     "three": "0.187.0"
   },
   "devDependencies": {

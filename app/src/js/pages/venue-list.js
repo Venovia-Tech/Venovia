@@ -3,6 +3,12 @@ import { observeReveal } from '../core/ui.js';
 import { VENUES, VENUE_TYPES } from '../data/venues.js';
 import { CITIES } from '../data/cities.js';
 import { venueCard, emptyState } from '../components/cards.js';
+import { CONFIG } from '../config.js';
+import { liveList } from '../components/live-list.js';
+import { searchVenues } from '../core/api.js';
+
+const live = CONFIG.live ? liveList({ fetchPage: searchVenues, card: venueCard, emptyMsg: 'Belum ada venue yang cocok' }) : null;
+if (live) $('[data-src-badge]').textContent = 'Dari database · data contoh';
 
 const form = $('[data-filters]');
 $('#f-city').insertAdjacentHTML('beforeend', CITIES.map((c) => `<option>${esc(c.id)}</option>`).join(''));
@@ -14,12 +20,19 @@ typeWrap.innerHTML = [['', 'Semua jenis'], ...VENUE_TYPES.map((t) => [t.id, t.la
 const p = params();
 let type = p.type || '';
 let kind = p.kind || '';
-['q', 'city', 'date', 'guests', 'sort'].forEach((k) => p[k] && (form.elements[k].value = p[k]));
+['q', 'city', 'date', 'guests', 'priceMax', 'sort'].forEach((k) => p[k] && (form.elements[k].value = p[k]));
 
 const respHours = (v) => parseInt(v.response.replace(/\D/g, ''), 10) * (v.response.includes('hari') ? 24 : 1);
 
-function render() {
+function render(opts) {
   const f = Object.fromEntries(new FormData(form));
+  if (live) {
+    $$('[data-type]', typeWrap).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.type === type)));
+    $('[data-summary]').textContent = [kind && `untuk ${kind}`, f.city && `di ${f.city}`, +f.guests && `muat ≥ ${f.guests} tamu`, f.date && 'tersedia di tanggal itu'].filter(Boolean).join(' · ');
+    live.update({ ...f, type, kind, sort: f.sort === 'resp' ? '' : f.sort }, opts);
+    setParams({ ...f, type, kind });
+    return;
+  }
   const q = (f.q || '').toLowerCase();
   const g = +f.guests || 0;
   const list = VENUES.filter((v) =>
@@ -27,7 +40,8 @@ function render() {
     (!f.city || v.city === f.city) &&
     (!type || v.type === type) &&
     (!kind || v.kinds.includes(kind)) &&
-    (!g || v.standing >= g));
+    (!g || v.standing >= g) &&
+    (!+f.priceMax || v.priceFrom <= +f.priceMax));
   if (f.sort === 'price') list.sort((a, b) => a.priceFrom - b.priceFrom);
   if (f.sort === 'cap') list.sort((a, b) => b.standing - a.standing);
   if (f.sort === 'resp') list.sort((a, b) => respHours(a) - respHours(b));
@@ -41,10 +55,10 @@ function render() {
 
 form.addEventListener('input', render);
 form.addEventListener('submit', (e) => { e.preventDefault(); render(); });
-typeWrap.addEventListener('click', (e) => { const b = e.target.closest('[data-type]'); if (b) { type = b.dataset.type; render(); } });
+typeWrap.addEventListener('click', (e) => { const b = e.target.closest('[data-type]'); if (b) { type = b.dataset.type; render({ immediate: true }); } });
 $('[data-results]').addEventListener('click', (e) => {
   if (!e.target.closest('[data-reset]')) return;
   form.reset(); type = ''; kind = '';
   render();
 });
-render();
+render({ immediate: true });

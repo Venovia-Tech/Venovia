@@ -2,6 +2,7 @@ import '../../styles/main.css';
 import { $, $$, esc, store } from './util.js';
 import { ICON } from './icons.js';
 import { enhanceAllDates } from '../components/datepicker.js';
+import { CONFIG } from '../config.js';
 
 // ---------- Header, navigasi mobile, tab bar ----------
 function initHeader() {
@@ -32,6 +33,21 @@ function initHeader() {
     addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('open')) { open(false); btn.focus(); } });
   }
   $$('.tabbar [data-icon]').forEach((a) => a.insertAdjacentHTML('afterbegin', ICON[a.dataset.icon] || ''));
+  if (CONFIG.live) initLiveHeader();
+}
+
+// Mode live: label lingkungan + tombol akun sesuai status login
+async function initLiveHeader() {
+  const bar = $('.demo-bar');
+  if (bar) bar.innerHTML = `<b>${esc(CONFIG.envLabel || 'Pratinjau')}.</b> Terhubung ke database uji; semua tempat &amp; harga masih contoh dan <b>pembayaran belum aktif</b>.`;
+  const { getUser, onAuthChange } = await import('./backend.js');
+  $$('a[href$="masuk/"]').forEach((a) => { a.dataset.authLink = ''; a.dataset.origText = a.textContent; });
+  const paint = (user) => $$('a[data-auth-link]').forEach((a) => {
+    a.textContent = user ? 'Akun saya' : a.dataset.origText;
+    a.href = a.href.replace(/(masuk|saya)\/$/, user ? 'saya/' : 'masuk/');
+  });
+  paint(await getUser());
+  onAuthChange((_ev, session) => paint(session?.user || null));
 }
 
 // ---------- Animasi masuk (halus, menghormati reduce-motion) ----------
@@ -42,6 +58,7 @@ function initReveal() {
   els.forEach((e) => io.observe(e));
 }
 export const observeReveal = (root = document) => {
+  if (CONFIG.live) syncFavs(root);
   const els = $$('.reveal:not(.in)', root);
   if (!('IntersectionObserver' in window)) { els.forEach((e) => e.classList.add('in')); return; }
   const io = new IntersectionObserver((entries) => entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }));
@@ -101,15 +118,42 @@ export function lightbox(images, start = 0) {
   $('.lb-close', lb).focus();
 }
 
-// ---------- Favorit (demo, tersimpan di perangkat) ----------
+// ---------- Favorit ----------
+// Demo: tersimpan di perangkat. Live: tersimpan di akun (butuh login).
+let favSet = null;
+async function loadFavs() {
+  if (!CONFIG.live) return null;
+  if (favSet) return favSet;
+  const { getUser, rpc } = await import('./backend.js');
+  if (!(await getUser())) return (favSet = new Set());
+  try { favSet = new Set((await rpc('my_favorites')).map((f) => `${f.target_type}:${f.slug}`)); } catch { favSet = new Set(); }
+  return favSet;
+}
+export async function syncFavs(root = document) {
+  const set = await loadFavs();
+  if (!set) return;
+  $$('.fav', root).forEach((b) => b.setAttribute('aria-pressed', String(set.has(`${b.dataset.kind}:${b.dataset.id}`))));
+}
 export function bindFavs(root = document) {
-  root.addEventListener('click', (e) => {
+  root.addEventListener('click', async (e) => {
     const b = e.target.closest('.fav');
     if (!b) return;
     e.preventDefault();
-    const on = store.toggleFav(b.dataset.id);
-    b.setAttribute('aria-pressed', String(on));
-    toast(on ? 'Disimpan ke favorit (di perangkat ini)' : 'Dihapus dari favorit');
+    if (!CONFIG.live) {
+      const on = store.toggleFav(b.dataset.id);
+      b.setAttribute('aria-pressed', String(on));
+      toast(on ? 'Disimpan ke favorit (di perangkat ini)' : 'Dihapus dari favorit');
+      return;
+    }
+    const { getUser, rpc } = await import('./backend.js');
+    if (!(await getUser())) { toast('Masuk dulu untuk menyimpan favorit'); return; }
+    try {
+      const on = await rpc('toggle_favorite', { p_type: b.dataset.kind, p_slug: b.dataset.id });
+      const set = await loadFavs();
+      set[on ? 'add' : 'delete'](`${b.dataset.kind}:${b.dataset.id}`);
+      b.setAttribute('aria-pressed', String(on));
+      toast(on ? 'Disimpan ke favorit akunmu' : 'Dihapus dari favorit');
+    } catch (err) { toast(err.friendly || 'Gagal menyimpan favorit'); }
   });
 }
 

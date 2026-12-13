@@ -1,3 +1,0 @@
-import{$ as i,v as d,a as m,c as n,f as r,j as o,b as l,m as u,I as c,e,d as f}from"./ui-CsPwB-6r.js";const a=i("[data-auth]");a.addEventListener("submit",s=>{if(s.preventDefault(),!d(a))return;const t=m(a);n.addActivity({type:"kontak",code:l("VAW"),title:"Daftar akun (akses awal)",detail:`${t.email} · ${r(o())}`,link:"",status:"Demo — belum dikirim"}),u(`<div class="success-ic">${c.check}</div><h2 style="font-size:1.5rem">Terima kasih, ${e(t.name)} (demo)</h2>
-      <p class="muted">Pada versi live, kami mengirim tautan aktivasi akun ke ${e(t.email)}.</p>
-      ${f("Pendaftaran ini")}<button class="btn btn-primary" data-close style="justify-self:start">Tutup</button>`),a.reset()});

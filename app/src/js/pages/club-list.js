@@ -3,6 +3,16 @@ import { observeReveal } from '../core/ui.js';
 import { CLUBS, CLUB_TYPES, tableStatus } from '../data/clubs.js';
 import { CITIES } from '../data/cities.js';
 import { clubCard, emptyState } from '../components/cards.js';
+import { CONFIG } from '../config.js';
+import { liveList } from '../components/live-list.js';
+import { searchClubs } from '../core/api.js';
+
+let liveQuery = '';
+const live = CONFIG.live ? liveList({
+  fetchPage: searchClubs, emptyMsg: 'Tidak ada meja yang cocok di tanggal ini',
+  card: (c) => clubCard(c, { query: liveQuery, extra: `<div class="meta mt-1"><span class="badge ok">${c.fit} meja cocok tersedia</span></div>` }),
+}) : null;
+if (live) $('[data-src-badge]').textContent = 'Dari database · data contoh';
 
 const form = $('[data-filters]');
 $('#f-city').insertAdjacentHTML('beforeend', CITIES.filter((c) => CLUBS.some((x) => x.city === c.id)).map((c) => `<option>${esc(c.id)}</option>`).join(''));
@@ -15,8 +25,17 @@ let type = p.type || '';
 ['q', 'city', 'date', 'guests', 'budget'].forEach((k) => p[k] && form.elements[k] && (form.elements[k].value = p[k]));
 if (!form.elements.date.value) form.elements.date.value = todayISO();
 
-function render() {
+function render(opts) {
   const f = Object.fromEntries(new FormData(form));
+  if (live) {
+    const g = +f.guests || 0, date = f.date || todayISO();
+    liveQuery = `&date=${date}${g ? '&guests=' + g : ''}`;
+    $$('[data-type]', typeWrap).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.type === type)));
+    $('[data-summary]').textContent = `meja tersedia ${fmtDate(date)}${g ? ` untuk ${g} orang` : ''}`;
+    live.update({ ...f, date, type }, opts);
+    setParams({ ...f, type });
+    return;
+  }
   const q = (f.q || '').toLowerCase();
   const g = +f.guests || 0, budget = +f.budget || 0;
   const date = f.date || todayISO();
@@ -37,6 +56,6 @@ function render() {
 }
 form.addEventListener('input', render);
 form.addEventListener('submit', (e) => { e.preventDefault(); render(); });
-typeWrap.addEventListener('click', (e) => { const b = e.target.closest('[data-type]'); if (b) { type = b.dataset.type; render(); } });
+typeWrap.addEventListener('click', (e) => { const b = e.target.closest('[data-type]'); if (b) { type = b.dataset.type; render({ immediate: true }); } });
 $('[data-results]').addEventListener('click', (e) => { if (e.target.closest('[data-reset]')) { form.reset(); form.elements.date.value = todayISO(); type = ''; render(); } });
-render();
+render({ immediate: true });

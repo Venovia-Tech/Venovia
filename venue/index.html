@@ -15,13 +15,16 @@
 <meta name="description" content="Cari dan bandingkan venue untuk pernikahan, gathering kantor, konferensi, konser, dan acara privat. Lihat kapasitas, harga, dan tur 3D ruangan.">
 <meta property="og:title" content="Sewa Venue — VENOVIA">
 <link rel="canonical" href="https://venovia-tech.github.io/Venovia/venue/">
-  <script type="module" crossorigin src="../assets/venue-oE-5Jzfg.js"></script>
-  <link rel="modulepreload" crossorigin href="../assets/ui-CsPwB-6r.js">
+  <script type="module" crossorigin src="../assets/venue-BY8FyiyV.js"></script>
+  <link rel="modulepreload" crossorigin href="../assets/ui-CK4lJgjJ.js">
   <link rel="modulepreload" crossorigin href="../assets/clubs-zwK77bZ2.js">
   <link rel="modulepreload" crossorigin href="../assets/events-DxbppFlh.js">
-  <link rel="modulepreload" crossorigin href="../assets/cards-D_vXHqEh.js">
+  <link rel="modulepreload" crossorigin href="../assets/cards-Ch0bSUmm.js">
   <link rel="modulepreload" crossorigin href="../assets/cities-k_ZAg7DT.js">
-  <link rel="stylesheet" crossorigin href="../assets/ui-EcGsAtQo.css">
+  <link rel="modulepreload" crossorigin href="../assets/live-list-DmLyTEXJ.js">
+  <link rel="modulepreload" crossorigin href="../assets/backend-btll6D3Z.js">
+  <link rel="modulepreload" crossorigin href="../assets/api-DlTcpo77.js">
+  <link rel="stylesheet" crossorigin href="../assets/ui-XcWAz7Ky.css">
 </head>
 <body data-page="venue">
 <a class="skip" href="#main">Lewati ke konten</a>
@@ -76,6 +79,7 @@
         <div class="field"><label for="f-city" class="sr-only">Kota</label><select class="input" id="f-city" name="city"><option value="">Semua kota</option></select></div>
         <div class="field"><label for="f-date" class="sr-only">Tanggal acara</label><input class="input" id="f-date" name="date" type="date"></div>
         <div class="field"><label for="f-guests" class="sr-only">Jumlah tamu</label><input class="input" id="f-guests" name="guests" type="number" min="1" placeholder="Jumlah tamu" inputmode="numeric"></div>
+        <div class="field"><label for="f-price" class="sr-only">Anggaran maksimal</label><select class="input" id="f-price" name="priceMax"><option value="">Semua harga</option><option value="25000000">s/d Rp25 jt</option><option value="75000000">s/d Rp75 jt</option><option value="200000000">s/d Rp200 jt</option><option value="1000000000">s/d Rp1 M</option></select></div>
         <div class="field"><label for="f-sort" class="sr-only">Urutkan</label><select class="input" id="f-sort" name="sort"><option value="">Rekomendasi</option><option value="price">Harga terendah</option><option value="cap">Kapasitas terbesar</option><option value="resp">Respons tercepat</option></select></div>
       </div>
       <div class="chips" data-types role="group" aria-label="Jenis venue" style="margin-top:12px"></div>
@@ -83,7 +87,7 @@
   </form>
 
   <section class="container" style="padding-bottom:96px">
-    <div class="results-head"><p aria-live="polite"><b data-count>0</b> venue ditemukan <span class="muted small" data-summary></span></p><span class="badge demo">Data demo</span></div>
+    <div class="results-head"><p aria-live="polite"><b data-count>0</b> venue ditemukan <span class="muted small" data-summary></span></p><span class="badge demo" data-src-badge>Data demo</span></div>
     <div class="grid grid-4" data-results></div>
     <div class="mt-4 card-panel row" style="justify-content:space-between">
       <div class="stack" style="gap:4px"><b>Tidak menemukan venue yang cocok?</b><span class="muted small">Ceritakan acaramu, tim VENOVIA bantu carikan.</span></div>

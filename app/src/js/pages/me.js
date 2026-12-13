@@ -5,6 +5,7 @@ import { VENUES } from '../data/venues.js';
 import { CLUBS } from '../data/clubs.js';
 import { EVENTS } from '../data/events.js';
 import { venueCard, clubCard, eventCard } from '../components/cards.js';
+import { CONFIG } from '../config.js';
 
 const TYPE = { venue: ['venue', 'Penawaran venue'], meja: ['table', 'Reservasi meja'], tiket: ['ticket', 'Pesanan tiket'], mitra: ['chart', 'Pendaftaran mitra'], kontak: ['chat', 'Pesan'] };
 
@@ -32,9 +33,13 @@ function render() {
   observeReveal($('[data-favs]'));
 }
 
+if (CONFIG.live) {
+  import('./me-live.js').then((m) => m.init());
+} else {
 $('[data-clear]').addEventListener('click', () => {
   store.set({ activity: [], favs: [] });
   render();
   toast('Data demo di perangkat ini sudah dihapus');
 });
 render();
+}
