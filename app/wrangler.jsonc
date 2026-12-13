@@ -1,0 +1,11 @@
+// Preview/staging VENOVIA di Cloudflare Workers (static assets). Situs live tetap di GitHub Pages (branch main).
+// Dashboard Cloudflare: Root directory = app, Build command = npm run build:staging, Deploy command = npx wrangler deploy
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "venovia",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist-staging",
+    "not_found_handling": "404-page"
+  }
+}
