@@ -118,7 +118,7 @@ export async function getProfile() {
   const sb = await getClient();
   const user = await getUser();
   if (!user) return null;
-  const { data, error } = await sb.from('profiles').select('full_name, phone, city_id, marketing_opt_in').eq('id', user.id).maybeSingle();
+  const { data, error } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
   if (error) throw error;
   return { ...data, email: user.email };
 }

@@ -115,6 +115,7 @@ export async function init() {
           <div class="field"><label for="p-phone">Nomor WhatsApp</label><input class="input" id="p-phone" name="phone" inputmode="tel" placeholder="0812…" value="${esc(p.phone || '')}"><span class="err"></span></div>
           <div class="field"><label for="p-city">Kota</label><select class="input" id="p-city" name="city_id"><option value="">Pilih kota</option>${CITIES.map((c) => `<option value="${esc(cityId(c.id))}"${cityId(c.id) === p.city_id ? ' selected' : ''}>${esc(c.id)}</option>`).join('')}</select></div>
           <label class="check"><input type="checkbox" name="marketing_opt_in"${p.marketing_opt_in ? ' checked' : ''}><span>Kirimi saya info acara dan promo.</span></label>
+          ${'whatsapp_opt_in' in p ? `<label class="check"><input type="checkbox" name="whatsapp_opt_in"${p.whatsapp_opt_in ? ' checked' : ''}><span>Kirim konfirmasi pesanan penting juga lewat WhatsApp.</span></label>` : ''}
           <button class="btn btn-primary" type="submit" style="justify-self:start">Simpan profil</button></form>
         <form class="card-panel stack mt-3" data-password novalidate style="gap:12px">
           <h2 style="font-size:1.2rem">Ganti kata sandi</h2>
@@ -156,7 +157,7 @@ export async function init() {
       if (form.matches('[data-profile]')) {
         const phone = (d.phone || '').replace(/[\s-]/g, '').replace(/^0/, '+62');
         if (phone && !/^\+?[0-9]{8,15}$/.test(phone)) throw Object.assign(new Error('phone'), { friendly: 'Nomor WhatsApp belum benar.' });
-        await be.updateProfile({ full_name: d.full_name.trim(), phone: phone || null, city_id: d.city_id || null, marketing_opt_in: Boolean(d.marketing_opt_in) });
+        await be.updateProfile({ full_name: d.full_name.trim(), phone: phone || null, city_id: d.city_id || null, marketing_opt_in: Boolean(d.marketing_opt_in), ...(form.elements.whatsapp_opt_in ? { whatsapp_opt_in: form.elements.whatsapp_opt_in.checked } : {}) });
         toast('Profil tersimpan');
       } else if (form.matches('[data-password]')) {
         if (d.password.length < 8) throw Object.assign(new Error('pw'), { friendly: 'Kata sandi minimal 8 karakter.' });

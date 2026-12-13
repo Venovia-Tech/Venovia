@@ -2,3 +2,7 @@
 # Webhook Xendit tidak membawa JWT Supabase → verifikasi JWT dimatikan; keaslian dicek lewat x-callback-token.
 [functions.payments-webhook]
 verify_jwt = false
+
+# Dipanggil Supabase Cron (bukan pengguna) → tanpa JWT; dilindungi header x-cron-secret.
+[functions.notifications-dispatch]
+verify_jwt = false

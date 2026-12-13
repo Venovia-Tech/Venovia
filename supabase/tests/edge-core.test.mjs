@@ -46,3 +46,24 @@ test('Normalisasi callback Xendit: invoice PAID/EXPIRED, refund, payload asing',
   assert.deepEqual(rf, { kind: 'refund', event_key: 'refund:rfd_1:refund.succeeded', refund_id: 'uuid-1', status: 'completed', provider_ref: 'rfd_1' });
   assert.equal(core.normalizeXendit({ hello: 1 }).kind, 'ignored');
 });
+
+import * as notify from '../functions/_shared/notify-core.ts';
+
+test('Notifikasi: provider hanya aktif bila lengkap; tautan selalu ke situs sendiri', () => {
+  assert.equal(notify.emailProvider({ EMAIL_PROVIDER: 'resend' }), null);
+  assert.equal(notify.emailProvider({ EMAIL_PROVIDER: 'resend', RESEND_API_KEY: 'k', EMAIL_FROM: 'a@b.c' }), 'resend');
+  assert.equal(notify.waProvider({}), null);
+  assert.equal(notify.absoluteLink('saya/pesanan.html?id=1', 'https://x.dev'), 'https://x.dev/saya/pesanan.html?id=1');
+  assert.equal(notify.absoluteLink('https://jahat.com', 'https://x.dev/'), 'https://x.dev/');
+  assert.equal(notify.absoluteLink('//jahat.com', 'https://x.dev/'), 'https://x.dev/');
+  assert.equal(notify.absoluteLink('javascript:alert(1)', 'https://x.dev/'), 'https://x.dev/');
+});
+
+test('Notifikasi: email di-escape, berisi kode & jadwal WIB; nomor WA dinormalisasi', () => {
+  const m = notify.renderEmail({ id: '1', type: 'booking_confirmed', title: 'Pesanan <b>terkonfirmasi</b>', body: 'Sampai jumpa', name: 'Ana', reference: 'VNV-1', starts_at: '2026-12-20T15:00:00Z', link: 'saya/' }, 'https://x.dev/');
+  assert.ok(m.html.includes('Pesanan &lt;b&gt;terkonfirmasi&lt;/b&gt;') && !m.html.includes('<b>terkonfirmasi'));
+  assert.ok(m.subject.includes('VNV-1') && m.text.includes('22.00') && m.text.includes('WIB'));
+  assert.equal(notify.waNumber('0812-3456-7890'), '6281234567890');
+  assert.equal(notify.waNumber('+62 812 3456 7890'), '6281234567890');
+  assert.equal(notify.waNumber('12345'), null);
+});
