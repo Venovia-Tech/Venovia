@@ -441,9 +441,28 @@ fieldset.inq-step { border: 0; padding: 0; margin: 0; min-width: 0; }
 .lightbox .lb-next { right: 18px; top: 50%; }
 .lightbox .cap { color: var(--muted); font-size: 0.8rem; margin-top: 10px; text-align: center; }
 
-/* .reveal: dulu animasi muncul saat scroll. Sengaja dimatikan: konten langsung terlihat
-   (lebih cepat terasa, tidak ada bagian kosong saat scroll cepat). Kelas tetap ada untuk kompatibilitas. */
+/* ---------- Gerak (motion) ----------
+   Kelas html.motion hanya dipasang oleh JS bila animasi diizinkan; tanpa JS atau dengan
+   "kurangi gerakan", semua konten langsung terlihat. */
 .reveal { opacity: 1; }
+.motion .reveal { opacity: 0; transform: translateY(32px); transition: opacity 0.9s var(--ease), transform 1s var(--ease); transition-delay: var(--d, 0ms); }
+.motion .reveal.in { opacity: 1; transform: none; }
+/* Foto di dalam kartu: zoom-out pelan saat kartu muncul */
+.motion .reveal.card img, .motion .reveal.xp-card img, .motion .reveal.ed-main img, .motion .reveal.pt-media img { transform: scale(1.12); transition: transform 1.6s var(--ease) var(--d, 0ms); }
+.motion .reveal.in.card img, .motion .reveal.in.xp-card img, .motion .reveal.in.ed-main img, .motion .reveal.in.pt-media img { transform: scale(1); }
+.motion .reveal.in.card:hover img, .motion .reveal.in.xp-card:hover img, .motion .reveal.in.ed-main:hover img { transform: scale(1.06); transition-delay: 0ms; }
+/* Hero: teks masuk bertahap saat halaman dibuka */
+.motion .mk-hero-inner > * { animation: heroIn 1.1s var(--ease) both; }
+.motion .mk-hero-inner > :nth-child(1) { animation-delay: 0.15s; }
+.motion .mk-hero-inner > :nth-child(2) { animation-delay: 0.3s; }
+.motion .mk-hero-inner > :nth-child(3) { animation-delay: 0.55s; }
+.motion .mk-hero-inner > :nth-child(4) { animation-delay: 0.7s; }
+.motion .mk-hero-inner > :nth-child(5) { animation-delay: 0.85s; }
+.motion .mk-hero h1 span { animation: heroIn 1.1s var(--ease) 0.45s both; }
+@keyframes heroIn { from { opacity: 0; transform: translateY(40px); } }
+/* Parallax: [data-parallax] digeser JS lewat --py */
+.motion [data-parallax] { will-change: transform; transform: translate3d(0, var(--py, 0px), 0) scale(1.15); }
+.motion .mk-hero-bg { overflow: hidden; }
 
 /* Tab */
 .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--line); margin-bottom: 24px; overflow-x: auto; }
@@ -894,7 +913,7 @@ fieldset.inq-step { border: 0; padding: 0; margin: 0; min-width: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
-  .reveal { opacity: 1; transform: none; }
+  .reveal { opacity: 1 !important; transform: none !important; }
   .mk-hero-bg img { animation: none; transform: none; }
 }
 @media print {

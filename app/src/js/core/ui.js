@@ -64,20 +64,55 @@ async function initLiveHeader() {
   onAuthChange((_ev, session) => paint(session?.user || null));
 }
 
-// ---------- Animasi masuk (halus, menghormati reduce-motion) ----------
+// ---------- Gerak (motion): muncul saat scroll, stagger, parallax ----------
+// Hanya aktif bila browser mendukung IntersectionObserver dan pengguna tidak memilih "kurangi gerakan".
+const MOTION_OK = 'IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Elemen yang otomatis diberi animasi muncul (selain yang sudah berkelas .reveal).
+const AUTO_REVEAL = '.section-head, .xp-card, .ed-main, .ed-item, .how-step, .how-foot, .prem-head, .prem-point, .pt-media, .pt-copy, .ea > *, .page-head > *, .avail, .trust-list > li';
+let revealIO;
+function tagReveal(root) {
+  $$(AUTO_REVEAL, root).forEach((el) => el.classList.add('reveal'));
+  // Stagger: saudara dalam satu grid muncul bergantian (maks 6 langkah).
+  $$('.reveal:not(.in)', root).forEach((el) => {
+    if (el.style.getPropertyValue('--d')) return;
+    const sibs = [...(el.parentElement?.children || [])].filter((c) => c.classList.contains('reveal'));
+    el.style.setProperty('--d', `${Math.min(Math.max(sibs.indexOf(el), 0), 6) * 80}ms`);
+  });
+}
 function initReveal() {
-  const els = $$('.reveal');
-  if (!('IntersectionObserver' in window)) { els.forEach((e) => e.classList.add('in')); return; }
-  const io = new IntersectionObserver((entries) => entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }), { rootMargin: '0px 0px -8% 0px' });
-  els.forEach((e) => io.observe(e));
+  if (!MOTION_OK) { $$('.reveal').forEach((e) => e.classList.add('in')); return; }
+  document.documentElement.classList.add('motion');
+  revealIO = new IntersectionObserver((entries) => entries.forEach((en) => {
+    if (en.isIntersecting) { en.target.classList.add('in'); revealIO.unobserve(en.target); }
+  }), { rootMargin: '0px 0px -6% 0px', threshold: 0.01 });
+  tagReveal(document);
+  $$('.reveal:not(.in)').forEach((e) => revealIO.observe(e));
+  initParallax();
 }
 export const observeReveal = (root = document) => {
   if (CONFIG.live) syncFavs(root);
-  const els = $$('.reveal:not(.in)', root);
-  if (!('IntersectionObserver' in window)) { els.forEach((e) => e.classList.add('in')); return; }
-  const io = new IntersectionObserver((entries) => entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }));
-  els.forEach((e) => io.observe(e));
+  if (!revealIO) { $$('.reveal', root).forEach((e) => e.classList.add('in')); return; }
+  tagReveal(root);
+  $$('.reveal:not(.in)', root).forEach((e) => revealIO.observe(e));
 };
+// Parallax ringan: gambar latar bergerak lebih lambat dari halaman (hanya layar lebar).
+function initParallax() {
+  const items = $$('[data-parallax]');
+  if (!items.length || !window.matchMedia('(min-width: 961px)').matches) return;
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    const vh = window.innerHeight;
+    items.forEach((el) => {
+      const r = el.parentElement.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > vh) return;
+      const k = Number(el.dataset.parallax) || 0.15;
+      el.style.setProperty('--py', `${((r.top + r.height / 2 - vh / 2) * -k).toFixed(1)}px`);
+    });
+  };
+  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  update();
+}
 
 // ---------- Toast ----------
 let toastEl, toastT;
