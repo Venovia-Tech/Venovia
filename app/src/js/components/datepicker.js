@@ -1,12 +1,11 @@
 // Pemilih tanggal berbahasa Indonesia, menggantikan tampilan <input type="date"> bawaan browser
 // (yang formatnya ikut bahasa perangkat, mis. "mm/dd/yyyy"). Input asli tetap ada (tersembunyi)
 // sehingga form, validasi, dan URL tetap memakai nilai ISO "YYYY-MM-DD".
-const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-const HARI = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+import { MONTHS_FULL as BULAN, WEEK_MON as HARI, LOCALE } from '../core/util.js';
 const pad = (n) => String(n).padStart(2, '0');
 const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const parse = (s) => { const [y, m, d] = (s || '').split('-').map(Number); return y ? new Date(y, m - 1, d) : null; };
-const label = (s) => { const d = parse(s); return d ? d.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) : ''; };
+const label = (s) => { const d = parse(s); return d ? d.toLocaleDateString(LOCALE, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) : ''; };
 const valueDesc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
 
 let openPop = null;

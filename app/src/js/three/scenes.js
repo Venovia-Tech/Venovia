@@ -5,10 +5,10 @@ import { TABLE_CATS } from '../data/clubs.js';
 import { CAT_COLORS } from '../data/events.js';
 import { seatsFor } from '../data/seat-geometry.js';
 
-const GLOW = 0x6cc6ff;
+const GLOW = 0x83afff;
 
 // ---------- Helper umum ----------
-function ledTexture(w = 256, h = 128, palette = ['#2f8cf0', '#6cc6ff', '#8f7cf0']) {
+function ledTexture(w = 256, h = 128, palette = ['#3978f6', '#83afff', '#8f7cf0']) {
   const c = document.createElement('canvas');
   c.width = w; c.height = h;
   const ctx = c.getContext('2d');
@@ -129,7 +129,7 @@ export function buildClub(club) {
     const ceil = new THREE.Mesh(new THREE.PlaneGeometry(W, D), new THREE.MeshStandardMaterial({ color: 0x07080c, roughness: 1 }));
     ceil.rotation.x = Math.PI / 2; ceil.position.set(0, H, D / 2); scene.add(ceil);
     // strip LED dinding samping
-    const strip = new THREE.MeshBasicMaterial({ color: 0x2f8cf0 });
+    const strip = new THREE.MeshBasicMaterial({ color: 0x3978f6 });
     [-W / 2 + 0.2, W / 2 - 0.2].forEach((x) => { const s = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, D), strip); s.position.set(x, 3.2, D / 2); scene.add(s); });
   } else {
     // Skyline kota (silhouette gedung dengan jendela bercahaya)
@@ -271,7 +271,7 @@ export function buildConcert(map, { theater = false } = {}) {
   scene.add(stage);
   const stageTarget = new THREE.Vector3(X(st.x), stageH + 2, Z(st.y));
 
-  const led = ledTexture(256, 128, theater ? ['#b27a2f', '#ffcf86', '#fff2d6'] : ['#2f8cf0', '#6cc6ff', '#d056ff']);
+  const led = ledTexture(256, 128, theater ? ['#b27a2f', '#ffcf86', '#fff2d6'] : ['#3978f6', '#83afff', '#d056ff']);
   const scrW = stageW * 0.8, scrH = theater ? 4 : 8;
   const screen = new THREE.Mesh(new THREE.PlaneGeometry(scrW, scrH), new THREE.MeshBasicMaterial({ map: led.tex, toneMapped: false }));
   screen.position.set(X(st.x), stageH + scrH / 2 + 0.6, Z(st.y) - stageD / 2 + 0.05);

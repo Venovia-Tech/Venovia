@@ -1,4 +1,4 @@
-import { $, $$, esc, img, url, params, rupiah, rupiahShort, num, todayISO, refCode, store, fmtDate } from '../core/util.js';
+import { $, $$, esc, img, url, params, rupiah, rupiahShort, num, todayISO, refCode, store, fmtDate, WEEK_MON, MONTHS_FULL } from '../core/util.js';
 import { lightbox, modal, toast, validate, formData, demoNote, observeReveal } from '../core/ui.js';
 import { ICON } from '../core/icons.js';
 import { VENUES, findVenue, venueTypeLabel, EVENT_KINDS } from '../data/venues.js';
@@ -38,11 +38,60 @@ $('[data-price]').textContent = rupiahShort(v.priceFrom);
 $('[data-unit]').textContent = v.priceUnit;
 $('[data-resp]').textContent = v.response.replace('<', 'dalam kurang dari');
 
+// Ketersediaan: kalender 2 bulan. Mode demo = pola contoh yang tetap per venue (bukan data venue sungguhan).
+function renderAvailability() {
+  const box = $('[data-avail]');
+  if (CONFIG.live) {
+    $('[data-avail-badge]').hidden = true;
+    $('[data-avail-note]').textContent = `Ketersediaan tanggal dikonfirmasi langsung oleh venue di penawaran. Pilih tanggal di formulir; venue membalas ${v.response.replace('<', 'dalam kurang dari')}.`;
+    box.hidden = true;
+    return;
+  }
+  let seed = [...v.id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+  const rnd = () => ((seed = (seed * 1103515245 + 12345) >>> 0) % 1000) / 1000;
+  const status = {};
+  const today = todayISO();
+  for (let i = 1; i < 70; i++) {
+    const r = rnd(), d = todayISO(i), wd = new Date(d + 'T00:00:00').getDay();
+    status[d] = r < (wd === 6 || wd === 0 ? 0.45 : 0.18) ? 'booked' : r > 0.92 ? 'held' : 'free';
+  }
+  const WK = WEEK_MON, MON = MONTHS_FULL;
+  const iso = (y, m, d) => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  const month = (offset) => {
+    const base = new Date(); base.setDate(1); base.setMonth(base.getMonth() + offset);
+    const y = base.getFullYear(), m = base.getMonth();
+    const first = (new Date(y, m, 1).getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate();
+    let cells = WK.map((w) => `<span class="wk">${w}</span>`).join('') + '<span></span>'.repeat(first);
+    for (let d = 1; d <= days; d++) {
+      const k = iso(y, m, d), st = k <= today ? 'past' : status[k] || 'free';
+      const lbl = `${d} ${MON[m]}: ${st === 'booked' ? 'sudah dipesan' : st === 'held' ? 'sedang ditahan' : st === 'past' ? 'sudah lewat' : 'tersedia'}`;
+      cells += `<button type="button" data-d="${k}" class="${st}" aria-label="${lbl}" ${st === 'booked' || st === 'past' ? 'disabled' : ''}>${d}</button>`;
+    }
+    return `<div class="avail-month"><b>${MON[m]} ${y}</b><div class="avail-grid">${cells}</div></div>`;
+  };
+  box.innerHTML = `<div class="avail-months">${month(0)}${month(1)}</div>
+    <div class="avail-legend"><span><i style="background:var(--surface-2)"></i>Tersedia</span><span><i style="background:rgba(242,184,75,.35)"></i>Sedang ditahan (bisa antre)</span><span><i style="border:1px solid #3c4556"></i>Sudah dipesan</span></div>`;
+  const mark = (d) => $$('[data-d]', box).forEach((b) => b.classList.toggle('sel', b.dataset.d === d));
+  box.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-d]');
+    if (!b || b.disabled) return;
+    $('#i-date').value = b.dataset.d;
+    $('#i-date').dispatchEvent(new Event('change', { bubbles: true }));
+    mark(b.dataset.d);
+    toast(`Tanggal ${fmtDate(b.dataset.d)} dipilih${b.classList.contains('held') ? ' (sedang ditahan tamu lain, kamu masuk antrean)' : ''}`);
+    if (matchMedia('(max-width: 960px)').matches) $('[data-inquiry]').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  $('#i-date').addEventListener('change', () => mark($('#i-date').value));
+}
+
 // Form penawaran
 const form = $('[data-inquiry]');
 $('#i-pkg').innerHTML = v.packages.map(([l, p]) => `<option value="${esc(l)}">${esc(l)} · ${rupiahShort(p)}</option>`).join('');
 $('#i-kind').innerHTML = [...new Set([...v.kinds, ...EVENT_KINDS])].map((k) => `<option>${esc(k)}</option>`).join('');
 $('#i-date').min = todayISO(1);
+renderAvailability();
+$('[data-trust]').innerHTML = [['shield', 'Harga final dikonfirmasi venue sebelum kamu membayar apa pun'], ['wallet', 'DP baru dibayar setelah kamu setuju penawaran'], ['clock', `Venue membalas ${v.response.replace('<', 'dalam kurang dari')}`]]
+  .map(([ic, t]) => `<li>${ICON[ic]}<span>${esc(t)}</span></li>`).join('');
 const p0 = params();
 if (p0.date) $('#i-date').value = p0.date;
 if (p0.guests) $('#i-guests').value = p0.guests;

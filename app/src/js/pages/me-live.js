@@ -1,5 +1,5 @@
 // Akun saya (mode live): hanya untuk pengguna yang sudah masuk. Semua data dibaca lewat RLS / fungsi milik sendiri.
-import { $, $$, esc, url, rupiah, fmtDate } from '../core/util.js';
+import { $, $$, esc, url, rupiah, fmtDate, LOCALE } from '../core/util.js';
 import { toast, validate, formData, observeReveal } from '../core/ui.js';
 import { ICON } from '../core/icons.js';
 import { CITIES } from '../data/cities.js';
@@ -17,7 +17,7 @@ const REFUND = { requested: 'Diajukan', approved: 'Disetujui', rejected: 'Ditola
 const SUPPORT = { open: 'Terbuka', in_progress: 'Ditangani', waiting_customer: 'Menunggu balasanmu', resolved: 'Selesai', closed: 'Ditutup' };
 const TABS = [['pesanan', 'Pesanan'], ['tiket', 'Tiket'], ['notif', 'Notifikasi'], ['favorit', 'Favorit'], ['refund', 'Refund'], ['bantuan', 'Bantuan'], ['profil', 'Profil & keamanan']];
 
-const when = (ts) => new Date(ts).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Jakarta' });
+const when = (ts) => new Date(ts).toLocaleString(LOCALE, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Jakarta' });
 const row = (icon, title, badge, sub, extra = '') => `<div class="card-panel acct-row">
   <span style="width:40px;height:40px;border-radius:12px;background:var(--bg-soft);display:grid;place-items:center;flex:none"><span style="width:20px;height:20px">${ICON[icon] || ICON.layers}</span></span>
   <div class="grow"><div class="row" style="justify-content:space-between;gap:8px"><b>${title}</b>${badge}</div>${sub}${extra}</div></div>`;

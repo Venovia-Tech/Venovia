@@ -49,3 +49,11 @@ tiket + peta kursi + 3D dalam satu blok, bar bawah tetap di HP (meja & tiket), f
   situs menampilkan pesan dan denah 2D tetap bisa dipakai.
 - Belum ada uji pembaca layar (screen reader) penuh; dasar ARIA dan navigasi keyboard sudah ada (denah meja bisa Tab + Enter).
 - Tidak ada uji backend karena backend belum ada (lihat BACKEND.md).
+
+### Putaran v3 — redesain internasional (21 Des 2026)
+
+Branch `claude/project-thread-7ycj0t` (dari `development`).
+- `npm test`: **59/59 lulus** (55 lama + 4 baru: beranda 3 pilar/filter acara/tab cara kerja, menu & target sentuh HP ≥ 40 px, semua tautan internal tanpa 404, kalender ketersediaan venue mengisi formulir).
+- `npm run test:live`: **20/20 lulus** (akun, pesanan, tahan meja/kursi, bayar simulasi, QR, scan, dasbor partner, admin).
+- Tidak ada scroll horizontal di 375, 390, 768, 1024, 1440 px pada 12 halaman utama.
+- `SHOTS=1 node scripts/test-live.mjs` menyimpan screenshot dasbor partner & admin mode live.

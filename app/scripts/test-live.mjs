@@ -274,6 +274,7 @@ await test('Mitra: ringkasan dari database, pesanan venue bisa diterima', async 
   await page.goto(BASE + 'mitra/dashboard.html');
   await page.waitForSelector('text=Mitra Uji');
   await page.waitForSelector('text=Rp12.500.000');
+  if (process.env.SHOTS) await page.screenshot({ path: resolve(appDir, 'test-results/live-mitra-dashboard.png'), fullPage: true });
   await page.click('[data-tab=pesanan]');
   await page.waitForSelector('text=VNV-VEN00001');
   await page.click('[data-act=approve]');
@@ -329,6 +330,7 @@ await test('Admin (moderator): ringkasan dari database, tayangkan listing; tab k
   await login(page);
   await page.goto(BASE + 'admin/');
   await page.waitForSelector('text=Rp45.000.000');
+  if (process.env.SHOTS) await page.screenshot({ path: resolve(appDir, 'test-results/live-admin.png'), fullPage: true });
   expect(!(await page.locator('[data-tab=keuangan]').count()), 'moderator tidak boleh melihat tab keuangan');
   await page.click('[data-tab=listing]');
   await page.waitForSelector('text=Gedung Tinjau');

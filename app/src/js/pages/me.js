@@ -1,4 +1,4 @@
-import { $, esc, url, store } from '../core/util.js';
+import { $, esc, url, store, LOCALE } from '../core/util.js';
 import { toast, observeReveal } from '../core/ui.js';
 import { ICON } from '../core/icons.js';
 import { VENUES } from '../data/venues.js';
@@ -14,7 +14,7 @@ function render() {
   $('[data-acts]').innerHTML = s.activity.length
     ? s.activity.map((a) => {
       const [ic, label] = TYPE[a.type] || ['layers', 'Aktivitas'];
-      const when = new Date(a.at).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+      const when = new Date(a.at).toLocaleString(LOCALE, { dateStyle: 'medium', timeStyle: 'short' });
       return `<div class="card-panel row" style="gap:16px;padding:16px 18px;flex-wrap:nowrap;align-items:flex-start">
         <span style="width:40px;height:40px;border-radius:12px;background:var(--bg-soft);display:grid;place-items:center;flex:none"><span style="width:20px;height:20px">${ICON[ic]}</span></span>
         <div style="flex:1;min-width:0"><div class="row" style="justify-content:space-between;gap:8px"><b>${esc(a.title)}</b><span class="badge demo">${esc(a.status || 'Demo')}</span></div>
