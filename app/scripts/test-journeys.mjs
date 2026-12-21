@@ -73,14 +73,62 @@ await test('Beranda: tanpa 3D, semua kartu menuju halaman detail', 'desktop', as
   await page.goto(BASE, { waitUntil: 'networkidle' });
   await page.waitForTimeout(800);
   expect(await page.locator('canvas, [data-pov], .pov-viewport').count() === 0, 'ada viewer 3D di beranda');
-  const hrefs = await page.locator('[data-venues] a.card, [data-clubs] a.card, [data-events] a.card').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
-  expect(hrefs.length === 12, `jumlah kartu ${hrefs.length}`);
+  const hrefs = await page.locator('[data-venues] a.card, [data-clubs] a.card, [data-events] a.ed-main, [data-events] a.ed-item').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+  expect(hrefs.length === 13, `jumlah kartu ${hrefs.length}`);
   expect(hrefs.every((h) => /(venue|meja|acara)\/detail\.html\?id=/.test(h)), 'ada kartu tanpa tautan detail');
   const cats = await page.locator('[data-cats] a').count();
   expect(cats === 10, `kategori ${cats}`);
   await page.locator('[data-clubs] a.card').first().click();
   await page.waitForURL(/meja\/detail/);
   expect(await page.locator('[data-plan] .tbl').count() > 0, 'denah klub tidak muncul di detail');
+});
+
+// 2b) Beranda v3: tiga pilar, filter acara, cara kerja per peran, tautan Cara Kerja
+await test('Beranda: 3 pilar, filter acara, tab cara kerja', 'desktop', async (page) => {
+  await page.goto(BASE, { waitUntil: 'networkidle' });
+  const pillars = await page.locator('[data-pillars] a').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+  expect(pillars.length === 3 && /venue\/$/.test(pillars[0]) && /meja\/$/.test(pillars[1]) && /acara\/$/.test(pillars[2]), `pilar salah: ${pillars}`);
+  await page.click('[data-ed-filter] [data-ed="olahraga"]');
+  const t = await page.locator('[data-events]').innerText();
+  expect(/Olahraga/.test(t) && !/Nightlife/.test(t), 'filter acara olahraga tidak bekerja');
+  expect((await page.locator('[data-ed-filter] [data-ed="olahraga"]').getAttribute('aria-pressed')) === 'true', 'chip filter tidak aktif');
+  await page.click('[data-how-tabs] [data-how="venue"]');
+  expect((await page.locator('[data-how-steps]').innerText()).includes('Pasang listing'), 'tab Partner venue tidak berganti');
+  await page.click('.main-nav [data-nav="cara"]');
+  await page.waitForTimeout(600);
+  expect(await page.locator('#cara-kerja').evaluate((el) => { const r = el.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; }), 'menu Cara Kerja tidak menggulir ke bagiannya');
+});
+
+await test('Beranda HP: menu, pencarian & kartu bisa disentuh', 'mobile', async (page) => {
+  await page.goto(BASE, { waitUntil: 'networkidle' });
+  await page.click('.menu-btn');
+  expect(await page.locator('.mobile-nav.open').count() === 1, 'menu HP tidak terbuka');
+  await page.keyboard.press('Escape');
+  const small = await page.evaluate(() => [...document.querySelectorAll('.search-fields .go, .menu-btn, .chip, .seg button, .tabbar a')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.height < 40; }).length);
+  expect(small === 0, `${small} target sentuh lebih kecil dari 40px`);
+});
+
+// 2c) Semua tautan internal di header, footer, dan halaman utama tidak rusak
+await test('Tautan internal: tidak ada 404', 'desktop', async (page) => {
+  const seen = new Set();
+  for (const p of ['', 'venue/', 'meja/', 'acara/', 'mitra/', 'venue/detail.html?id=aurelia-grand-ballroom']) {
+    await page.goto(BASE + p, { waitUntil: 'networkidle' });
+    (await page.locator('a[href]').evaluateAll((as) => as.map((a) => a.href))).forEach((h) => { if (h.startsWith(BASE)) seen.add(h.split('#')[0]); });
+  }
+  const bad = [];
+  for (const h of seen) { const r = await page.request.get(h); if (r.status() >= 400) bad.push(`${r.status()} ${h}`); }
+  expect(!bad.length, `tautan rusak: ${bad.join(', ')}`);
+});
+
+// 2d) Ketersediaan venue: klik tanggal kosong mengisi formulir penawaran
+await test('Venue: kalender ketersediaan mengisi tanggal formulir', 'desktop', async (page) => {
+  await page.goto(BASE + 'venue/detail.html?id=aurelia-grand-ballroom', { waitUntil: 'networkidle' });
+  const free = page.locator('[data-avail] button.free').first();
+  const d = await free.getAttribute('data-d');
+  await free.click();
+  expect((await page.inputValue('#i-date')) === d, 'tanggal tidak terisi di formulir');
+  expect(await page.locator('[data-avail] button.sel').count() === 1, 'tanggal terpilih tidak ditandai');
+  expect(await page.locator('[data-avail] button.booked').first().isDisabled(), 'tanggal terpesan masih bisa diklik');
 });
 
 // 3) Reservasi meja (demo) end-to-end

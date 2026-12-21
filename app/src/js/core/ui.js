@@ -33,6 +33,17 @@ function initHeader() {
     addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('open')) { open(false); btn.focus(); } });
   }
   $$('.tabbar [data-icon]').forEach((a) => a.insertAdjacentHTML('afterbegin', ICON[a.dataset.icon] || ''));
+  // "Cara Kerja" di beranda: tandai aktif saat bagian itu terlihat
+  if (page === 'home' && 'IntersectionObserver' in window) {
+    const sec = $('#cara-kerja'), link = $('[data-nav="cara"]');
+    if (sec && link) new IntersectionObserver(([en]) => en.isIntersecting ? link.setAttribute('aria-current', 'location') : link.removeAttribute('aria-current'), { rootMargin: '-40% 0px -50% 0px' }).observe(sec);
+  }
+  const soc = $('[data-socials]');
+  if (soc) {
+    const S = CONFIG.socials || {};
+    soc.innerHTML = Object.entries(S).filter(([, u]) => u).map(([k, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener" aria-label="VENOVIA di ${esc(k)}">${ICON[k] || ICON.chat}</a>`).join('');
+    if (!soc.innerHTML) soc.remove();
+  }
   if (CONFIG.live) initLiveHeader();
 }
 
@@ -42,10 +53,13 @@ async function initLiveHeader() {
   if (bar) bar.innerHTML = `<b>${esc(CONFIG.envLabel || 'Pratinjau')}.</b> Terhubung ke database uji; semua tempat &amp; harga masih contoh dan <b>pembayaran belum aktif</b>.`;
   const { getUser, onAuthChange } = await import('./backend.js');
   $$('a[href$="masuk/"]').forEach((a) => { a.dataset.authLink = ''; a.dataset.origText = a.textContent; });
-  const paint = (user) => $$('a[data-auth-link]').forEach((a) => {
-    a.textContent = user ? 'Akun saya' : a.dataset.origText;
-    a.href = a.href.replace(/(masuk|saya)\/$/, user ? 'saya/' : 'masuk/');
-  });
+  const paint = (user) => {
+    $$('a[data-auth-link]').forEach((a) => {
+      a.textContent = user ? 'Akun saya' : a.dataset.origText;
+      a.href = a.href.replace(/(masuk|saya)\/$/, user ? 'saya/' : 'masuk/');
+    });
+    $$('[data-signup]').forEach((a) => { a.hidden = Boolean(user); });
+  };
   paint(await getUser());
   onAuthChange((_ev, session) => paint(session?.user || null));
 }

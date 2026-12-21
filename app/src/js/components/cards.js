@@ -1,4 +1,4 @@
-import { esc, img, url, rupiahShort, num, fmtDate, store } from '../core/util.js';
+import { esc, img, url, rupiahShort, num, fmtDate, dateParts, store } from '../core/util.js';
 import { ICON } from '../core/icons.js';
 import { CONFIG } from '../config.js';
 import { venueTypeLabel } from '../data/venues.js';
@@ -14,13 +14,13 @@ const picture = (name, alt, eager = false) =>
 export function venueCard(v) {
   return `<a class="card reveal" href="${url('venue/detail.html?id=' + v.id)}">
     <div class="media">${picture(v.img, v.name)}
-      <div class="tl"><span class="badge light">${esc(venueTypeLabel(v.type))}</span></div>
+      <div class="tl"><span class="badge light">${esc(venueTypeLabel(v.type))}</span>${v.pov ? '<span class="badge pov">Tur 3D</span>' : ''}</div>
       <div class="tr">${favBtn(v.id, v.name, 'venue')}</div>
     </div>
     <div class="body">
       <div class="title">${esc(v.name)}</div>
-      <div class="meta"><span>${esc(v.area)}</span></div>
-      <div class="meta"><span>${num(v.seated)}–${num(v.standing)} tamu</span><span class="dot">Balas ${esc(v.response)}</span>${v.pov ? '<span class="dot has3d">Tur 3D</span>' : ''}</div>
+      <div class="meta">${ICON.pin}<span>${esc(v.area)}</span></div>
+      <div class="specs"><span>${ICON.users}${num(v.seated)}–${num(v.standing)} tamu</span><span>${ICON.clock}Balas ${esc(v.response)}</span></div>
       <div class="price">mulai <b>${rupiahShort(v.priceFrom)}</b> <span class="muted small">${esc(v.priceUnit)}</span></div>
     </div>
   </a>`;
@@ -29,12 +29,12 @@ export function venueCard(v) {
 export function clubCard(c, { extra = '', query = '' } = {}) {
   return `<a class="card reveal" href="${url('meja/detail.html?id=' + c.id + query)}">
     <div class="media">${picture(c.img, c.name)}
-      <div class="tl"><span class="badge light">${esc(clubTypeLabel(c.type))}</span></div>
+      <div class="tl"><span class="badge light">${esc(clubTypeLabel(c.type))}</span><span class="badge pov">Denah + 3D</span></div>
       <div class="tr">${favBtn(c.id, c.name, 'club')}</div>
     </div>
     <div class="body">
       <div class="title">${esc(c.name)}</div>
-      <div class="meta"><span>${esc(c.area)}</span><span class="dot has3d">Denah + 3D</span></div>
+      <div class="meta">${ICON.pin}<span>${esc(c.area)}</span></div>
       <div class="meta"><span>${esc(c.music)}</span><span class="dot">${esc(c.days)}</span></div>
       <div class="price">Meja mulai <b>${rupiahShort(c.minFrom)}</b> <span class="muted small">min. spend</span></div>${extra}
     </div>
@@ -61,6 +61,7 @@ export function eventCard(e) {
     <div class="media">${picture(e.img, e.title)}
       <div class="tl"><span class="badge light">${esc(eventCatLabel(e.cat))}</span></div>
       <div class="tr">${favBtn(e.id, e.title, 'event')}</div>
+      <div class="bl"><span class="date-tile"><b>${dateParts(e.date).d}</b><span>${dateParts(e.date).m}</span></span></div>
     </div>
     <div class="body">
       <div class="title">${esc(e.title)}</div>

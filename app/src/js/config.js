@@ -8,6 +8,8 @@ export const CONFIG = {
   email: '',
   // URL API backend lama (tidak dipakai lagi; backend = Supabase di bawah).
   apiBase: '',
+  // Media sosial resmi (URL lengkap). Kosong = ikon tidak ditampilkan di footer.
+  socials: { instagram: '', tiktok: '', linkedin: '', youtube: '' },
   // Formulir daftar tunggu eksternal (mis. Google Form). Jika diisi, tombol "Daftar akses awal" membuka link ini.
   waitlistUrl: '',
   // Supabase: URL project + publishable key (aman untuk publik; data dilindungi RLS di database).

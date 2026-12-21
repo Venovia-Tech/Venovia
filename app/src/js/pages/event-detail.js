@@ -60,7 +60,7 @@ $('[data-tip]').textContent = map
 
 $('[data-tickets]').innerHTML = Object.entries(ev.tickets).map(([k, [label, price]]) => `
   <div class="tcat" data-k="${k}">
-    <span class="sw" style="background:${CAT_COLORS[k] || '#2f8cf0'}"></span>
+    <span class="sw" style="background:${CAT_COLORS[k] || '#3978f6'}"></span>
     <div><b>${esc(label)}</b><div class="xs muted">${seatedCats.has(k) ? 'Kursi bernomor · bisa dipilih di peta' : gaSecByCat[k] ? 'Area berdiri · lihat posisi di peta' : 'Tanpa nomor kursi'}</div></div>
     <div class="tprice"><b>${rupiah(price)}</b></div>
     <div class="stepper"><button type="button" data-minus aria-label="Kurangi ${esc(label)}">−</button><output aria-live="polite">0</output><button type="button" data-plus aria-label="Tambah ${esc(label)}">+</button></div>
