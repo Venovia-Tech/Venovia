@@ -10,17 +10,38 @@ export const url = (path) => ROOT + path;
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ESC[c]);
 
-export const rupiah = (n) => 'Rp' + Math.round(n).toLocaleString('id-ID');
+// ---------- Bahasa ----------
+// Bahasa Indonesia = utama. Inggris dipilih lewat tombol ID/EN (disimpan di perangkat) atau ?lang=en.
+// Halaman internal (dasbor mitra, pemindai, admin) selalu berbahasa Indonesia.
+const INTERNAL = ['admin', 'mitra-dashboard', 'scan'];
+export const LANG_KEY = 'venovia.lang';
+export const LANG = (() => {
+  if (INTERNAL.includes(document.body?.dataset.page)) return 'id';
+  try {
+    const q = new URLSearchParams(location.search).get('lang');
+    if (q === 'en' || q === 'id') localStorage.setItem(LANG_KEY, q);
+    return localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'id';
+  } catch { return 'id'; }
+})();
+export const EN = LANG === 'en';
+export const LOCALE = EN ? 'en-GB' : 'id-ID';
+export const tr = (id, en) => (EN ? en : id);
+
+export const rupiah = (n) => 'Rp' + Math.round(n).toLocaleString(EN ? 'en-US' : 'id-ID');
 export const rupiahShort = (n) => {
-  if (n >= 1e9) return 'Rp' + (n / 1e9).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' M';
-  if (n >= 1e6) return 'Rp' + (n / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' jt';
-  if (n >= 1e3) return 'Rp' + Math.round(n / 1e3) + ' rb';
+  const f = (x) => x.toLocaleString(EN ? 'en-US' : 'id-ID', { maximumFractionDigits: 1 });
+  if (n >= 1e9) return 'Rp' + f(n / 1e9) + (EN ? 'B' : ' M');
+  if (n >= 1e6) return 'Rp' + f(n / 1e6) + (EN ? 'M' : ' jt');
+  if (n >= 1e3) return 'Rp' + Math.round(n / 1e3) + (EN ? 'K' : ' rb');
   return rupiah(n);
 };
-export const num = (n) => Number(n).toLocaleString('id-ID');
+export const num = (n) => Number(n).toLocaleString(EN ? 'en-US' : 'id-ID');
 
-const DAYS = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const DAYS = EN ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] : ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+const MONTHS = EN ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] : ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+// Nama hari (mulai Senin) & bulan penuh, untuk kalender.
+export const WEEK_MON = EN ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] : ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+export const MONTHS_FULL = EN ? ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] : ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 export const fmtDate = (iso, withDay = true) => {
   if (!iso) return '';
   const d = new Date(iso + 'T00:00:00');

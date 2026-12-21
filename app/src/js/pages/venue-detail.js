@@ -1,4 +1,4 @@
-import { $, $$, esc, img, url, params, rupiah, rupiahShort, num, todayISO, refCode, store, fmtDate } from '../core/util.js';
+import { $, $$, esc, img, url, params, rupiah, rupiahShort, num, todayISO, refCode, store, fmtDate, WEEK_MON, MONTHS_FULL } from '../core/util.js';
 import { lightbox, modal, toast, validate, formData, demoNote, observeReveal } from '../core/ui.js';
 import { ICON } from '../core/icons.js';
 import { VENUES, findVenue, venueTypeLabel, EVENT_KINDS } from '../data/venues.js';
@@ -55,8 +55,7 @@ function renderAvailability() {
     const r = rnd(), d = todayISO(i), wd = new Date(d + 'T00:00:00').getDay();
     status[d] = r < (wd === 6 || wd === 0 ? 0.45 : 0.18) ? 'booked' : r > 0.92 ? 'held' : 'free';
   }
-  const WK = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
-  const MON = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  const WK = WEEK_MON, MON = MONTHS_FULL;
   const iso = (y, m, d) => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
   const month = (offset) => {
     const base = new Date(); base.setDate(1); base.setMonth(base.getMonth() + offset);

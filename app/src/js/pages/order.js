@@ -1,5 +1,5 @@
 // Detail pesanan (mode live): ringkasan, hitung mundur penahanan, pembayaran, dan e-ticket/pass dengan QR.
-import { $, esc, url, params, rupiah } from '../core/util.js';
+import { $, esc, url, params, rupiah, LOCALE } from '../core/util.js';
 import { toast } from '../core/ui.js';
 import { CONFIG } from '../config.js';
 import { ICON } from '../core/icons.js';
@@ -10,7 +10,7 @@ const STATUS = {
   confirmed: ['ok', 'Terkonfirmasi'], cancelled: ['', 'Dibatalkan'], expired: ['', 'Kedaluwarsa'], completed: ['ok', 'Selesai'], refunded: ['', 'Dikembalikan'],
 };
 const PILLAR = { venue_rental: ['Sewa venue', 'venue/detail.html?id='], table_reservation: ['Reservasi meja', 'meja/detail.html?id='], event_ticket: ['Tiket acara', 'acara/detail.html?id='] };
-const when = (ts) => new Date(ts).toLocaleString('id-ID', { dateStyle: 'full', timeStyle: 'short', timeZone: 'Asia/Jakarta' });
+const when = (ts) => new Date(ts).toLocaleString(LOCALE, { dateStyle: 'full', timeStyle: 'short', timeZone: 'Asia/Jakarta' });
 
 if (!CONFIG.live) {
   body.innerHTML = `<div class="empty"><div style="width:44px;height:44px">${ICON.layers}</div><b>Detail pesanan tersedia setelah akun aktif</b><p class="small">Di versi demo, lihat aktivitas di perangkat ini.</p><a class="btn btn-primary btn-sm" href="${url('saya/')}">Aktivitas saya</a></div>`;

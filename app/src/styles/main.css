@@ -441,6 +441,16 @@ fieldset.inq-step { border: 0; padding: 0; margin: 0; min-width: 0; }
 .lightbox .lb-next { right: 18px; top: 50%; }
 .lightbox .cap { color: var(--muted); font-size: 0.8rem; margin-top: 10px; text-align: center; }
 
+/* ---------- Bahasa ---------- */
+html.i18n-pending body { opacity: 0; }
+.lang-btn { min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line-strong); background: transparent; color: var(--text); font: inherit; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em; cursor: pointer; transition: border-color 0.2s, background 0.2s; }
+.lang-btn:hover { border-color: var(--c-blue-soft); background: var(--surface-2); }
+.lang-btn:focus-visible { outline: none; box-shadow: var(--ring); }
+.header-actions .lang-btn { margin-right: 4px; }
+@media (max-width: 960px) { .header-actions .lang-btn { min-height: 40px; min-width: 44px; } }
+.m-lang { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0 16px; color: var(--muted); font-size: 0.85rem; }
+.m-lang .lang-btn { min-height: 40px; letter-spacing: 0; }
+
 /* ---------- Gerak (motion) ----------
    Kelas html.motion hanya dipasang oleh JS bila animasi diizinkan; tanpa JS atau dengan
    "kurangi gerakan", semua konten langsung terlihat. */

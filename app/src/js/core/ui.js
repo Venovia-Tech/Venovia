@@ -1,8 +1,9 @@
 import '../../styles/main.css';
-import { $, $$, esc, store } from './util.js';
+import { $, $$, esc, store, EN } from './util.js';
 import { ICON } from './icons.js';
 import { enhanceAllDates } from '../components/datepicker.js';
 import { CONFIG } from '../config.js';
+import { initI18n, setLang } from './i18n.js';
 
 // ---------- Header, navigasi mobile, tab bar ----------
 function initHeader() {
@@ -112,6 +113,20 @@ function initParallax() {
   };
   window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
   update();
+}
+
+// ---------- Tombol bahasa ID / EN ----------
+function initLangToggle() {
+  const internal = ['admin', 'mitra-dashboard', 'scan'].includes(document.body.dataset.page);
+  $$('[data-lang-toggle]').forEach((b) => {
+    if (internal) { (b.closest('.m-lang') || b).hidden = true; return; }
+    const full = b.textContent.length > 2;
+    b.textContent = EN ? (full ? 'Bahasa Indonesia' : 'ID') : (full ? 'English' : 'EN');
+    b.lang = EN ? 'id' : 'en';
+    b.setAttribute('aria-label', EN ? 'Ganti ke Bahasa Indonesia' : 'Switch to English');
+    b.setAttribute('data-no-i18n', '');
+    b.addEventListener('click', () => setLang(EN ? 'id' : 'en'));
+  });
 }
 
 // ---------- Toast ----------
@@ -230,6 +245,8 @@ export const formData = (form) => Object.fromEntries(new FormData(form).entries(
 export const demoNote = (what) => `<div class="notice"><b>Mode demo.</b> ${esc(what)} belum terhubung ke sistem venue atau pembayaran, jadi belum ada yang terkirim atau ditagihkan. Data hanya tersimpan di perangkat ini (lihat <a class="link" href="${document.querySelector('meta[name="site-root"]').content}saya/">Aktivitas saya</a>).</div>`;
 
 // ---------- Init global ----------
+initI18n();
+initLangToggle();
 initHeader();
 initReveal();
 enhanceAllDates();

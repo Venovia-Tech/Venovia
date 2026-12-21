@@ -260,6 +260,29 @@ await test('POV 3D: 4 adegan termuat dan titik pandang bisa diganti', 'desktop',
 });
 
 // 9) Aksesibilitas dasar: tiap gambar punya alt, tiap input punya label
+// 9) Bahasa: tombol ID/EN menerjemahkan halaman (termasuk teks dinamis) dan bisa kembali ke Indonesia
+await test('Bahasa: tombol EN → Inggris, tombol ID → kembali Indonesia', 'desktop', async (page) => {
+  await page.goto(BASE, { waitUntil: 'networkidle' });
+  expect((await page.getAttribute('html', 'lang')) === 'id', 'bahasa awal bukan Indonesia');
+  await Promise.all([page.waitForNavigation(), page.click('.header-actions [data-lang-toggle]')]);
+  await page.waitForLoadState('networkidle');
+  await page.waitForTimeout(300);
+  expect((await page.getAttribute('html', 'lang')) === 'en', 'lang tidak berubah ke en');
+  const nav = await page.locator('.main-nav').innerText();
+  expect(nav.includes('Tables & VIP') && nav.includes('How It Works'), 'navigasi belum berbahasa Inggris');
+  expect((await page.locator('.mk-lead').innerText()).startsWith('Discover'), 'teks hero belum diterjemahkan');
+  expect((await page.locator('[data-venues]').innerText()).includes('guests'), 'kartu dinamis belum diterjemahkan');
+  // halaman lain tetap Inggris (disimpan di perangkat), termasuk teks dari JS
+  await page.goto(BASE + 'meja/detail.html?id=obsidian-club', { waitUntil: 'networkidle' });
+  await page.locator('.tbl:not(.booked):not(.dim)').first().click();
+  await page.waitForTimeout(300);
+  expect((await page.locator('[data-summary]').innerText()).includes('Estimated'), 'ringkasan meja belum diterjemahkan');
+  await Promise.all([page.waitForNavigation(), page.click('.header-actions [data-lang-toggle]')]);
+  await page.waitForLoadState('networkidle');
+  expect((await page.getAttribute('html', 'lang')) === 'id', 'tidak kembali ke Indonesia');
+  expect((await page.locator('.main-nav').innerText()).includes('Meja & VIP'), 'navigasi tidak kembali ke Indonesia');
+});
+
 await test('Aksesibilitas dasar: alt gambar & label form', 'desktop', async (page) => {
   for (const p of ['', 'meja/detail.html?id=obsidian-club', 'acara/checkout.html', 'mitra/']) {
     await page.goto(BASE + p, { waitUntil: 'networkidle' });
