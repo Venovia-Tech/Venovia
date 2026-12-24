@@ -57,3 +57,11 @@ Branch `claude/project-thread-7ycj0t` (dari `development`).
 - `npm run test:live`: **20/20 lulus** (akun, pesanan, tahan meja/kursi, bayar simulasi, QR, scan, dasbor partner, admin).
 - Tidak ada scroll horizontal di 375, 390, 768, 1024, 1440 px pada 12 halaman utama.
 - `SHOTS=1 node scripts/test-live.mjs` menyimpan screenshot dasbor partner & admin mode live.
+
+### Putaran v4 — redesain sinematik (24 Des 2026)
+
+Branch `claude/project-thread-601yz1` (dari `development`).
+- `npm test`: **67/67 lulus**. Baru: foto hero, menu Discover, penunjuk langkah, gerak dikurangi, tombol Back menjaga filter, tablet 768/1024 px tanpa pelebaran, semua tautan kategori beranda ada hasilnya.
+- Bisa dijalankan paralel: `SHARD=1/4 npm test` … `SHARD=4/4 npm test`; satu uji saja: `ONLY="Hero" npm test`.
+- `npm run test:live`: **20/20 lulus**.
+- Belum diuji di Safari dan HP fisik.

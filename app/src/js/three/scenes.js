@@ -8,7 +8,7 @@ import { seatsFor } from '../data/seat-geometry.js';
 const GLOW = 0x83afff;
 
 // ---------- Helper umum ----------
-function ledTexture(w = 256, h = 128, palette = ['#3978f6', '#83afff', '#8f7cf0']) {
+function ledTexture(w = 256, h = 128, palette = ['#168bff', '#36a3ff', '#8f7cf0']) {
   const c = document.createElement('canvas');
   c.width = w; c.height = h;
   const ctx = c.getContext('2d');
@@ -271,7 +271,7 @@ export function buildConcert(map, { theater = false } = {}) {
   scene.add(stage);
   const stageTarget = new THREE.Vector3(X(st.x), stageH + 2, Z(st.y));
 
-  const led = ledTexture(256, 128, theater ? ['#b27a2f', '#ffcf86', '#fff2d6'] : ['#3978f6', '#83afff', '#d056ff']);
+  const led = ledTexture(256, 128, theater ? ['#b27a2f', '#ffcf86', '#fff2d6'] : ['#168bff', '#36a3ff', '#d056ff']);
   const scrW = stageW * 0.8, scrH = theater ? 4 : 8;
   const screen = new THREE.Mesh(new THREE.PlaneGeometry(scrW, scrH), new THREE.MeshBasicMaterial({ map: led.tex, toneMapped: false }));
   screen.position.set(X(st.x), stageH + scrH / 2 + 0.6, Z(st.y) - stageD / 2 + 0.05);

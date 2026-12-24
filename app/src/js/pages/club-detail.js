@@ -1,5 +1,5 @@
 import { $, $$, esc, img, url, params, setParams, rupiah, rupiahShort, todayISO, fmtDate, refCode, store } from '../core/util.js';
-import { modal, toast, validate, formData, demoNote, lightbox, observeReveal } from '../core/ui.js';
+import { modal, toast, validate, formData, demoNote, lightbox, observeReveal, busy } from '../core/ui.js';
 import { ICON } from '../core/icons.js';
 import { ensureListing } from '../core/live-listing.js';
 import { CLUBS, findClub, clubTypeLabel, TABLE_CATS, tableStatus, tableInsight, LIVE_TABLES } from '../data/clubs.js';
@@ -7,6 +7,7 @@ import { CONFIG } from '../config.js';
 import { clubCard } from '../components/cards.js';
 import { clubPlanSVG, drawCone, planLegend } from '../components/plans.js';
 import { mountPov } from '../components/pov.js';
+import { setFlow, swap } from '../components/flow.js';
 
 if (CONFIG.live) await ensureListing('club', params().id);
 const club = findClub(params().id) || CLUBS[0];
@@ -41,6 +42,7 @@ when.elements.time.value = club.type === 'club' ? '23.00' : '21.00';
 when.elements.guests.value = P.guests && +P.guests <= 12 ? P.guests : '4';
 let cat = '';
 let selected = null;
+let picked = !!P.table; // meja contoh yang dipilih otomatis untuk pratinjau 3D belum dihitung sebagai pilihan tamu
 let pov = null;
 
 const cats = $('[data-cats]');
@@ -73,6 +75,7 @@ function choose(id, scroll = false) {
   selected = t;
   renderPlan();
   renderInfo();
+  swap($('[data-tinfo]'));
   if (pov) { pov.world.select(id); pov.go(pov.world.eyeFor(t)); const ins = tableInsight(club, t); pov.info(`<b>${t.id}</b> · ${esc(TABLE_CATS[t.cat].label)} · ${ins.dist.toFixed(1)} m ke ${esc(club.plan.stage.label.toLowerCase())}`); }
   setParams({ id: club.id, table: id, date, guests });
   if (scroll && matchMedia('(max-width: 960px)').matches) $('[data-tinfo]').scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -99,6 +102,7 @@ function renderSummary() {
   const { date, time, guests } = state();
   const form = $('[data-res]');
   form.elements.table.value = selected?.id || '';
+  setFlow(selected && picked ? 3 : 1);
   if (!selected) { box.innerHTML = '<b>Ringkasan</b><p class="muted small">Belum ada meja dipilih. Pilih meja di denah di atas.</p>'; renderSticky(); return; }
   const t = selected;
   const dep = t.min * DEPOSIT;
@@ -128,8 +132,8 @@ function renderSticky() {
   btn.setAttribute('href', '#reservasi');
 }
 
-$('[data-plan]').addEventListener('click', (e) => { const g = e.target.closest('.tbl'); if (g) choose(g.dataset.id, true); });
-$('[data-plan]').addEventListener('keydown', (e) => { const g = e.target.closest('.tbl'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); choose(g.dataset.id); } });
+$('[data-plan]').addEventListener('click', (e) => { const g = e.target.closest('.tbl'); if (g) { picked = true; choose(g.dataset.id, true); } });
+$('[data-plan]').addEventListener('keydown', (e) => { const g = e.target.closest('.tbl'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); picked = true; choose(g.dataset.id); } });
 cats.addEventListener('click', (e) => { const b = e.target.closest('[data-cat]'); if (!b) return; cat = b.dataset.cat; $$('.chip', cats).forEach((c) => c.setAttribute('aria-pressed', String(c === b))); renderPlan(); });
 when.addEventListener('change', () => { renderPlan(); renderInfo(); });
 
@@ -209,7 +213,7 @@ async function liveReserve(form) {
   if (!liveData?.session?.open || !t) { toast('Malam ini belum dibuka untuk reservasi. Pilih tanggal lain.'); return; }
   const d = formData(form);
   const scope = `table:${t.id}:${liveData.session.id}`;
-  const btn = $('button[type=submit]', form); btn.disabled = true;
+  const btn = $('button[type=submit]', form); busy(btn, true);
   try {
     const r = await lb.be.rpc('hold_table', {
       p_session_id: liveData.session.id, p_table_id: t.id, p_guest_count: guests, p_idempotency_key: lb.idemKey(scope),
@@ -221,7 +225,7 @@ async function liveReserve(form) {
   } catch (err) {
     toast(lb.bookingError(err));
     if (/TABLE_UNAVAILABLE/.test(err.message)) { lb.clearIdem(scope); selected = null; loadLive(); }
-    btn.disabled = false;
+    busy(btn, false);
   }
 }
 

@@ -1,9 +1,18 @@
 import '../../styles/main.css';
+import '../../styles/cinema.css';
 import { $, $$, esc, store, EN } from './util.js';
 import { ICON } from './icons.js';
 import { enhanceAllDates } from '../components/datepicker.js';
 import { CONFIG } from '../config.js';
 import { initI18n, setLang } from './i18n.js';
+import { initMotion, reveal } from './motion.js';
+
+// Tombol merah di header mengikuti isi halaman (label merek, sama di ID & EN).
+const HEADER_CTA = {
+  venue: ['Find a Venue', '#cari'], meja: ['Reserve a Table', '#cari'], acara: ['Get Tickets', '#cari'],
+  'venue-detail': ['Book Now', '#ajukan'], 'meja-detail': ['Reserve a Table', '#plan-title'], 'acara-detail': ['Get Tickets', '#tiket'],
+  mitra: ['Become a Partner', '#daftar'],
+};
 
 // ---------- Header, navigasi mobile, tab bar ----------
 function initHeader() {
@@ -12,7 +21,12 @@ function initHeader() {
   const page = document.body.dataset.page || '';
   $$('[data-nav]').forEach((a) => { if (a.dataset.nav === page) a.setAttribute('aria-current', 'page'); });
 
-  if (document.body.dataset.heroHeader !== undefined || page === 'home') header.classList.add('transparent');
+  const cta = HEADER_CTA[document.body.dataset.cta || page];
+  if (cta) { const a = $('a[data-cta]'); $('[data-cta-text]', a).textContent = cta[0]; a.setAttribute('href', cta[1]); }
+  $('[data-cta-text]')?.setAttribute('data-no-i18n', '');
+  initDiscover(header);
+
+  if (document.body.dataset.heroHeader !== undefined) header.classList.add('transparent');
   if (header.classList.contains('transparent')) {
     const onScroll = () => header.classList.toggle('transparent', window.scrollY < 40);
     onScroll();
@@ -26,6 +40,7 @@ function initHeader() {
       nav.classList.toggle('open', v);
       btn.setAttribute('aria-expanded', String(v));
       nav.setAttribute('aria-hidden', String(!v));
+      nav.inert = !v;
       document.body.style.overflow = v ? 'hidden' : '';
       if (v) $('.close', nav)?.focus();
     };
@@ -34,11 +49,6 @@ function initHeader() {
     addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('open')) { open(false); btn.focus(); } });
   }
   $$('.tabbar [data-icon]').forEach((a) => a.insertAdjacentHTML('afterbegin', ICON[a.dataset.icon] || ''));
-  // "Cara Kerja" di beranda: tandai aktif saat bagian itu terlihat
-  if (page === 'home' && 'IntersectionObserver' in window) {
-    const sec = $('#cara-kerja'), link = $('[data-nav="cara"]');
-    if (sec && link) new IntersectionObserver(([en]) => en.isIntersecting ? link.setAttribute('aria-current', 'location') : link.removeAttribute('aria-current'), { rootMargin: '-40% 0px -50% 0px' }).observe(sec);
-  }
   const soc = $('[data-socials]');
   if (soc) {
     const S = CONFIG.socials || {};
@@ -46,6 +56,22 @@ function initHeader() {
     if (!soc.innerHTML) soc.remove();
   }
   if (CONFIG.live) initLiveHeader();
+}
+
+// Panel Discover: klik/Enter untuk membuka, Esc atau klik di luar untuk menutup.
+function initDiscover(header) {
+  const btn = $('[data-disc]', header), panel = $('.disc', header);
+  if (!btn || !panel) return;
+  const open = (v) => {
+    btn.setAttribute('aria-expanded', String(v));
+    panel.classList.toggle('open', v);
+    header.classList.toggle('menu-open', v);
+  };
+  btn.addEventListener('click', () => open(btn.getAttribute('aria-expanded') !== 'true'));
+  document.addEventListener('click', (e) => { if (!header.contains(e.target)) open(false); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && panel.classList.contains('open')) { open(false); btn.focus(); } });
+  panel.addEventListener('focusout', (e) => { if (e.relatedTarget && !panel.contains(e.relatedTarget) && e.relatedTarget !== btn) open(false); });
+  addEventListener('scroll', () => { if (panel.classList.contains('open')) open(false); }, { passive: true });
 }
 
 // Mode live: label lingkungan + tombol akun sesuai status login
@@ -65,54 +91,16 @@ async function initLiveHeader() {
   onAuthChange((_ev, session) => paint(session?.user || null));
 }
 
-// ---------- Gerak (motion): muncul saat scroll, stagger, parallax ----------
-// Hanya aktif bila browser mendukung IntersectionObserver dan pengguna tidak memilih "kurangi gerakan".
-const MOTION_OK = 'IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-// Elemen yang otomatis diberi animasi muncul (selain yang sudah berkelas .reveal).
-const AUTO_REVEAL = '.section-head, .xp-card, .ed-main, .ed-item, .how-step, .how-foot, .prem-head, .prem-point, .pt-media, .pt-copy, .ea > *, .page-head > *, .avail, .trust-list > li';
-let revealIO;
-function tagReveal(root) {
-  $$(AUTO_REVEAL, root).forEach((el) => el.classList.add('reveal'));
-  // Stagger: saudara dalam satu grid muncul bergantian (maks 6 langkah).
-  $$('.reveal:not(.in)', root).forEach((el) => {
-    if (el.style.getPropertyValue('--d')) return;
-    const sibs = [...(el.parentElement?.children || [])].filter((c) => c.classList.contains('reveal'));
-    el.style.setProperty('--d', `${Math.min(Math.max(sibs.indexOf(el), 0), 6) * 80}ms`);
-  });
-}
-function initReveal() {
-  if (!MOTION_OK) { $$('.reveal').forEach((e) => e.classList.add('in')); return; }
-  document.documentElement.classList.add('motion');
-  revealIO = new IntersectionObserver((entries) => entries.forEach((en) => {
-    if (en.isIntersecting) { en.target.classList.add('in'); revealIO.unobserve(en.target); }
-  }), { rootMargin: '0px 0px -6% 0px', threshold: 0.01 });
-  tagReveal(document);
-  $$('.reveal:not(.in)').forEach((e) => revealIO.observe(e));
-  initParallax();
-}
+// ---------- Gerak ----------
 export const observeReveal = (root = document) => {
   if (CONFIG.live) syncFavs(root);
-  if (!revealIO) { $$('.reveal', root).forEach((e) => e.classList.add('in')); return; }
-  tagReveal(root);
-  $$('.reveal:not(.in)', root).forEach((e) => revealIO.observe(e));
+  reveal(root);
 };
-// Parallax ringan: gambar latar bergerak lebih lambat dari halaman (hanya layar lebar).
-function initParallax() {
-  const items = $$('[data-parallax]');
-  if (!items.length || !window.matchMedia('(min-width: 961px)').matches) return;
-  let ticking = false;
-  const update = () => {
-    ticking = false;
-    const vh = window.innerHeight;
-    items.forEach((el) => {
-      const r = el.parentElement.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > vh) return;
-      const k = Number(el.dataset.parallax) || 0.15;
-      el.style.setProperty('--py', `${((r.top + r.height / 2 - vh / 2) * -k).toFixed(1)}px`);
-    });
-  };
-  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
-  update();
+
+// Tombol yang sedang memproses: putaran di dalam tombol, tidak bisa ditekan dua kali.
+export function busy(btn, on = true) {
+  btn.disabled = on;
+  if (on) btn.setAttribute('aria-busy', 'true'); else btn.removeAttribute('aria-busy');
 }
 
 // ---------- Tombol bahasa ID / EN ----------
@@ -245,9 +233,9 @@ export const formData = (form) => Object.fromEntries(new FormData(form).entries(
 export const demoNote = (what) => `<div class="notice"><b>Mode demo.</b> ${esc(what)} belum terhubung ke sistem venue atau pembayaran, jadi belum ada yang terkirim atau ditagihkan. Data hanya tersimpan di perangkat ini (lihat <a class="link" href="${document.querySelector('meta[name="site-root"]').content}saya/">Aktivitas saya</a>).</div>`;
 
 // ---------- Init global ----------
-initI18n();
+const i18nReady = initI18n();
 initLangToggle();
 initHeader();
-initReveal();
+initMotion(i18nReady);
 enhanceAllDates();
 bindFavs();

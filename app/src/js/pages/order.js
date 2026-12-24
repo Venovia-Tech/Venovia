@@ -1,6 +1,6 @@
 // Detail pesanan (mode live): ringkasan, hitung mundur penahanan, pembayaran, dan e-ticket/pass dengan QR.
 import { $, esc, url, params, rupiah, LOCALE } from '../core/util.js';
-import { toast } from '../core/ui.js';
+import { toast, busy } from '../core/ui.js';
 import { CONFIG } from '../config.js';
 import { ICON } from '../core/icons.js';
 
@@ -97,13 +97,13 @@ async function init() {
     const pay = e.target.closest('[data-pay]');
     if (!pay) return;
     if (!CONFIG.paymentsEnabled) { toast('Pembayaran online belum aktif di lingkungan ini'); return; }
-    pay.disabled = true;
+    busy(pay, true);
     try {
       const { startPayment } = await import('../core/payments.js');
       await startPayment(id);
     } catch (err) {
       toast(err.friendly || be.friendlyError(err));
-      pay.disabled = false;
+      busy(pay, false);
     }
   });
 

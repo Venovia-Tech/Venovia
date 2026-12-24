@@ -46,7 +46,7 @@ export const VENUES = [
   },
   {
     id: 'cendana-garden-estate', name: 'Cendana Garden Estate', type: 'wedding', city: 'Bandung', area: 'Dago, Bandung',
-    img: 'lawn-festival', gallery: ['lawn-festival', 'grand-ballroom', 'rooftop-lights', 'rooftop-corner'],
+    img: 'garden-pavilion', gallery: ['garden-pavilion', 'garden-night', 'grand-ballroom', 'rooftop-lights'],
     seated: 450, standing: 700, sizeM2: 2600, priceFrom: 42000000, priceUnit: 'per acara', response: '< 2 jam', pov: 'ballroom',
     kinds: ['Pernikahan', 'Gathering kantor', 'Pesta ulang tahun'],
     desc: 'Taman berlapis rumput dengan pavilion beratap untuk cadangan hujan, berlatar perbukitan Dago. Favorit untuk pernikahan intimate hingga menengah.',
@@ -59,7 +59,7 @@ export const VENUES = [
     img: 'loft-ballroom', gallery: ['loft-ballroom', 'mansion-ballroom', 'scbd-night', 'rooftop-corner'],
     seated: 180, standing: 300, sizeM2: 520, priceFrom: 18000000, priceUnit: 'per hari', response: '< 1 jam', pov: 'ballroom',
     kinds: ['Gathering kantor', 'Peluncuran produk', 'Konferensi'],
-    desc: 'Ruang loft di lantai 38 dengan jendela lengkung setinggi 5 meter dan pemandangan koridor bisnis Sudirman.',
+    desc: 'Ruang loft di lantai 38 dengan langit-langit tinggi dan pemandangan koridor bisnis Sudirman.',
     facilities: ['Pemandangan kota', 'Proyektor laser 2×', 'Wi-Fi 500 Mbps', 'Pantry', 'Akses lift privat', 'Ruang breakout'],
     layouts: [['Teater', 300], ['Kelas', 140], ['Rapat U', 60], ['Cocktail', 300]],
     packages: [['Sewa ruang full day', 18000000], ['Half day (4 jam)', 11000000]],

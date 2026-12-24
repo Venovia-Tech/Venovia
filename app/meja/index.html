@@ -7,34 +7,36 @@
 <meta property="og:title" content="Meja & VIP — VENOVIA">
 <link rel="canonical" href="https://venovia-tech.github.io/Venovia/meja/">
 </head>
-<body data-page="meja">
+<body data-page="meja" data-hero-header>
 <!--@header-->
 <main id="main">
-  <section class="page-hero with-img">
-    <div class="bg"><img src="../img/club-main.webp" alt="" width="1280" height="853"></div>
-    <div class="container">
-      <nav class="crumbs" aria-label="Breadcrumb"><a href="../">Beranda</a><span>/</span><span>Meja &amp; VIP</span></nav>
-      <span class="eyebrow">Meja &amp; VIP</span>
-      <h1>Pilih mejamu dari denah, bukan dari tebakan.</h1>
-      <p class="lead">Klub, lounge, bar, dan rooftop dengan denah interaktif. Lihat min. spend, kapasitas, dan pandangan dari setiap meja ke DJ atau panggung.</p>
+  <section class="cine cine-page home-hero" data-hero>
+    <div class="cine-bg"><div class="cine-slide on"><picture><source media="(max-width: 640px) and (orientation: portrait)" srcset="../img/hero/rooftop-m.webp"><img src="../img/hero/rooftop-1280.webp" srcset="../img/hero/rooftop-1280.webp 1280w, ../img/hero/rooftop-2400.webp 2400w" sizes="100vw" alt="" width="2400" height="1500" decoding="async" fetchpriority="high"></picture></div></div>
+    <div class="container cine-in">
+      <div>
+        <h1 data-no-i18n><span class="line"><span>Nightlife</span></span><span class="line"><span style="--i:1">&amp; VIP</span></span></h1>
+        <p class="lead rise">Pilih mejamu dari denah, lihat pandangannya dalam 3D, lalu pesan. Min. spend dan deposit tampil sejak awal.</p>
+        <div class="cine-nav rise" style="--i:1"><span data-n>01 / 03</span><span class="bars" aria-hidden="true"></span><button class="round" type="button" data-step-slide="-1" aria-label="Tempat sebelumnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></button><button class="round" type="button" data-step-slide="1" aria-label="Tempat berikutnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></button></div>
+      </div>
+      <div class="thumbs rise" style="--i:2" data-thumbs role="group" aria-label="Tempat pilihan"></div>
     </div>
+    <div class="container" style="padding-bottom:40px"><form class="find" style="margin-top:0" id="cari" data-filters aria-label="Filter tempat">
+        <div class="sf"><label for="f-date">Tanggal</label><input id="f-date" name="date" type="date"></div>
+        <div class="sf"><label for="f-city">Kota</label><select id="f-city" name="city"><option value="">Semua kota</option></select></div>
+        <div class="sf"><label for="f-guests">Jumlah tamu</label><input id="f-guests" name="guests" type="number" min="1" max="20" placeholder="Berapa pun" inputmode="numeric"></div>
+        <button class="btn btn-primary" type="submit">Cari meja<svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></button>
+      </form></div>
+    <span class="photo-note">Foto ilustrasi</span>
   </section>
 
-  <form class="filter-bar" data-filters aria-label="Filter tempat">
-    <div class="container">
-      <div class="filter-row">
-        <div class="field full-sm"><label for="f-q" class="sr-only">Cari</label><input class="input" id="f-q" name="q" type="search" placeholder="Cari klub, lounge, musik"></div>
-        <div class="field"><label for="f-city" class="sr-only">Kota</label><select class="input" id="f-city" name="city"><option value="">Semua kota</option></select></div>
-        <div class="field"><label for="f-date" class="sr-only">Tanggal</label><input class="input" id="f-date" name="date" type="date"></div>
-        <div class="field"><label for="f-guests" class="sr-only">Jumlah tamu</label><input class="input" id="f-guests" name="guests" type="number" min="1" max="20" placeholder="Jumlah tamu" inputmode="numeric"></div>
-        <div class="field"><label for="f-budget" class="sr-only">Budget</label><select class="input" id="f-budget" name="budget"><option value="">Semua budget</option><option value="1500000">≤ Rp1,5 jt</option><option value="3000000">≤ Rp3 jt</option><option value="6000000">≤ Rp6 jt</option></select></div>
-      </div>
-      <div class="chips" data-types role="group" aria-label="Jenis tempat" style="margin-top:12px"></div>
-    </div>
-  </form>
+  <div class="filter-bar"><div class="container filter-strip">
+    <div class="chips" data-types role="group" aria-label="Jenis tempat"></div>
+    <label for="f-q" class="sr-only">Cari</label><input class="input" id="f-q" name="q" type="search" form="cari" placeholder="Cari klub, lounge, musik">
+    <label for="f-budget" class="sr-only">Budget</label><select class="input" id="f-budget" name="budget" form="cari"><option value="">Semua budget</option><option value="1500000">≤ Rp1,5 jt</option><option value="3000000">≤ Rp3 jt</option><option value="6000000">≤ Rp6 jt</option></select>
+  </div></div>
 
-  <section class="container" style="padding-bottom:40px">
-    <div class="results-head"><p aria-live="polite"><b data-count>0</b> tempat · <span class="muted small" data-summary></span></p><span class="badge demo" data-src-badge>Data demo</span></div>
+  <section class="container" style="padding-bottom:120px">
+    <div class="results-head" id="hasil"><p aria-live="polite"><b data-count>0</b> tempat · <span class="muted small" data-summary></span></p><span class="badge demo" data-src-badge>Data demo</span></div>
     <div class="grid grid-4" data-results></div>
   </section>
 

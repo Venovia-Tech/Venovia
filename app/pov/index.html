@@ -7,34 +7,28 @@
 <meta property="og:title" content="POV 3D — VENOVIA">
 <link rel="canonical" href="https://venovia-tech.github.io/Venovia/pov/">
 </head>
-<body data-page="pov">
+<body data-page="pov" data-hero-header>
 <!--@header-->
 <main id="main">
-  <section class="section dark" style="padding:56px 0" aria-labelledby="pov-title">
+  <section class="pov-stage" aria-labelledby="pov-title">
+    <div data-pov></div>
+    <div class="veil"></div>
     <div class="container">
-      <div class="row" style="justify-content:space-between;align-items:end;margin-bottom:22px">
-        <div style="max-width:640px">
-          <span class="eyebrow" style="color:var(--glow)">POV 3D</span>
-          <h1 id="pov-title" style="color:#fff;font-size:clamp(2rem,4vw,3.2rem)">Duduk dulu di tempatmu, sebelum memesan.</h1>
-          <p class="lead" style="color:#c3d2e4">Pilih jenis tempat, lalu titik pandang. Kamera ditempatkan di posisi meja atau kursi berdasarkan denah, setinggi mata orang duduk atau berdiri.</p>
-        </div>
-        <span class="badge demo">Ilustrasi demo</span>
+      <div><h1 id="pov-title" data-no-i18n>3D POV Experience</h1><p class="lead">Pilih tempat, lalu duduk di posisinya. Kamera berdiri di titik meja atau kursi yang sama dengan denah. Seret untuk menoleh.</p></div>
+      <div class="pov-panel">
+        <div class="head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>Pandangan 3D<span class="badge demo">Ilustrasi demo</span></div>
+        <div class="scene-tabs" role="tablist" aria-label="Jenis tempat" data-scenes></div>
+        <div class="pov-pick" data-views aria-label="Titik pandang"></div>
+        <p class="small muted" data-scene-desc></p>
+        <a class="btn btn-primary btn-block" data-scene-cta></a>
+        <b class="sr-only" data-scene-title></b>
       </div>
-      <div class="tabs" role="tablist" aria-label="Jenis tempat" data-scenes style="border-color:var(--line-dark)"></div>
-      <div class="pov-split split-wide">
-        <div data-pov style="min-height:520px"></div>
-        <div class="stack" style="gap:14px">
-          <div class="pov-pick" data-views aria-label="Titik pandang"></div>
-          <div class="card-panel stack" style="gap:8px"><b style="color:#fff" data-scene-title></b><p class="small" style="color:var(--muted-dark);margin:0" data-scene-desc></p><a class="btn btn-glow btn-sm" style="justify-self:start" data-scene-cta></a></div>
-        </div>
-      </div>
-      <p class="xs mt-2" style="color:var(--muted-dark)">Kontrol: seret untuk menoleh · gulir atau cubit untuk zoom · tombol panah untuk menoleh · tombol ⟲ untuk menghadap panggung lagi.</p>
     </div>
   </section>
 
   <section class="section">
     <div class="container">
-      <div class="section-head"><div><span class="eyebrow">Jujur soal 3D</span><h2>Apa yang nyata, apa yang ilustrasi</h2></div></div>
+      <div class="section-head"><div><h2>Apa yang nyata, apa yang ilustrasi</h2></div></div>
       <div class="grid grid-3">
         <div class="card-panel stack"><h3>Dihitung dari denah</h3><p class="muted small">Posisi kamera, jarak ke panggung, dan sudut pandang diambil dari koordinat meja atau kursi yang sama dengan denah 2D. Pindah meja, pandangan ikut berubah.</p></div>
         <div class="card-panel stack"><h3>Tampilan ruangan masih ilustrasi</h3><p class="muted small">Dinding, lampu, dan penonton adalah model 3D umum, bukan pemindaian venue. Venue di versi demo ini fiktif.</p></div>

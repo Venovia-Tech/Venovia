@@ -1,5 +1,5 @@
 import { $, $$, esc, img, url, params, rupiah, rupiahShort, num, todayISO, refCode, store, fmtDate, WEEK_MON, MONTHS_FULL } from '../core/util.js';
-import { lightbox, modal, toast, validate, formData, demoNote, observeReveal } from '../core/ui.js';
+import { lightbox, modal, toast, validate, formData, demoNote, observeReveal, busy } from '../core/ui.js';
 import { ICON } from '../core/icons.js';
 import { VENUES, findVenue, venueTypeLabel, EVENT_KINDS } from '../data/venues.js';
 import { CLUBS } from '../data/clubs.js';
@@ -201,7 +201,7 @@ async function liveRequest() {
   const d = formData(form);
   const { start, end } = livePeriod();
   const scope = `venue:${liveV.space.id}:${start.toISOString()}:${end.toISOString()}`;
-  const btn = $('button[type=submit]', form); btn.disabled = true;
+  const btn = $('button[type=submit]', form); busy(btn, true);
   try {
     const r = await lb.be.rpc('request_venue_booking', {
       p_space_id: liveV.space.id, p_starts: start.toISOString(), p_ends: end.toISOString(), p_guest_count: +d.guests,
@@ -210,7 +210,7 @@ async function liveRequest() {
     });
     lb.clearIdem(scope);
     location.assign(lb.orderUrl(r.booking_id));
-  } catch (err) { toast(lb.bookingError(err)); btn.disabled = false; }
+  } catch (err) { toast(lb.bookingError(err)); busy(btn, false); }
 }
 if (CONFIG.live) initLiveVenue();
 

@@ -7,11 +7,11 @@
 <meta property="og:title" content="Tentang VENOVIA">
 <link rel="canonical" href="https://venovia-tech.github.io/Venovia/tentang/">
 </head>
-<body data-page="tentang">
+<body data-page="tentang" data-hero-header>
 <!--@header-->
 <main id="main">
   <section class="page-hero with-img">
-    <div class="bg"><img src="../img/jakarta-night.webp" alt="" width="1280" height="853"></div>
+    <div class="bg"><img src="../img/hero/gbk-2400.webp" alt="" width="2400" height="1500"></div>
     <div class="container">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="../">Beranda</a><span>/</span><span>Tentang</span></nav>
       <span class="eyebrow">Tentang VENOVIA</span>
@@ -40,12 +40,43 @@
     </div>
   </section>
 
-  <section class="section" id="status" aria-labelledby="status-title">
+  <!-- Cara kerja: tamu, partner venue, penyelenggara -->
+  <section class="section" id="cara-kerja" aria-labelledby="how-title">
+    <div class="container">
+      <div class="how-head">
+        <div class="stack" style="gap:10px"><span class="eyebrow">Cara kerja</span><h2 id="how-title">Sederhana untuk semua pihak</h2></div>
+        <div class="seg" role="tablist" aria-label="Pilih peran" data-how-tabs></div>
+      </div>
+      <div class="how-steps" role="tabpanel" data-how-steps aria-live="polite"></div>
+      <div class="how-foot" data-how-foot></div>
+    </div>
+  </section>
+
+
+  <section class="section soft" id="status" aria-labelledby="status-title">
     <div class="container">
       <div class="section-head"><div><span class="eyebrow">Transparansi</span><h2 id="status-title">Status situs ini</h2></div><span class="badge demo">Versi demo pratinjau</span></div>
       <p class="muted" style="max-width:720px">Situs ini adalah versi pratinjau untuk diuji. Semua venue, klub, acara, dan harga adalah <b>contoh fiktif</b>. Tabel berikut memisahkan apa yang sudah berfungsi dan apa yang masih simulasi.</p>
       <div class="card-panel mt-3" style="padding:0;overflow-x:auto">
         <table class="dash-table" style="color:var(--text);min-width:640px" data-status></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Akses awal (versi demo) -->
+  <section class="section-sm" aria-labelledby="ea-title" id="akses-awal">
+    <div class="container">
+      <div class="ea">
+        <div class="stack" style="gap:10px">
+          <h2 id="ea-title" style="font-size:var(--fs-2xl)">Dapatkan akses pertama</h2>
+          <p class="muted small">VENOVIA masih versi demo, belum ada transaksi nyata. Tinggalkan kontakmu, kami kabari saat pemesanan dibuka di kotamu.</p>
+        </div>
+        <form data-waitlist novalidate>
+          <div class="field"><label for="w-name">Nama</label><input class="input" id="w-name" name="name" autocomplete="name" data-req="Isi nama"><span class="err"></span></div>
+          <div class="field"><label for="w-wa">WhatsApp</label><input class="input" id="w-wa" name="whatsapp" inputmode="tel" autocomplete="tel" placeholder="0812…" data-req="Isi nomor WhatsApp" data-phone><span class="err"></span></div>
+          <div class="field"><label for="w-want">Paling ingin</label><select class="input" id="w-want" name="want"><option>Sewa venue acara</option><option>Pesan meja &amp; VIP</option><option>Beli tiket acara</option></select><span class="err"></span></div>
+          <button class="btn btn-primary" type="submit" style="margin-bottom:22px">Daftar</button>
+        </form>
       </div>
     </div>
   </section>

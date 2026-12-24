@@ -5,62 +5,62 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="site-root" content="../">
 <script>try{var L=new URLSearchParams(location.search).get('lang');if(L==='en'||(L!=='id'&&localStorage.getItem('venovia.lang')==='en')){document.documentElement.classList.add('i18n-pending');setTimeout(function(){document.documentElement.classList.remove('i18n-pending')},2500)}}catch(e){}</script>
-<meta name="theme-color" content="#050810">
+<style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
+<script>['pageswap','pagereveal'].forEach(function(n){addEventListener(n,function(e){var t=e.viewTransition;if(t)[t.updateCallbackDone,t.ready,t.finished].forEach(function(p){p&&p.catch(function(){})})})})</script>
+<meta name="theme-color" content="#080d18">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <meta property="og:site_name" content="VENOVIA">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://venovia-tech.github.io/Venovia/img/scbd-night.webp">
+<meta property="og:image" content="https://venovia-tech.github.io/Venovia/img/hero/beams-1280.webp">
 <meta name="twitter:card" content="summary_large_image">
 
 <title>Dashboard Mitra — VENOVIA</title>
 <meta name="description" content="Dashboard mitra VENOVIA: listing, pesanan, laporan, dan settlement.">
 <meta name="robots" content="noindex">
-  <script type="module" crossorigin src="../assets/mitraDashboard-Ce5Seavx.js"></script>
+  <script type="module" crossorigin src="../assets/mitraDashboard-TMhNxpP3.js"></script>
   <link rel="modulepreload" crossorigin href="../assets/config-Cs4uExZ4.js">
-  <link rel="modulepreload" crossorigin href="../assets/util-CN4tlyzd.js">
-  <link rel="modulepreload" crossorigin href="../assets/ui-DflKc1B1.js">
-  <link rel="modulepreload" crossorigin href="../assets/dash-BzmFVov5.js">
-  <link rel="stylesheet" crossorigin href="../assets/ui-CiPYpDnN.css">
+  <link rel="modulepreload" crossorigin href="../assets/util-Czj59BGz.js">
+  <link rel="modulepreload" crossorigin href="../assets/ui-D0XpSBQw.js">
+  <link rel="modulepreload" crossorigin href="../assets/dash-fhNTL3XJ.js">
+  <link rel="stylesheet" crossorigin href="../assets/ui-D3h200k1.css">
 </head>
 <body data-page="mitra-dashboard">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="wm" viewBox="0 0 792 100"><path style="--i:0" d="M0 0h27l33 69L93 0h27L74 100H46z"/><path style="--i:1" d="M130 0h94v20h-72v20h66v19h-66v21h72v20h-94z"/><path style="--i:2" d="M246 0h25l61 65V0h22v100h-24l-62-66v66h-22z"/><path style="--i:3" fill-rule="evenodd" d="M406 0h64q34 0 34 34v32q0 34-34 34h-64q-34 0-34-34V34q0-34 34-34zm3 20q-15 0-15 15v30q0 15 15 15h58q15 0 15-15V35q0-15-15-15z"/><path style="--i:4" d="M512 0h27l33 69 33-69h27l-46 100h-28z"/><path style="--i:5" d="M643 0h22v100h-22z"/><path style="--i:6" d="M672 100l46-100h28l46 100h-27l-33-69-33 69z"/></symbol></svg>
 <a class="skip" href="#main">Lewati ke konten</a>
 <div class="demo-bar" role="note"><b>Versi demo.</b> <span class="hide-sm">Semua tempat &amp; harga contoh; </span>belum ada transaksi nyata. <a href="../tentang/#status">Pelajari</a></div>
 <header class="site-header">
   <div class="container">
-    <a class="brand" href="../" aria-label="VENOVIA, ke beranda">
-      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="vg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3978f6"/><stop offset="1" stop-color="#1b3566"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#vg)"/><path d="M8 10l8 13 8-13" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="11.5" r="2.3" fill="#83afff"/></svg>
-      VENOVIA
-    </a>
-    <nav class="main-nav" aria-label="Navigasi utama">
-      <a href="../venue/" data-nav="venue">Venue</a>
-      <a href="../meja/" data-nav="meja">Meja &amp; VIP</a>
-      <a href="../acara/" data-nav="acara">Acara</a>
-      <a href="../#cara-kerja" data-nav="cara">Cara Kerja</a>
-      <a href="../mitra/" data-nav="mitra">Partner</a>
+    <a class="brand" href="../" aria-label="VENOVIA, ke beranda"><svg class="wordmark" viewBox="0 0 792 100" aria-hidden="true"><use href="#wm"/></svg></a>
+    <nav class="main-nav" aria-label="Navigasi utama" data-no-i18n>
+      <button type="button" data-disc aria-expanded="false" aria-controls="disc">Discover<svg viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg></button>
+      <a href="../venue/" data-nav="venue">Venues</a>
+      <a href="../acara/" data-nav="acara">Events</a>
     </nav>
     <div class="header-actions">
       <button class="lang-btn" type="button" data-lang-toggle aria-label="Switch to English" lang="en">EN</button>
-      <a class="nav-text hide-md" href="../masuk/" data-nav="masuk">Masuk</a>
-      <a class="btn btn-sm btn-primary hide-md" href="../masuk/?mode=daftar" data-signup>Daftar</a>
+      <a class="nav-text hide-md" href="../masuk/" data-nav="masuk">Partner / Login</a>
+      <a class="btn btn-sm btn-primary hide-md" href="../#discover" data-cta><span data-cta-text>Explore Now</span><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></a>
       <button class="menu-btn" aria-label="Buka menu" aria-expanded="false" aria-controls="mnav"><span></span></button>
     </div>
   </div>
+  <div class="disc" id="disc">
+    <div class="container">
+      <a href="../venue/"><span class="ph"><img src="../img/hero/ballroom-t.webp" alt="" width="400" height="250" loading="lazy"></span><span><b data-no-i18n>Venue Rental</b><span>Ballroom, convention hall, stadion</span></span></a>
+      <a href="../meja/"><span class="ph"><img src="../img/hero/lounge-t.webp" alt="" width="400" height="250" loading="lazy"></span><span><b data-no-i18n>Nightlife &amp; VIP</b><span>Klub, lounge, bar, rooftop</span></span></a>
+      <a href="../acara/"><span class="ph"><img src="../img/hero/beams-t.webp" alt="" width="400" height="250" loading="lazy"></span><span><b data-no-i18n>Events</b><span>Konser, festival, olahraga</span></span></a>
+      <a href="../pov/"><span class="ph"><img src="../img/hero/arena-t.webp" alt="" width="400" height="250" loading="lazy"></span><span><b data-no-i18n>3D POV Experience</b><span>Lihat pandangan dari kursi &amp; meja</span></span></a>
+    </div>
+  </div>
 </header>
-<div class="mobile-nav" id="mnav" aria-hidden="true">
+<div class="mobile-nav" id="mnav" aria-hidden="true" inert>
   <nav class="panel" aria-label="Menu">
-    <button class="close" aria-label="Tutup menu">×</button>
-    <div class="m-lang"><span>Bahasa / Language</span><button type="button" class="lang-btn" data-lang-toggle aria-label="Switch to English" lang="en">English</button></div>
-    <div class="m-actions"><a class="btn btn-ghost" href="../masuk/">Masuk</a><a class="btn btn-primary" href="../masuk/?mode=daftar" data-signup>Daftar</a></div>
-    <span class="m-group">Jelajahi</span>
-    <a class="m-link" href="../venue/"><span>Sewa Venue<small>Ballroom, convention hall, stadion</small></span>→</a>
-    <a class="m-link" href="../meja/"><span>Meja &amp; VIP<small>Klub, lounge, bar, rooftop</small></span>→</a>
-    <a class="m-link" href="../acara/"><span>Tiket Acara<small>Konser, festival, olahraga</small></span>→</a>
-    <a class="m-link" href="../pov/"><span>Coba POV 3D<small>Lihat pandangan dari kursi &amp; meja</small></span>→</a>
-    <span class="m-group">VENOVIA</span>
-    <a class="m-link" href="../#cara-kerja"><span>Cara Kerja</span>→</a>
-    <a class="m-link" href="../mitra/"><span>Partner<small>Venue, hotel, klub, EO, promotor</small></span>→</a>
-    <a class="m-link" href="../saya/"><span>Aktivitas saya<small>Permintaan & pesanan di perangkat ini</small></span>→</a>
-    <a class="m-link" href="../kontak/"><span>Bantuan &amp; kontak</span>→</a>
+    <div class="m-top"><a class="brand" href="../" aria-label="VENOVIA, ke beranda"><svg class="wordmark" viewBox="0 0 792 100" aria-hidden="true"><use href="#wm"/></svg></a><button class="close" aria-label="Tutup menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+    <a class="m-link" style="--i:0" href="../venue/"><span data-no-i18n>Venues</span><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></a>
+    <a class="m-link" style="--i:1" href="../meja/"><span data-no-i18n>Nightlife &amp; VIP</span><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></a>
+    <a class="m-link" style="--i:2" href="../acara/"><span data-no-i18n>Events</span><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></a>
+    <a class="m-link" style="--i:3" href="../pov/"><span data-no-i18n>3D POV</span><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></a>
+    <div class="m-sub" style="--i:4"><a href="../mitra/">Jadi partner</a><a href="../saya/">Aktivitas saya</a><a href="../tentang/#cara-kerja">Cara Kerja</a><a href="../kontak/">Bantuan &amp; kontak</a><button type="button" data-lang-toggle aria-label="Switch to English" lang="en">English</button></div>
+    <div class="m-actions" style="--i:5"><a class="btn btn-line" href="../masuk/" data-no-i18n>Partner / Login</a><a class="btn btn-primary" href="../#discover" data-no-i18n>Explore Now</a></div>
   </nav>
 </div>
 
@@ -76,19 +76,16 @@
   <div class="container">
     <div class="footer-grid">
       <div class="stack footer-brand" style="gap:14px">
-        <a class="brand" href="../">
-          <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#3978f6"/><path d="M8 10l8 13 8-13" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="11.5" r="2.3" fill="#83afff"/></svg>
-          VENOVIA
-        </a>
+        <a class="brand" href="../" aria-label="VENOVIA, ke beranda"><svg class="wordmark" viewBox="0 0 792 100" aria-hidden="true"><use href="#wm"/></svg></a>
         <p class="small">Satu platform untuk sewa venue, reservasi meja &amp; VIP, dan tiket acara. Lihat tempatmu dulu lewat denah &amp; POV 3D, baru pesan.</p>
         <div class="socials" data-socials></div>
       </div>
-      <div><h4>Jelajahi</h4><ul><li><a href="../venue/">Sewa Venue</a></li><li><a href="../meja/">Meja &amp; VIP</a></li><li><a href="../acara/">Tiket Acara</a></li><li><a href="../pov/">Coba POV 3D</a></li><li><a href="../#cara-kerja">Cara Kerja</a></li></ul></div>
-      <div><h4>Partner Venue</h4><ul><li><a href="../mitra/">Hotel &amp; venue</a></li><li><a href="../mitra/?aud=klub">Klub, lounge &amp; restoran</a></li><li><a href="../mitra/#harga">Skema biaya</a></li><li><a href="../mitra/#daftar">Daftar partner</a></li><li><a href="../mitra/dashboard.html">Dasbor partner</a></li></ul></div>
-      <div><h4>Penyelenggara</h4><ul><li><a href="../mitra/?aud=eo">EO &amp; promotor</a></li><li><a href="../mitra/scan.html">Scan check-in</a></li><li><a href="../kontak/?topik=mitra">Jual tiket di VENOVIA</a></li></ul></div>
+      <div><h4>Jelajahi</h4><ul><li><a href="../venue/">Sewa Venue</a></li><li><a href="../meja/">Meja &amp; VIP</a></li><li><a href="../acara/">Tiket Acara</a></li><li><a href="../pov/">Coba POV 3D</a></li><li><a href="../tentang/#cara-kerja">Cara Kerja</a></li></ul></div>
+      <div><h4>Partner Venue</h4><ul><li><a href="../mitra/">Hotel &amp; venue</a></li><li><a href="../mitra/?aud=klub">Klub, lounge &amp; restoran</a></li><li><a href="../mitra/#harga">Skema biaya</a></li><li><a href="../mitra/#daftar">Daftar partner</a></li><li><a href="../mitra/?aud=eo">EO &amp; promotor</a></li><li><a href="../mitra/dashboard.html">Dasbor partner</a></li><li><a href="../mitra/scan.html">Scan check-in</a></li></ul></div>
       <div><h4>Bantuan</h4><ul><li><a href="../kontak/">Hubungi kami</a></li><li><a href="../saya/">Pesanan saya</a></li><li><a href="../tentang/#status">Status platform</a></li><li><a href="../masuk/">Masuk / Daftar</a></li></ul></div>
       <div><h4>Perusahaan</h4><ul><li><a href="../tentang/">Tentang VENOVIA</a></li><li><a href="../syarat/">Syarat &amp; Ketentuan</a></li><li><a href="../privasi/">Kebijakan Privasi</a></li><li><a href="../tentang/#kredit">Kredit foto</a></li></ul></div>
     </div>
+    <div class="footer-word"><svg class="wordmark" viewBox="0 0 792 100" aria-hidden="true"><use href="#wm"/></svg></div>
     <div class="footer-bottom">
       <span>© <span data-year>2026</span> VENOVIA · Versi pratinjau. Semua venue, klub, acara, dan harga di situs ini adalah data demo.</span>
       <span>Foto: Wikimedia Commons (CC0 / CC BY / CC BY-SA) &amp; Unsplash, lihat <a href="../tentang/#kredit">kredit</a>.</span>

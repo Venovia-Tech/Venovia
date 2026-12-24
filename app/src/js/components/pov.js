@@ -33,7 +33,11 @@ export async function mountPov(container, { build, hint = 'Seret untuk menoleh Â
 
   return {
     viewer, world,
-    go(view, animate = true) { if (view) viewer.go(view.eye, view.look, animate); },
+    go(view, animate = true) {
+      if (!view) return;
+      viewer.go(view.eye, view.look, animate);
+      container.classList.remove('fly'); void container.offsetWidth; container.classList.add('fly');
+    },
     overview() { const o = world.overview(); viewer.go(o.eye, o.look); },
     info(html) { info.hidden = !html; info.innerHTML = html || ''; },
     dispose() { viewer.dispose(); },
