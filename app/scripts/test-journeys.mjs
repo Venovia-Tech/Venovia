@@ -121,7 +121,7 @@ await test('Menu Discover: buka, tutup dengan Esc, menuju halaman', 'desktop', a
   await page.keyboard.press('Escape');
   expect((await btn.getAttribute('aria-expanded')) === 'false', 'Esc tidak menutup panel');
   await btn.click();
-  await page.waitForTimeout(700); // panel selesai turun
+  await page.locator('.disc.open').evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished))); // tunggu panel selesai turun, berapa pun lambatnya mesin
   await page.locator('.disc a[href*="meja/"]').first().click();
   await page.waitForURL(/meja\//);
 });

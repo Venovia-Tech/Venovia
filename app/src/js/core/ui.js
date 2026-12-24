@@ -62,7 +62,9 @@ function initHeader() {
 function initDiscover(header) {
   const btn = $('[data-disc]', header), panel = $('.disc', header);
   if (!btn || !panel) return;
+  let openY = 0;
   const open = (v) => {
+    openY = scrollY;
     btn.setAttribute('aria-expanded', String(v));
     panel.classList.toggle('open', v);
     header.classList.toggle('menu-open', v);
@@ -71,7 +73,7 @@ function initDiscover(header) {
   document.addEventListener('click', (e) => { if (!header.contains(e.target)) open(false); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && panel.classList.contains('open')) { open(false); btn.focus(); } });
   panel.addEventListener('focusout', (e) => { if (e.relatedTarget && !panel.contains(e.relatedTarget) && e.relatedTarget !== btn) open(false); });
-  addEventListener('scroll', () => { if (panel.classList.contains('open')) open(false); }, { passive: true });
+  addEventListener('scroll', () => { if (panel.classList.contains('open') && Math.abs(scrollY - openY) > 60) open(false); }, { passive: true }); // sentuhan gulir kecil tidak menutup panel
 }
 
 // Mode live: label lingkungan + tombol akun sesuai status login
