@@ -126,7 +126,7 @@ export const EVENTS = [
   },
 ];
 
-export const CAT_COLORS = { vip: '#c9a45c', festival: '#e0795a', cat1: '#4db1f5', cat2: '#36b5a2', ga: '#4db1f5', ga2: '#36b5a2', early: '#8f7cf0' };
+export const CAT_COLORS = { vip: '#c9a45c', festival: '#e0795a', cat1: '#3978f6', cat2: '#36b5a2', ga: '#3978f6', ga2: '#36b5a2', early: '#8f7cf0' };
 
 export const findEvent = (id) => EVENTS.find((e) => e.id === id);
 export const eventCatLabel = (id) => EVENT_CATS.find((c) => c.id === id)?.label || id;

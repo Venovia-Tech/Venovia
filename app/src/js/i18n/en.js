@@ -27,6 +27,7 @@ export const DICT = {
   "Bantuan & kontak": "Help & contact",
   "Sewa venue": "Venue hire",
   "Tiket acara": "Event tickets",
+  "Temukan venue istimewa, pesan meja eksklusif, dan nikmati acara favoritmu lewat satu platform.": "Discover remarkable venues, book exclusive tables and enjoy your favourite events on one platform.",
   "Temukan venue istimewa, pesan meja eksklusif, dan nikmati acara favoritmu lewat satu platform. Lihat tempatmu dulu lewat denah dan POV 3D, baru pesan.": "Discover remarkable venues, book exclusive tables and enjoy your favourite events on one platform. See your spot first with floor plans and 3D POV, then book.",
   "Pengalaman": "Experience",
   "Sewa venue acara": "Hire an event venue",

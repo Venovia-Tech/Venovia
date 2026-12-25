@@ -7,33 +7,34 @@
 <meta property="og:title" content="Sewa Venue — VENOVIA">
 <link rel="canonical" href="https://venovia-tech.github.io/Venovia/venue/">
 </head>
-<body data-page="venue" data-hero-header>
+<body data-page="venue">
 <!--@header-->
 <main id="main">
-  <section class="cine cine-page">
-    <div class="cine-bg"><div class="cine-slide on"><picture><source media="(max-width: 640px) and (orientation: portrait)" srcset="../img/hero/ballroom-m.webp"><img src="../img/hero/ballroom-1280.webp" srcset="../img/hero/ballroom-1280.webp 1280w, ../img/hero/ballroom-2400.webp 2400w" sizes="100vw" alt="" width="2400" height="1500" decoding="async" fetchpriority="high"></picture></div></div>
-    <div class="container cine-in">
-      <h1 data-no-i18n><span class="line"><span>Venue Rental</span></span></h1>
-      <p class="lead rise">Dari ruang privat 40 tamu sampai stadion 55.000 tamu. Bandingkan kapasitas dan harga, lalu buka tur 3D ruangannya.</p>
-      <form class="find" id="cari" data-filters aria-label="Filter venue">
-        <div class="sf"><label for="f-date">Tanggal acara</label><input id="f-date" name="date" type="date" placeholder="Pilih tanggal"></div>
-        <div class="sf"><label for="f-city">Kota</label><select id="f-city" name="city"><option value="">Semua kota</option></select></div>
-        <div class="sf"><label for="f-guests">Jumlah tamu</label><input id="f-guests" name="guests" type="number" min="1" placeholder="Berapa pun" inputmode="numeric"></div>
-        <button class="btn btn-primary" type="submit">Cari venue<svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></button>
-      </form>
+  <section class="page-hero with-img">
+    <div class="bg"><img src="../img/grand-ballsaal.webp" alt="" width="1280" height="853"></div>
+    <div class="container">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="../">Beranda</a><span>/</span><span>Sewa Venue</span></nav>
+      <h1>Venue untuk setiap acara, dari 40 sampai 55.000 tamu.</h1>
+      <p class="lead">Bandingkan kapasitas, layout, harga, dan waktu respons. Buka tur 3D ruangan sebelum mengajukan penawaran.</p>
     </div>
-    <span class="photo-note">Foto ilustrasi</span>
   </section>
 
-  <div class="filter-bar"><div class="container filter-strip">
-    <div class="chips" data-types role="group" aria-label="Jenis venue"></div>
-    <label for="f-q" class="sr-only">Cari</label><input class="input" id="f-q" name="q" type="search" form="cari" placeholder="Nama venue atau area">
-    <label for="f-price" class="sr-only">Anggaran maksimal</label><select class="input" id="f-price" name="priceMax" form="cari"><option value="">Semua harga</option><option value="25000000">s/d Rp25 jt</option><option value="75000000">s/d Rp75 jt</option><option value="200000000">s/d Rp200 jt</option><option value="1000000000">s/d Rp1 M</option></select>
-    <label for="f-sort" class="sr-only">Urutkan</label><select class="input" id="f-sort" name="sort" form="cari"><option value="">Rekomendasi</option><option value="price">Harga terendah</option><option value="cap">Kapasitas terbesar</option><option value="resp">Respons tercepat</option></select>
-  </div></div>
+  <form class="filter-bar" id="cari" data-filters aria-label="Filter venue">
+    <div class="container">
+      <div class="filter-row">
+        <div class="field full-sm"><label for="f-q" class="sr-only">Cari</label><input class="input" id="f-q" name="q" type="search" placeholder="Cari nama venue atau area"></div>
+        <div class="field"><label for="f-city" class="sr-only">Kota</label><select class="input" id="f-city" name="city"><option value="">Semua kota</option></select></div>
+        <div class="field"><label for="f-date" class="sr-only">Tanggal acara</label><input class="input" id="f-date" name="date" type="date"></div>
+        <div class="field"><label for="f-guests" class="sr-only">Jumlah tamu</label><input class="input" id="f-guests" name="guests" type="number" min="1" placeholder="Jumlah tamu" inputmode="numeric"></div>
+        <div class="field"><label for="f-price" class="sr-only">Anggaran maksimal</label><select class="input" id="f-price" name="priceMax"><option value="">Semua harga</option><option value="25000000">s/d Rp25 jt</option><option value="75000000">s/d Rp75 jt</option><option value="200000000">s/d Rp200 jt</option><option value="1000000000">s/d Rp1 M</option></select></div>
+        <div class="field"><label for="f-sort" class="sr-only">Urutkan</label><select class="input" id="f-sort" name="sort"><option value="">Rekomendasi</option><option value="price">Harga terendah</option><option value="cap">Kapasitas terbesar</option><option value="resp">Respons tercepat</option></select></div>
+      </div>
+      <div class="chips" data-types role="group" aria-label="Jenis venue" style="margin-top:12px"></div>
+    </div>
+  </form>
 
-  <section class="container" style="padding-bottom:140px">
-    <div class="results-head" id="hasil"><p aria-live="polite"><b data-count>0</b> venue ditemukan <span class="muted small" data-summary></span></p><span class="badge demo" data-src-badge>Data demo</span></div>
+  <section class="container" id="hasil" style="padding-bottom:72px">
+    <div class="results-head"><p aria-live="polite"><b data-count>0</b> venue ditemukan <span class="muted small" data-summary></span></p><span class="badge demo" data-src-badge>Data demo</span></div>
     <div class="grid grid-4" data-results></div>
     <div class="mt-4 card-panel row" style="justify-content:space-between">
       <div class="stack" style="gap:4px"><b>Tidak menemukan venue yang cocok?</b><span class="muted small">Ceritakan acaramu, tim VENOVIA bantu carikan.</span></div>
