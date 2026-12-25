@@ -8,7 +8,7 @@ import { $$ } from './util.js';
 export const MOTION_OK = 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Elemen yang otomatis diberi animasi muncul (selain yang sudah berkelas .reveal).
-const AUTO_REVEAL = '.section-head, .hd, .strip, .fv-item, .ed-main, .ed-item, .how-step, .how-foot, .pt-media, .pt-copy, .ea > *, .avail';
+const AUTO_REVEAL = '.section-head, .strip, .ed-main, .ed-item, .how-step, .how-foot, .pt-media, .pt-copy, .ea > *, .avail';
 let revealIO;
 
 function tagReveal(root) {
@@ -40,7 +40,7 @@ function initLenis() {
 // Foto kartu "tumbuh" menjadi foto utama halaman detail (bila browser mendukung).
 function initSharedMedia() {
   addEventListener('click', (e) => {
-    const a = e.target.closest?.('a.card, a.fv-item, a.ed-main');
+    const a = e.target.closest?.('a.card, a.ed-main');
     if (!a || e.defaultPrevented || e.target.closest('.fav')) return;
     const im = a.querySelector('img');
     if (!im) return;

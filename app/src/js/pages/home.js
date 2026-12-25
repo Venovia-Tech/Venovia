@@ -1,29 +1,17 @@
-// Beranda: identitas merek + penemuan. Tanpa mesin 3D di sini; 3D interaktif ada di halaman detail & POV.
+// Beranda = penemuan (marketplace). Tanpa 3D di sini: 3D ada di halaman detail.
 import { $, $$, esc, img, url, todayISO, fmtDate, dateParts, rupiahShort } from '../core/util.js';
 import { observeReveal } from '../core/ui.js';
 import { ICON } from '../core/icons.js';
-import { VENUES, venueTypeLabel } from '../data/venues.js';
+import { VENUES } from '../data/venues.js';
 import { CLUBS, clubTypeLabel } from '../data/clubs.js';
 import { EVENTS, eventCatLabel, minTicket } from '../data/events.js';
 import { CITIES } from '../data/cities.js';
-import { mountHero } from '../components/hero.js';
-import { mountSeatBowl } from '../components/seat-bowl.js';
+import { venueCard } from '../components/cards.js';
 
 // Tautan lama ke bagian yang kini ada di halaman Tentang
 if (['#cara-kerja', '#akses-awal'].includes(location.hash)) location.replace(url('tentang/') + location.hash);
 
-// ---------- 1. Hero ----------
-const SLIDES = [
-  { hero: 'beams', label: 'Konser & festival' },
-  { hero: 'gbk', label: 'Stadion & arena' },
-  { hero: 'ballroom', label: 'Ballroom hotel' },
-  { hero: 'rooftop', label: 'Rooftop & lounge' },
-];
-mountHero($('[data-hero]'), SLIDES, { onChange: (i) => { $('[data-hero-label]').textContent = SLIDES[i].label; } });
-
-mountSeatBowl($('[data-bowl]'));
-
-// ---------- 2. Pencarian: Mau apa · Di mana · Kapan ----------
+// ---------- 1. Pencarian: Mau apa · Di mana · Kapan ----------
 const form = $('[data-search]');
 const opt = (v, l) => `<option value="${esc(v)}">${esc(l)}</option>`;
 $('#s-city').insertAdjacentHTML('beforeend', CITIES.map((c) => opt(c.id, c.id)).join(''));
@@ -56,20 +44,20 @@ form.addEventListener('submit', (e) => {
   location.href = url(path) + (q.toString() ? '?' + q : '');
 });
 
+$('[data-search] [data-ico]').outerHTML = ICON.search;
 
-// ---------- 3. Klub (potongan miring) & venue ----------
+// ---------- 2. Klub ----------
 // pos = bagian foto yang ditonjolkan saat dipotong tinggi
 const STRIP = [['obsidian-club', '86%'], ['velvet-room', '50%'], ['pulse-warehouse', '92%'], ['helios-sky', '46%']];
-$('[data-clubs]').innerHTML = STRIP.map(([id, pos]) => [CLUBS.find((c) => c.id === id), pos]).filter(([c]) => c).map(([c, pos], i) => `<a class="cut" style="--i:${i}" href="${url('meja/detail.html?id=' + c.id)}">
-  <img src="${img(c.img)}" srcset="${img(c.img, 'sm')} 640w, ${img(c.img)} 1600w" sizes="(max-width: 640px) 100vw, 50vw" style="object-position:${pos} 50%" alt="" loading="lazy" decoding="async" width="1600" height="1066">
+$('[data-clubs]').innerHTML = STRIP.map(([id, pos], i) => [CLUBS.find((c) => c.id === id), pos, i]).filter(([c]) => c).map(([c, pos, i]) => `<a class="cut" style="--i:${i}" href="${url('meja/detail.html?id=' + c.id)}">
+  <img src="${img(c.img)}" srcset="${img(c.img, 'sm')} 640w, ${img(c.img)} 1280w" sizes="(max-width: 640px) 100vw, 50vw" style="object-position:${pos} 50%" alt="" loading="lazy" decoding="async" width="1280" height="853">
   <span class="cap"><b>${esc(c.name)}</b><span>${esc(clubTypeLabel(c.type))} · ${esc(c.city)}</span></span></a>`).join('');
-const byPrice = [...VENUES].sort((a, b) => b.priceFrom - a.priceFrom);
-const PICK = ['ballroom', 'wedding', 'corporate'];
-$('[data-venues]').innerHTML = PICK.map((t) => byPrice.find((v) => v.type === t)).filter(Boolean).map((v) => `<a class="fv-item" href="${url('venue/detail.html?id=' + v.id)}">
-  <span class="ph"><img src="${img(v.img)}" srcset="${img(v.img, 'sm')} 640w, ${img(v.img)} 1600w" sizes="(max-width: 640px) 100vw, 33vw" alt="${esc(v.name)}" loading="lazy" decoding="async" width="1600" height="1066"></span>
-  <span class="txt"><h3>${esc(v.name)}</h3><span class="where">${esc(venueTypeLabel(v.type))} · ${esc(v.city)}</span></span></a>`).join('');
 
-// ---------- 4. Acara editorial ----------
+// ---------- 3. Venue unggulan (satu per jenis acara) ----------
+const byPrice = [...VENUES].sort((a, b) => b.priceFrom - a.priceFrom);
+$('[data-venues]').innerHTML = ['ballroom', 'wedding', 'corporate'].map((t) => byPrice.find((v) => v.type === t)).filter(Boolean).map(venueCard).join('');
+
+// ---------- 4. Acara editorial (ala Fever/DICE) ----------
 const upcoming = [...EVENTS].filter((e) => e.date >= todayISO()).sort((a, b) => a.date.localeCompare(b.date));
 const ED = [
   ['all', 'Semua', () => true],

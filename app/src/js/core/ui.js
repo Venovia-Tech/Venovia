@@ -1,18 +1,10 @@
 import '../../styles/main.css';
-import '../../styles/cinema.css';
 import { $, $$, esc, store, EN } from './util.js';
 import { ICON } from './icons.js';
 import { enhanceAllDates } from '../components/datepicker.js';
 import { CONFIG } from '../config.js';
 import { initI18n, setLang } from './i18n.js';
 import { initMotion, reveal } from './motion.js';
-
-// Tombol merah di header mengikuti isi halaman (label merek, sama di ID & EN).
-const HEADER_CTA = {
-  venue: ['Find a Venue', '#cari'], meja: ['Reserve a Table', '#cari'], acara: ['Get Tickets', '#cari'],
-  'venue-detail': ['Book Now', '#ajukan'], 'meja-detail': ['Reserve a Table', '#plan-title'], 'acara-detail': ['Get Tickets', '#tiket'],
-  mitra: ['Become a Partner', '#daftar'],
-};
 
 // ---------- Header, navigasi mobile, tab bar ----------
 function initHeader() {
@@ -21,12 +13,7 @@ function initHeader() {
   const page = document.body.dataset.page || '';
   $$('[data-nav]').forEach((a) => { if (a.dataset.nav === page) a.setAttribute('aria-current', 'page'); });
 
-  const cta = HEADER_CTA[document.body.dataset.cta || page];
-  if (cta) { const a = $('a[data-cta]'); $('[data-cta-text]', a).textContent = cta[0]; a.setAttribute('href', cta[1]); }
-  $('[data-cta-text]')?.setAttribute('data-no-i18n', '');
-  initDiscover(header);
-
-  if (document.body.dataset.heroHeader !== undefined) header.classList.add('transparent');
+  if (page === 'home') header.classList.add('transparent');
   if (header.classList.contains('transparent')) {
     const onScroll = () => header.classList.toggle('transparent', window.scrollY < 40);
     onScroll();
@@ -56,24 +43,6 @@ function initHeader() {
     if (!soc.innerHTML) soc.remove();
   }
   if (CONFIG.live) initLiveHeader();
-}
-
-// Panel Discover: klik/Enter untuk membuka, Esc atau klik di luar untuk menutup.
-function initDiscover(header) {
-  const btn = $('[data-disc]', header), panel = $('.disc', header);
-  if (!btn || !panel) return;
-  let openY = 0;
-  const open = (v) => {
-    openY = scrollY;
-    btn.setAttribute('aria-expanded', String(v));
-    panel.classList.toggle('open', v);
-    header.classList.toggle('menu-open', v);
-  };
-  btn.addEventListener('click', () => open(btn.getAttribute('aria-expanded') !== 'true'));
-  document.addEventListener('click', (e) => { if (!header.contains(e.target)) open(false); });
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && panel.classList.contains('open')) { open(false); btn.focus(); } });
-  panel.addEventListener('focusout', (e) => { if (e.relatedTarget && !panel.contains(e.relatedTarget) && e.relatedTarget !== btn) open(false); });
-  addEventListener('scroll', () => { if (panel.classList.contains('open') && Math.abs(scrollY - openY) > 60) open(false); }, { passive: true }); // sentuhan gulir kecil tidak menutup panel
 }
 
 // Mode live: label lingkungan + tombol akun sesuai status login

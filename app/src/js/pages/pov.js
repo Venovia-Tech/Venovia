@@ -12,7 +12,7 @@ const SCENES = {
     desc: 'Booth VIP, meja panggung, sofa, dan high table di tepi dance floor. Bandingkan jarak ke DJ dan sudut pandangnya.',
     cta: ['Pilih meja di denah', `meja/detail.html?id=${club.id}`],
     build: (s) => s.buildClub(club),
-    views: (w) => ['V1', 'R2', 'V4', 'L4', 'S1', 'B4'].map((id) => club.plan.tables.find((t) => t.id === id)).filter(Boolean).map((t) => {
+    views: (w) => ['R2', 'V1', 'V4', 'L4', 'S1', 'B4'].map((id) => club.plan.tables.find((t) => t.id === id)).filter(Boolean).map((t) => {
       const ins = tableInsight(club, t);
       return { label: `${TABLE_CATS[t.cat].label} · ${t.id}`, sub: `${ins.dist.toFixed(1)} m ke DJ · s/d ${t.cap} orang`, sel: t.id, ...w.eyeFor(t) };
     }),
@@ -53,7 +53,7 @@ const SCENES = {
 const tabs = $('[data-scenes]');
 const viewsEl = $('[data-views]');
 const holder = $('[data-pov]');
-tabs.innerHTML = Object.entries(SCENES).map(([k, s]) => `<button role="tab" data-s="${k}" aria-selected="false">${esc(s.tab)}</button>`).join('');
+tabs.innerHTML = Object.entries(SCENES).map(([k, s]) => `<button role="tab" data-s="${k}" aria-selected="false" style="color:#9fb0c6">${esc(s.tab)}</button>`).join('');
 
 let pov = null;
 let current = null;
@@ -64,7 +64,7 @@ async function load(key) {
   current = key;
   const my = ++token;
   const sc = SCENES[key];
-  $$('[data-s]', tabs).forEach((b) => { const on = b.dataset.s === key; b.setAttribute('aria-selected', String(on)); });
+  $$('[data-s]', tabs).forEach((b) => { const on = b.dataset.s === key; b.setAttribute('aria-selected', String(on)); b.style.color = on ? '#fff' : '#9fb0c6'; b.style.borderColor = on ? 'var(--glow)' : 'transparent'; });
   $('[data-scene-title]').textContent = sc.title;
   $('[data-scene-desc]').textContent = sc.desc;
   const cta = $('[data-scene-cta]'); cta.textContent = sc.cta[0]; cta.href = url(sc.cta[1]);

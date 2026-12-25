@@ -13,7 +13,7 @@ export const TABLE_CATS = {
   vip: { label: 'VIP booth', color: '#c9a45c' },
   stage: { label: 'Samping panggung', color: '#e0795a' },
   sofa: { label: 'Sofa lounge', color: '#8f7cf0' },
-  reguler: { label: 'Meja reguler', color: '#4db1f5' },
+  reguler: { label: 'Meja reguler', color: '#3978f6' },
   bar: { label: 'Meja bar', color: '#36b5a2' },
 };
 

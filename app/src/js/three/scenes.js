@@ -8,7 +8,7 @@ import { seatsFor } from '../data/seat-geometry.js';
 const GLOW = 0x83afff;
 
 // ---------- Helper umum ----------
-function ledTexture(w = 256, h = 128, palette = ['#168bff', '#36a3ff', '#8f7cf0']) {
+function ledTexture(w = 256, h = 128, palette = ['#3978f6', '#83afff', '#8f7cf0']) {
   const c = document.createElement('canvas');
   c.width = w; c.height = h;
   const ctx = c.getContext('2d');
@@ -18,7 +18,7 @@ function ledTexture(w = 256, h = 128, palette = ['#168bff', '#36a3ff', '#8f7cf0'
   const draw = (t) => {
     if (t - last < 0.066) return; // ~15 fps cukup untuk layar LED
     last = t;
-    ctx.fillStyle = '#0c3560';
+    ctx.fillStyle = '#04070c';
     ctx.fillRect(0, 0, w, h);
     const bars = 32;
     for (let i = 0; i < bars; i++) {
@@ -36,7 +36,7 @@ function ledTexture(w = 256, h = 128, palette = ['#168bff', '#36a3ff', '#8f7cf0'
   return { tex, draw };
 }
 
-function textTexture(text, { w = 1024, h = 256, bg = '#0c3560', fg = '#e9f4ff', font = '800 120px "Plus Jakarta Sans", sans-serif' } = {}) {
+function textTexture(text, { w = 1024, h = 256, bg = '#05080e', fg = '#e9f4ff', font = '800 120px "Plus Jakarta Sans", sans-serif' } = {}) {
   const c = document.createElement('canvas');
   c.width = w; c.height = h;
   const ctx = c.getContext('2d');
@@ -61,7 +61,7 @@ function beams(scene, origins, colors, length = 14) {
   return (t) => list.forEach((m) => { m.rotation.z = Math.sin(t * 0.5 + m.userData.phase) * 0.55; m.rotation.x = Math.cos(t * 0.4 + m.userData.phase) * 0.35; });
 }
 
-function crowd(scene, points, { color = 0x2f669c, scale = 1 } = {}) {
+function crowd(scene, points, { color = 0x1a2232, scale = 1 } = {}) {
   const geo = new THREE.CapsuleGeometry(0.2 * scale, 0.95 * scale, 3, 6);
   geo.translate(0, 0.68 * scale, 0);
   const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.85 });
@@ -106,34 +106,34 @@ export function buildClub(club) {
   const X = (x) => (x - 50) * S, Z = (y) => y * S;
   const scene = new THREE.Scene();
   const rooftop = club.type === 'rooftop';
-  scene.background = new THREE.Color(rooftop ? 0x2b6ca8 : 0x1a4f86);
-  scene.fog = new THREE.FogExp2(rooftop ? 0x2b6ca8 : 0x1a4f86, rooftop ? 0.012 : 0.03);
+  scene.background = new THREE.Color(rooftop ? 0x0a1424 : 0x05060a);
+  scene.fog = new THREE.FogExp2(rooftop ? 0x0a1424 : 0x06070c, rooftop ? 0.012 : 0.03);
 
-  scene.add(new THREE.HemisphereLight(0xbfe4ff, 0x3a6ea0, rooftop ? 1.5 : 1.4));
+  scene.add(new THREE.HemisphereLight(0x6d80b0, 0x101018, rooftop ? 1.0 : 0.85));
   const key = new THREE.PointLight(0x6c8cff, 60, 40, 1.6); key.position.set(0, 4.5, 6); scene.add(key);
   const warm = new THREE.PointLight(0xffa860, 30, 30, 1.8); warm.position.set(0, 3, D - 2); scene.add(warm);
   const magenta = new THREE.PointLight(0xd056ff, 40, 30, 1.8); magenta.position.set(-8, 4, 4); scene.add(magenta);
   const cyan = new THREE.PointLight(0x37d0ff, 40, 30, 1.8); cyan.position.set(8, 4, 4); scene.add(cyan);
 
   // Lantai (sedikit mengilap)
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(W + 6, D + 6), new THREE.MeshStandardMaterial({ color: rooftop ? 0x7a6a58 : 0x2f5f92, roughness: rooftop ? 0.8 : 0.32, metalness: 0.25 }));
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(W + 6, D + 6), new THREE.MeshStandardMaterial({ color: rooftop ? 0x2a2723 : 0x0d0f16, roughness: rooftop ? 0.8 : 0.32, metalness: 0.25 }));
   floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, D / 2);
   scene.add(floor);
 
   if (!rooftop) {
-    const wallMat = new THREE.MeshStandardMaterial({ color: 0x3f78b0, roughness: 0.9 });
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0x121521, roughness: 0.9 });
     const back = new THREE.Mesh(new THREE.BoxGeometry(W, H, 0.3), wallMat); back.position.set(0, H / 2, -0.15); scene.add(back);
     const left = new THREE.Mesh(new THREE.BoxGeometry(0.3, H, D), wallMat); left.position.set(-W / 2, H / 2, D / 2); scene.add(left);
     const right = left.clone(); right.position.x = W / 2; scene.add(right);
     const rear = back.clone(); rear.position.z = D + 0.15; scene.add(rear);
-    const ceil = new THREE.Mesh(new THREE.PlaneGeometry(W, D), new THREE.MeshStandardMaterial({ color: 0x265a90, roughness: 1 }));
+    const ceil = new THREE.Mesh(new THREE.PlaneGeometry(W, D), new THREE.MeshStandardMaterial({ color: 0x07080c, roughness: 1 }));
     ceil.rotation.x = Math.PI / 2; ceil.position.set(0, H, D / 2); scene.add(ceil);
     // strip LED dinding samping
     const strip = new THREE.MeshBasicMaterial({ color: 0x3978f6 });
     [-W / 2 + 0.2, W / 2 - 0.2].forEach((x) => { const s = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, D), strip); s.position.set(x, 3.2, D / 2); scene.add(s); });
   } else {
     // Skyline kota (silhouette gedung dengan jendela bercahaya)
-    const bMat = new THREE.MeshStandardMaterial({ color: 0x3a6ea0, emissive: 0x1c4c7c, roughness: 0.9 });
+    const bMat = new THREE.MeshStandardMaterial({ color: 0x0f1a2c, emissive: 0x0b1626, roughness: 0.9 });
     const winMat = new THREE.MeshBasicMaterial({ color: 0xffd38a });
     for (let i = 0; i < 46; i++) {
       const w = 4 + Math.random() * 6, h = 12 + Math.random() * 45;
@@ -165,7 +165,7 @@ export function buildClub(club) {
   const wall = new THREE.Mesh(new THREE.PlaneGeometry(ledW, rooftop ? 3 : 4.2), new THREE.MeshBasicMaterial({ map: led.tex, toneMapped: false }));
   wall.position.set(X(st.x), rooftop ? 2.6 : 2.6, rooftop ? Z(st.y) - 1.4 : 0.02);
   scene.add(wall);
-  const booth = new THREE.Mesh(new THREE.BoxGeometry(st.w * S, 1.15, st.h * S), new THREE.MeshStandardMaterial({ color: 0x24507f, roughness: 0.4, metalness: 0.6 }));
+  const booth = new THREE.Mesh(new THREE.BoxGeometry(st.w * S, 1.15, st.h * S), new THREE.MeshStandardMaterial({ color: 0x15171f, roughness: 0.4, metalness: 0.6 }));
   booth.position.set(X(st.x), 0.575, Z(st.y + st.h / 2));
   scene.add(booth);
   const boothFront = new THREE.Mesh(new THREE.PlaneGeometry(st.w * S, 0.12), new THREE.MeshBasicMaterial({ color: GLOW }));
@@ -207,7 +207,7 @@ export function buildClub(club) {
       const back = new THREE.Mesh(new THREE.BoxGeometry(w, 0.7, 0.2), mat);
       // sandaran di sisi yang membelakangi panggung
       back.position.set(0, 0.5, d / 2 - 0.1);
-      const tbl = new THREE.Mesh(new THREE.BoxGeometry(w * 0.45, 0.5, d * 0.35), new THREE.MeshStandardMaterial({ color: 0x2a5a8a, roughness: 0.3, metalness: 0.5 }));
+      const tbl = new THREE.Mesh(new THREE.BoxGeometry(w * 0.45, 0.5, d * 0.35), new THREE.MeshStandardMaterial({ color: 0x1c1c22, roughness: 0.3, metalness: 0.5 }));
       tbl.position.set(0, 0.5, -d * 0.1);
       g.add(seat, back, tbl);
       // orientasi menghadap panggung
@@ -256,22 +256,22 @@ export function buildConcert(map, { theater = false } = {}) {
   const S = theater ? 0.42 : 0.55;
   const X = (x) => (x - 50) * S, Z = (y) => y * S;
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x1a4f86);
-  scene.fog = new THREE.FogExp2(0x1a4f86, theater ? 0.018 : 0.012);
-  scene.add(new THREE.HemisphereLight(0xbfe4ff, 0x2b5f95, theater ? 1.1 : 1.0));
+  scene.background = new THREE.Color(0x04060b);
+  scene.fog = new THREE.FogExp2(0x04060b, theater ? 0.018 : 0.012);
+  scene.add(new THREE.HemisphereLight(0x50607e, 0x050505, theater ? 0.75 : 0.5));
 
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), new THREE.MeshStandardMaterial({ color: theater ? 0x7a2a34 : 0x2f5f92, roughness: 0.9 }));
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), new THREE.MeshStandardMaterial({ color: theater ? 0x2a1216 : 0x0b0d12, roughness: 0.9 }));
   floor.rotation.x = -Math.PI / 2; floor.position.z = 30; scene.add(floor);
 
   // Panggung
   const st = map.stage;
   const stageW = st.w * S, stageD = st.h * S * 1.4, stageH = theater ? 1.1 : 1.8;
-  const stage = new THREE.Mesh(new THREE.BoxGeometry(stageW, stageH, stageD), new THREE.MeshStandardMaterial({ color: 0x24507f, roughness: 0.5, metalness: 0.3 }));
+  const stage = new THREE.Mesh(new THREE.BoxGeometry(stageW, stageH, stageD), new THREE.MeshStandardMaterial({ color: 0x111318, roughness: 0.5, metalness: 0.3 }));
   stage.position.set(X(st.x), stageH / 2, Z(st.y));
   scene.add(stage);
   const stageTarget = new THREE.Vector3(X(st.x), stageH + 2, Z(st.y));
 
-  const led = ledTexture(256, 128, theater ? ['#b27a2f', '#ffcf86', '#fff2d6'] : ['#168bff', '#36a3ff', '#d056ff']);
+  const led = ledTexture(256, 128, theater ? ['#b27a2f', '#ffcf86', '#fff2d6'] : ['#3978f6', '#83afff', '#d056ff']);
   const scrW = stageW * 0.8, scrH = theater ? 4 : 8;
   const screen = new THREE.Mesh(new THREE.PlaneGeometry(scrW, scrH), new THREE.MeshBasicMaterial({ map: led.tex, toneMapped: false }));
   screen.position.set(X(st.x), stageH + scrH / 2 + 0.6, Z(st.y) - stageD / 2 + 0.05);
@@ -293,7 +293,7 @@ export function buildConcert(map, { theater = false } = {}) {
     [-1, 1].forEach((s) => { const w = new THREE.Mesh(new THREE.BoxGeometry(0.4, 12, 40), wallM); w.position.set(s * 24, 6, 18); scene.add(w); });
   }
   // musisi di panggung (siluet)
-  crowd(scene, [-3, -1, 1.2, 3.4].map((x) => ({ x: X(st.x) + x, z: Z(st.y), y: stageH })), { color: 0x24507f, scale: 1.05 });
+  crowd(scene, [-3, -1, 1.2, 3.4].map((x) => ({ x: X(st.x) + x, z: Z(st.y), y: stageH })), { color: 0x0b0b10, scale: 1.05 });
 
   const lightA = new THREE.SpotLight(0x6c8cff, 400, 80, 0.5, 0.6, 1.2); lightA.position.set(-10, 16, Z(st.y) + 4); lightA.target.position.set(0, 0, Z(st.y) + 18);
   const lightB = new THREE.SpotLight(theater ? 0xffd08a : 0xd056ff, 400, 80, 0.5, 0.6, 1.2); lightB.position.set(10, 16, Z(st.y) + 4); lightB.target.position.set(0, 0, Z(st.y) + 18);
@@ -305,7 +305,7 @@ export function buildConcert(map, { theater = false } = {}) {
   const seatGeo = new THREE.BoxGeometry(0.55, 0.5, 0.5);
   const seatMesh = new THREE.InstancedMesh(seatGeo, new THREE.MeshStandardMaterial({ roughness: 0.7 }), seats.length);
   const riserGeo = new THREE.BoxGeometry(1, 1, 1);
-  const riserMesh = new THREE.InstancedMesh(riserGeo, new THREE.MeshStandardMaterial({ color: 0x3a6ea0, roughness: 0.9 }), seats.length);
+  const riserMesh = new THREE.InstancedMesh(riserGeo, new THREE.MeshStandardMaterial({ color: 0x1a1d25, roughness: 0.9 }), seats.length);
   const d = new THREE.Object3D(), col = new THREE.Color();
   const seatPos = {};
   const people = [];
@@ -328,7 +328,7 @@ export function buildConcert(map, { theater = false } = {}) {
   const crowdFns = [];
   if (people.length) crowdFns.push(crowd(scene, people, { scale: 0.95 }));
   map.sections.filter((s) => s.ga).forEach((sec) => {
-    const area = new THREE.Mesh(new THREE.PlaneGeometry(sec.w * S, sec.h * S), new THREE.MeshStandardMaterial({ color: 0x3a6ea0, roughness: 0.8 }));
+    const area = new THREE.Mesh(new THREE.PlaneGeometry(sec.w * S, sec.h * S), new THREE.MeshStandardMaterial({ color: 0x141a26, roughness: 0.8 }));
     area.rotation.x = -Math.PI / 2; area.position.set(X(sec.x), 0.02, Z(sec.y)); scene.add(area);
     const pts = [];
     for (let i = 0; i < 260; i++) pts.push({ x: X(sec.x) + (Math.random() - 0.5) * sec.w * S * 0.95, z: Z(sec.y) + (Math.random() - 0.5) * sec.h * S * 0.9 });
@@ -391,15 +391,15 @@ export function buildStadium(map, { court = false } = {}) {
   const S = court ? 0.75 : 1.5;
   const X = (x) => (x - 50) * S, Z = (y) => (y - 40) * S;
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(court ? 0x2b6ca8 : 0x9fd6ff);
-  scene.fog = new THREE.Fog(court ? 0x2b6ca8 : 0x9fd6ff, 60, court ? 140 : 320);
+  scene.background = new THREE.Color(court ? 0x06080d : 0x0b1830);
+  scene.fog = new THREE.Fog(court ? 0x06080d : 0x0b1830, 60, court ? 140 : 320);
   scene.add(new THREE.HemisphereLight(0xbfd4ff, 0x20242c, court ? 1.0 : 1.2));
   const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(20, 60, 10); scene.add(sun);
 
   const st = map.stage;
   const pitch = new THREE.Mesh(new THREE.PlaneGeometry(st.w * S, st.h * S), new THREE.MeshStandardMaterial({ map: pitchTexture(court), roughness: court ? 0.4 : 0.9 }));
   pitch.rotation.x = -Math.PI / 2; pitch.position.set(X(st.x), 0.01, Z(st.y)); scene.add(pitch);
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({ color: court ? 0x3a6ea0 : 0x1f5a2a, roughness: 1 }));
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({ color: court ? 0x15181f : 0x1f5a2a, roughness: 1 }));
   ground.rotation.x = -Math.PI / 2; scene.add(ground);
   const stageTarget = new THREE.Vector3(X(st.x), 0.5, Z(st.y));
 
@@ -409,7 +409,7 @@ export function buildStadium(map, { court = false } = {}) {
   const playerCrowd = crowd(scene, players, { color: 0xd9e4f2, scale: 1 });
 
   const seats = seatsFor(map);
-  const tierMat = new THREE.MeshStandardMaterial({ color: 0x6c93b8, roughness: 0.95 });
+  const tierMat = new THREE.MeshStandardMaterial({ color: 0x2b3240, roughness: 0.95 });
   const seatPos = {};
   const people = [];
   const tierGeo = new THREE.BoxGeometry(1, 1, 1);
@@ -446,7 +446,7 @@ export function buildStadium(map, { court = false } = {}) {
       const l = new THREE.Mesh(new THREE.BoxGeometry(8, 4, 0.6), lamp); l.position.set(sx * 80, 50, sz * 62); l.lookAt(0, 0, 0); scene.add(l);
     });
   } else {
-    const roof = new THREE.Mesh(new THREE.PlaneGeometry(140, 120), new THREE.MeshStandardMaterial({ color: 0x3a6ea0 }));
+    const roof = new THREE.Mesh(new THREE.PlaneGeometry(140, 120), new THREE.MeshStandardMaterial({ color: 0x0a0c12 }));
     roof.rotation.x = Math.PI / 2; roof.position.y = 26; scene.add(roof);
     const board = new THREE.Mesh(new THREE.BoxGeometry(8, 5, 8), new THREE.MeshBasicMaterial({ map: ledTexture().tex, toneMapped: false }));
     board.position.set(X(st.x), 16, Z(st.y)); scene.add(board);

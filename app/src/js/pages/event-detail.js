@@ -61,7 +61,7 @@ $('[data-tip]').textContent = map
 
 $('[data-tickets]').innerHTML = Object.entries(ev.tickets).map(([k, [label, price]]) => `
   <div class="tcat" data-k="${k}">
-    <span class="sw" style="background:${CAT_COLORS[k] || '#168bff'}"></span>
+    <span class="sw" style="background:${CAT_COLORS[k] || '#3978f6'}"></span>
     <div><b>${esc(label)}</b><div class="xs muted">${seatedCats.has(k) ? 'Kursi bernomor · bisa dipilih di peta' : gaSecByCat[k] ? 'Area berdiri · lihat posisi di peta' : 'Tanpa nomor kursi'}</div></div>
     <div class="tprice"><b>${rupiah(price)}</b></div>
     <div class="stepper"><button type="button" data-minus aria-label="Kurangi ${esc(label)}">−</button><output aria-live="polite">0</output><button type="button" data-plus aria-label="Tambah ${esc(label)}">+</button></div>
@@ -174,7 +174,7 @@ function focusGA(sec) {
 if (map) {
   $('[data-map]').innerHTML = seatMapSVG(ev, map);
   $('[data-map-legend]').innerHTML = Object.entries(ev.tickets).map(([k, [l]]) => `<span><i style="background:${CAT_COLORS[k]}"></i>${esc(l)}</span>`).join('') +
-    '<span><i style="background:#d5e1ec"></i>Terjual</span><span><i style="background:var(--c-red)"></i>Pilihanmu</span>';
+    '<span><i style="background:#2a3140"></i>Terjual</span><span><i style="background:var(--glow)"></i>Pilihanmu</span>';
   $('[data-map]').addEventListener('click', (e) => {
     const seat = e.target.closest('.seat');
     if (seat) {
