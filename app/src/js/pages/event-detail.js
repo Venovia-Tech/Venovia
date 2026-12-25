@@ -158,14 +158,14 @@ function focusSeat(id) {
   const [label, price] = ev.tickets[s.cat];
   const d = distToStage(s);
   const sec = map.sections.find((x) => x.id === s.sec);
-  info.innerHTML = `<div class="row" style="justify-content:space-between"><div><span class="eyebrow">${esc(label)}</span><h3 style="color:#fff;font-size:1.3rem">Kursi ${esc(id)}</h3></div><span class="badge ${chosen.has(id) ? 'ok' : 'light'}">${chosen.has(id) ? 'Dipilih' : 'Tersedia'}</span></div>
+  info.innerHTML = `<div class="row" style="justify-content:space-between"><div><span class="eyebrow">${esc(label)}</span><h3 style="color:var(--text);font-size:1.3rem">Kursi ${esc(id)}</h3></div><span class="badge ${chosen.has(id) ? 'ok' : 'light'}">${chosen.has(id) ? 'Dipilih' : 'Tersedia'}</span></div>
     <div class="kv"><div><b>${d.toFixed(0)} m</b><span>Ke ${esc(map.stage.label.toLowerCase())}</span></div><div><b>${esc(sec.label || sec.id)}</b><span>Section · baris ${esc(s.row)}</span></div><div><b>${rupiahShort(price)}</b><span>Per tiket</span></div></div>
     <p class="xs" style="color:var(--muted-dark)">Pandangan 3D dihitung dari koordinat kursi ini. Ilustrasi, bukan foto venue.</p>`;
   if (pov) { pov.world.select(id); pov.go(pov.world.eyeFor(id)); pov.info(`<b>${esc(id)}</b> · ${d.toFixed(0)} m ke ${esc(map.stage.label.toLowerCase())}`); }
 }
 function focusGA(sec) {
   const [label, price] = ev.tickets[sec.cat];
-  info.innerHTML = `<div><span class="eyebrow">${esc(label)}</span><h3 style="color:#fff;font-size:1.3rem">${esc(sec.label)}</h3></div>
+  info.innerHTML = `<div><span class="eyebrow">${esc(label)}</span><h3 style="color:var(--text);font-size:1.3rem">${esc(sec.label)}</h3></div>
     <div class="kv"><div><b>Berdiri</b><span>Tanpa nomor</span></div><div><b>Bebas</b><span>Posisi siapa cepat</span></div><div><b>${rupiahShort(price)}</b><span>Per tiket</span></div></div>
     <p class="xs" style="color:var(--muted-dark)">Pandangan dari sekitar tengah area. Posisi nyata tergantung waktu kedatanganmu.</p>`;
   if (pov) { pov.world.select(null); pov.go(pov.world.eyeForGA(sec)); pov.info(`<b>${esc(sec.label)}</b>`); }
@@ -174,7 +174,7 @@ function focusGA(sec) {
 if (map) {
   $('[data-map]').innerHTML = seatMapSVG(ev, map);
   $('[data-map-legend]').innerHTML = Object.entries(ev.tickets).map(([k, [l]]) => `<span><i style="background:${CAT_COLORS[k]}"></i>${esc(l)}</span>`).join('') +
-    '<span><i style="background:#2a3140"></i>Terjual</span><span><i style="background:var(--glow)"></i>Pilihanmu</span>';
+    '<span><i style="background:#d5e1ec"></i>Terjual</span><span><i style="background:var(--c-red)"></i>Pilihanmu</span>';
   $('[data-map]').addEventListener('click', (e) => {
     const seat = e.target.closest('.seat');
     if (seat) {
@@ -190,8 +190,8 @@ if (map) {
   $('[data-map]').addEventListener('keydown', (e) => { const ga = e.target.closest('.ga'); if (ga && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); ga.dispatchEvent(new MouseEvent('click', { bubbles: true })); } });
 } else {
   $('[data-map-wrap]').innerHTML = ev.clubId
-    ? `<div class="stack"><h3 style="color:#fff">Tiket masuk tanpa kursi</h3><p class="small" style="color:var(--muted-dark)">Ingin meja atau sofa? Pesan lewat denah ${esc(findClub(ev.clubId).name)}, lengkap dengan pandangan 3D dari meja.</p><a class="btn btn-glow" href="${url(`meja/detail.html?id=${ev.clubId}&date=${ev.date}`)}">Pilih meja di denah</a></div>`
-    : `<div class="stack"><h3 style="color:#fff">Area berdiri (general admission)</h3><p class="small" style="color:var(--muted-dark)">Acara ini tanpa kursi bernomor. Pratinjau di samping adalah ilustrasi panggung standar dari area depan, bukan layout ${esc(ev.venue)} yang sebenarnya.</p></div>`;
+    ? `<div class="stack"><h3 style="color:var(--text)">Tiket masuk tanpa kursi</h3><p class="small" style="color:var(--muted-dark)">Ingin meja atau sofa? Pesan lewat denah ${esc(findClub(ev.clubId).name)}, lengkap dengan pandangan 3D dari meja.</p><a class="btn btn-glow" href="${url(`meja/detail.html?id=${ev.clubId}&date=${ev.date}`)}">Pilih meja di denah</a></div>`
+    : `<div class="stack"><h3 style="color:var(--text)">Area berdiri (general admission)</h3><p class="small" style="color:var(--muted-dark)">Acara ini tanpa kursi bernomor. Pratinjau di samping adalah ilustrasi panggung standar dari area depan, bukan layout ${esc(ev.venue)} yang sebenarnya.</p></div>`;
   // judul peta ikut terganti oleh blok di atas
 }
 

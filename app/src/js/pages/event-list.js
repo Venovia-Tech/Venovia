@@ -6,9 +6,6 @@ import { eventCard, emptyState } from '../components/cards.js';
 import { CONFIG } from '../config.js';
 import { liveList } from '../components/live-list.js';
 import { searchEvents } from '../core/api.js';
-import { mountHero } from '../components/hero.js';
-
-mountHero($('[data-hero]'), [{ hero: 'crowd' }, { hero: 'beams' }, { hero: 'stadium' }]);
 
 const live = CONFIG.live ? liveList({ fetchPage: searchEvents, card: eventCard, emptyMsg: 'Belum ada acara yang cocok' }) : null;
 if (live) $('[data-src-badge]').textContent = 'Dari database · data contoh';
@@ -21,13 +18,6 @@ catWrap.innerHTML = [['', 'Semua'], ...EVENT_CATS.map((c) => [c.id, c.label])]
   .map(([id, l]) => `<button type="button" class="chip" data-cat="${id}" aria-pressed="false">${esc(l)}</button>`).join('');
 
 const sorted = [...EVENTS].sort((a, b) => a.date.localeCompare(b.date));
-if (live) {
-  searchEvents({ sort: 'date' }, { limit: 60 })
-    .then((r) => { $('[data-featured]').innerHTML = r.items.filter((e) => e.featured).slice(0, 3).map(eventCard).join(''); observeReveal($('[data-featured]')); })
-    .catch(() => { $('[data-featured]').innerHTML = ''; });
-} else {
-  $('[data-featured]').innerHTML = sorted.filter((e) => e.featured).slice(0, 3).map(eventCard).join('');
-}
 
 const p = params();
 let cat = p.cat || '';
@@ -69,7 +59,6 @@ function render(opts) {
 
 document.addEventListener('input', (e) => { if (e.target.form === form) render(); });
 form.addEventListener('submit', (e) => { e.preventDefault(); render({ immediate: true }); $('#hasil').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
-$$('[data-cat-link]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); cat = a.dataset.catLink; render({ immediate: true }); $('#hasil').scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
 catWrap.addEventListener('click', (e) => { const b = e.target.closest('[data-cat]'); if (b) { cat = b.dataset.cat; render({ immediate: true }); } });
 $('[data-results]').addEventListener('click', (e) => { if (e.target.closest('[data-reset]')) { form.reset(); cat = ''; render(); } });
 render({ immediate: true });

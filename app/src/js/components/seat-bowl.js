@@ -45,7 +45,7 @@ export function mountSeatBowl(canvas) {
     const p = at(now), half = R * 0.13;
     // bidang pandang: dari kursi ke kedua tepi panggung
     ctx.globalAlpha = Math.min(1, Math.max(0, age - 1.1));
-    ctx.fillStyle = 'rgba(22,139,255,.16)';
+    ctx.fillStyle = 'rgba(95,180,242,.35)';
     ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(cx - half, cy); ctx.lineTo(cx + half, cy); ctx.closePath(); ctx.fill();
     const side = Math.max(4.4, R * 0.0155);
     for (const s of seats) {
@@ -53,18 +53,18 @@ export function mountSeatBowl(canvas) {
       if (!t) continue;
       const wave = MOTION_OK ? Math.max(0, Math.sin(now / 1500 - s.r * 0.55 + s.a * 1.3)) ** 6 * calm : 0;
       ctx.globalAlpha = t * (0.34 + wave * 0.4);
-      ctx.fillStyle = '#d6e4ff';
-      ctx.save(); ctx.translate(s.x, s.y + (1 - t) * 16); ctx.rotate(s.a); ctx.fillRect(-side / 2, -side / 2, side, side * 0.8); ctx.restore();
+      ctx.fillStyle = '#0a66b8';
+      ctx.save(); ctx.translate(s.x, s.y + (1 - t) * 16); ctx.rotate(s.a); ctx.beginPath(); ctx.arc(0, 0, side / 2, 0, 7); ctx.fill(); ctx.restore();
     }
     // panggung + kursi terpilih
     ctx.globalAlpha = Math.min(1, age * 1.6);
-    ctx.fillStyle = '#f7faff'; ctx.fillRect(cx - half, cy, half * 2, 3);
+    ctx.fillStyle = '#0b3a6b'; ctx.fillRect(cx - half, cy, half * 2, 3);
     ctx.globalAlpha = Math.min(1, Math.max(0, age - 1.1));
-    ctx.fillStyle = '#f32332'; ctx.fillRect(p.x - side, p.y - side, side * 2, side * 1.8);
-    ctx.font = '600 13px Inter, sans-serif'; ctx.fillStyle = '#f7faff'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#e51c2c'; ctx.beginPath(); ctx.arc(p.x, p.y, side * 1.2, 0, 7); ctx.fill();
+    ctx.font = '600 13px Inter, sans-serif'; ctx.textBaseline = 'middle';
     const text = label(seat), tw = ctx.measureText(text).width, right = p.x + side + 10 + tw < w;
-    ctx.fillStyle = 'rgba(8,13,24,.86)'; ctx.fillRect(right ? p.x + side + 5 : p.x - side - tw - 15, p.y - 12, tw + 10, 24);
-    ctx.fillStyle = '#f7faff'; ctx.fillText(text, right ? p.x + side + 10 : p.x - side - tw - 10, p.y);
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(right ? p.x + side + 5 : p.x - side - tw - 15, p.y - 12, tw + 10, 24);
+    ctx.fillStyle = '#0b3a6b'; ctx.fillText(text, right ? p.x + side + 10 : p.x - side - tw - 10, p.y);
     ctx.globalAlpha = 1;
   }
 

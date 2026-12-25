@@ -11,7 +11,7 @@
 <!--@header-->
 <main id="main">
 
-  <!-- 01 · Hero sinematik -->
+  <!-- 01 · Hero -->
   <section class="cine home-hero" data-hero aria-labelledby="hero-title">
     <div class="cine-bg"><div class="cine-slide on"><picture><source media="(max-width: 640px) and (orientation: portrait)" srcset="{{root}}img/hero/beams-m.webp"><img src="{{root}}img/hero/beams-1280.webp" srcset="{{root}}img/hero/beams-1280.webp 1280w, {{root}}img/hero/beams-2400.webp 2400w" sizes="100vw" alt="" width="2400" height="1500" decoding="async" fetchpriority="high"></picture></div></div>
     <div class="container cine-in">
@@ -20,19 +20,10 @@
           <svg class="wordmark" viewBox="0 0 792 100" aria-hidden="true"><path style="--i:0" d="M0 0h27l33 69L93 0h27L74 100H46z"/><path style="--i:1" d="M130 0h94v20h-72v20h66v19h-66v21h72v20h-94z"/><path style="--i:2" d="M246 0h25l61 65V0h22v100h-24l-62-66v66h-22z"/><path style="--i:3" fill-rule="evenodd" d="M406 0h64q34 0 34 34v32q0 34-34 34h-64q-34 0-34-34V34q0-34 34-34zm3 20q-15 0-15 15v30q0 15 15 15h58q15 0 15-15V35q0-15-15-15z"/><path style="--i:4" d="M512 0h27l33 69 33-69h27l-46 100h-28z"/><path style="--i:5" d="M643 0h22v100h-22z"/><path style="--i:6" d="M672 100l46-100h28l46 100h-27l-33-69-33 69z"/></svg>
           <span class="tag rise" aria-hidden="true" data-no-i18n>DISCOVER. BOOK. EXPERIENCE.</span></h1>
         <p class="lead rise" style="--i:1">Tujuanmu untuk venue istimewa, reservasi premium, dan acara yang tak terlupakan.</p>
-        <div class="acts rise" style="--i:2"><a class="btn btn-primary btn-lg" href="{{root}}venue/"><span data-no-i18n>Explore Venues</span><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></a><a class="btn btn-line btn-lg" href="#discover" data-no-i18n>Discover Experiences</a></div>
-        <div class="cine-nav rise" style="--i:3"><span class="bars" aria-hidden="true"></span><span data-hero-label></span></div>
+        <div class="cine-nav rise" style="--i:3"><span class="bars"></span><span data-hero-label></span></div>
       </div>
-      <div class="thumbs rise" style="--i:3" data-thumbs role="group" aria-label="Ganti foto latar"></div>
     </div>
-    <span class="photo-note">Foto ilustrasi</span>
-  </section>
-
-  <!-- 02 · Pernyataan + pencarian -->
-  <section class="intro" aria-label="Cari">
-    <div class="container">
-      <p class="big" data-words>Satu tempat untuk menemukan ruang, memesan meja, dan masuk ke acara yang kamu tunggu.</p>
-      <canvas class="bowl" data-bowl aria-hidden="true"></canvas>
+    <div class="container hero-find">
       <form class="find" data-search aria-label="Cari venue, meja, atau acara">
         <div class="sf"><label for="s-what">Pengalaman</label><select id="s-what" name="what"><option value="venue">Sewa venue acara</option><option value="meja">Meja &amp; VIP di klub</option><option value="tiket">Tiket konser &amp; acara</option></select></div>
         <div class="sf"><label for="s-city">Kota</label><select id="s-city" name="city"><option value="">Semua kota</option></select></div>
@@ -40,78 +31,50 @@
         <div class="sf" data-date-sf hidden><label for="s-date">Pilih tanggal</label><input id="s-date" name="date" type="date"></div>
         <button class="btn btn-primary" type="submit">Cari<svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></button>
       </form>
-      <div class="hint" data-popular><span>Populer:</span></div>
     </div>
+    <span class="photo-note">Foto ilustrasi</span>
   </section>
 
-  <!-- 03 · Tiga pilar bisnis -->
-  <div id="discover" data-pillars>
-    <section class="pillar" aria-labelledby="p1" data-portal>
-      <svg class="portal-word" viewBox="0 0 792 100" aria-hidden="true"><g class="pw-l"><path d="M0 0h27l33 69L93 0h27L74 100H46z"/><path d="M130 0h94v20h-72v20h66v19h-66v21h72v20h-94z"/><path d="M246 0h25l61 65V0h22v100h-24l-62-66v66h-22z"/></g><g class="pw-r"><path d="M512 0h27l33 69 33-69h27l-46 100h-28z"/><path d="M643 0h22v100h-22z"/><path d="M672 100l46-100h28l46 100h-27l-33-69-33 69z"/></g></svg>
-      <div class="ph"><picture><source media="(max-width: 640px) and (orientation: portrait)" srcset="{{root}}img/hero/golden-m.webp"><img src="{{root}}img/hero/golden-1280.webp" srcset="{{root}}img/hero/golden-1280.webp 1280w, {{root}}img/hero/golden-2400.webp 2400w" sizes="100vw" alt="" width="2400" height="1500" decoding="async" loading="lazy"></picture></div>
-      <div class="container">
-        <div><h2 id="p1" data-no-i18n>FIND THE PERFECT SPACE.</h2><p>Temukan venue istimewa untuk setiap acara, dari ruang privat sampai stadion.</p><a class="btn btn-primary btn-lg" href="{{root}}venue/"><span data-no-i18n>Explore Venues</span><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></a></div>
-        <ul><li><a href="{{root}}venue/?type=wedding">Venue pernikahan</a></li><li><a href="{{root}}venue/?type=ballroom">Ballroom hotel</a></li><li><a href="{{root}}venue/?type=convention">Convention hall</a></li><li><a href="{{root}}venue/?type=corporate">Ruang korporat</a></li><li><a href="{{root}}venue/?type=private">Ruang privat</a></li><li><a href="{{root}}venue/?type=stadium">Stadion &amp; arena</a></li></ul>
-      </div>
-      <div class="shade"></div>
-    </section>
-
-    <section class="pillar" aria-labelledby="p2">
-      <div class="ph"><picture><source media="(max-width: 640px) and (orientation: portrait)" srcset="{{root}}img/hero/lounge-m.webp"><img src="{{root}}img/hero/lounge-1280.webp" srcset="{{root}}img/hero/lounge-1280.webp 1280w, {{root}}img/hero/lounge-2400.webp 2400w" sizes="100vw" alt="" width="2400" height="1500" decoding="async" loading="lazy"></picture></div>
-      <div class="container">
-        <div><h2 id="p2" data-no-i18n>YOUR NIGHT. YOUR TABLE.</h2><p>Temukan tempat malam premium dan pesan meja yang kamu pilih sendiri.</p><a class="btn btn-primary btn-lg" href="{{root}}meja/"><span data-no-i18n>Reserve a Table</span><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></a></div>
-        <ul><li><a href="{{root}}meja/?type=club">Klub malam</a></li><li><a href="{{root}}meja/?type=lounge">Lounge</a></li><li><a href="{{root}}meja/?type=bar">Bar &amp; live music</a></li><li><a href="{{root}}meja/?type=rooftop">Rooftop</a></li></ul>
-      </div>
-      <div class="shade"></div>
-    </section>
-
-    <section class="pillar" aria-labelledby="p3">
-      <div class="ph"><picture><source media="(max-width: 640px) and (orientation: portrait)" srcset="{{root}}img/hero/festival-m.webp"><img src="{{root}}img/hero/festival-1280.webp" srcset="{{root}}img/hero/festival-1280.webp 1280w, {{root}}img/hero/festival-2400.webp 2400w" sizes="100vw" alt="" width="2400" height="1500" decoding="async" loading="lazy"></picture></div>
-      <div class="container">
-        <div><h2 id="p3" data-no-i18n>EXPERIENCES WORTH REMEMBERING.</h2><p>Temukan acara yang akan datang dan amankan tiketmu.</p><a class="btn btn-primary btn-lg" href="{{root}}acara/"><span data-no-i18n>Explore Events</span><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></a></div>
-        <ul><li><a href="{{root}}acara/?cat=konser">Konser</a></li><li><a href="{{root}}acara/?cat=festival">Festival</a></li><li><a href="{{root}}acara/?cat=olahraga">Olahraga</a></li><li><a href="{{root}}acara/?cat=pertunjukan">Teater &amp; komedi</a></li><li><a href="{{root}}acara/?cat=nightlife">Nightlife</a></li></ul>
-      </div>
-      <div class="shade"></div>
-    </section>
-  </div>
-
-  <!-- 04 · Venue pilihan -->
-  <section class="section" style="padding-block:clamp(96px,16vh,180px)" aria-labelledby="venue-title">
+  <!-- 02 · Klub: foto dipotong miring searah huruf V -->
+  <section class="section" id="discover" aria-labelledby="club-title">
     <div class="container">
-      <div class="fv-head"><h2 id="venue-title">Venue pilihan untuk acara besarmu</h2><a class="arrow-link" href="{{root}}venue/">Lihat semua venue</a></div>
-      <div class="fv" data-venues></div>
+      <div class="hd"><div><h2 id="club-title" data-no-i18n>Your night. Your table.</h2><p>Pilih klubnya, pilih mejanya, lihat pandangannya dalam 3D.</p></div><a class="arrow-link" href="{{root}}meja/">Semua klub &amp; lounge</a></div>
+      <div class="strip" data-clubs></div>
     </div>
   </section>
 
-  <!-- 05 · Acara -->
+  <!-- 03 · Venue -->
+  <section class="section" style="padding-top:0" aria-labelledby="venue-title">
+    <div class="container">
+      <div class="hd"><div><h2 id="venue-title" data-no-i18n>Find the perfect space.</h2><p>Dari ruang privat sampai stadion, untuk setiap acara.</p></div><a class="arrow-link" href="{{root}}venue/">Semua venue</a></div>
+      <div class="grid grid-3" data-venues></div>
+    </div>
+  </section>
+
+  <!-- 04 · Acara -->
   <section class="section" style="padding-top:0" aria-labelledby="event-title">
     <div class="container">
-      <div class="fv-head" style="margin-bottom:28px"><h2 id="event-title">Yang sedang ramai</h2><a class="arrow-link" href="{{root}}acara/">Semua acara</a></div>
+      <div class="hd"><div><h2 id="event-title" data-no-i18n>Experiences worth remembering.</h2><p>Konser, festival, dan pertandingan yang akan datang.</p></div><a class="arrow-link" href="{{root}}acara/">Semua acara</a></div>
       <div class="ed-tools chips" role="tablist" aria-label="Saring acara" data-ed-filter></div>
       <div class="ed-grid" data-events></div>
     </div>
   </section>
 
-  <!-- 06 · Promo POV 3D (gambar hasil render mesin 3D asli; versi interaktif ada di halaman detail & POV) -->
-  <section class="peek" aria-labelledby="peek-title" data-peek>
-    <div class="ph" data-parallax="0.12"><picture><source media="(max-width: 640px) and (orientation: portrait)" srcset="{{root}}img/hero/arena-m.webp"><img src="{{root}}img/hero/arena-1280.webp" srcset="{{root}}img/hero/arena-1280.webp 1280w, {{root}}img/hero/arena-2400.webp 2400w" sizes="100vw" alt="" width="2400" height="1500" decoding="async" loading="lazy"></picture></div>
+  <!-- 05 · POV 3D: lengkung kursi interaktif (gambar 2D); 3D asli ada di halaman POV & detail -->
+  <section class="section view" aria-labelledby="peek-title">
     <div class="container">
-      <div class="peek-copy"><h2 id="peek-title" data-no-i18n>SEE THE VIEW BEFORE YOU BOOK.</h2><p class="lead">Pilih posisimu. Lihat sudut pandangnya. Pesan dengan yakin.</p><a class="btn btn-primary btn-lg" href="{{root}}pov/"><span data-no-i18n>Explore 3D Experience</span><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></a></div>
-      <div>
-        <div class="peek-view" data-peek-view><div class="peek-plan" data-peek-plan aria-hidden="true"></div></div>
-        <div class="peek-tabs" data-peek-tabs role="group" aria-label="Pilih meja contoh"></div>
-      </div>
+      <div><h2 id="peek-title" data-no-i18n>See the view before you book.</h2><p class="lead">Pilih posisimu. Lihat sudut pandangnya. Pesan dengan yakin.</p><a class="btn btn-primary" href="{{root}}pov/"><span data-no-i18n>Explore 3D Experience</span><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></a></div>
+      <canvas class="bowl" data-bowl aria-hidden="true"></canvas>
     </div>
   </section>
 
-  <!-- 07 · Partner -->
+  <!-- 06 · Partner -->
   <section class="section" aria-labelledby="partner-title">
     <div class="container">
       <div class="pt">
         <div class="pt-media"><img src="{{root}}img/mansion-ballroom.webp" alt="" loading="lazy" width="1280" height="853"></div>
         <div class="pt-copy">
-          
-          <h2 id="partner-title" style="font-size:var(--fs-3xl)">Isi venue, meja, dan kursimu, tanpa biaya di depan</h2>
+          <h2 id="partner-title">Isi venue, meja, dan kursimu, tanpa biaya di depan</h2>
           <p class="muted">Untuk hotel, klub, restoran, pemilik venue, EO, dan promotor. Kelola ketersediaan, denah, dan pesanan dari satu dasbor.</p>
           <div class="pt-aud" data-pt-aud></div>
           <div class="pt-terms">

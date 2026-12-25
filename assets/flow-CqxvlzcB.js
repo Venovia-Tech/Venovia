@@ -1,1 +1,0 @@
-import{$ as o,d as i}from"./util-Czj59BGz.js";function f(a){const t=o("[data-flow]");t&&i("li",t).forEach((r,s)=>{r.className=s<a?"done":s===a?"now":"";const e=o("a",r);s===a?e.setAttribute("aria-current","step"):e.removeAttribute("aria-current")})}function n(a){a.classList.remove("swap"),a.offsetWidth,a.classList.add("swap")}export{n as a,f as s};

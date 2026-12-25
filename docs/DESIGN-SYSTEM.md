@@ -1,21 +1,21 @@
-# VENOVIA Design System v4 — "Cinematic Midnight"
+# VENOVIA Design System v5 — "Langit"
 
-Sumber kode: `app/src/styles/main.css` (token + komponen dasar) lalu `app/src/styles/cinema.css` (header, hero, beranda, gerak). Satu tema gelap. Komponen hanya memakai token `var(--…)`.
+Sumber kode: `app/src/styles/main.css` (token + komponen dasar) lalu `app/src/styles/cinema.css` (header, hero, beranda, gerak). Satu tema terang: putih, biru langit, merah (permintaan 25 Des 2026). Komponen hanya memakai token `var(--…)`.
 
 ## Warna
 
 | Token | Nilai | Pakai untuk |
 |---|---|---|
-| `--c-black` / `--bg` | #080D18 Midnight Black | Latar halaman |
-| `--c-midnight` / `--bg-soft` | #0B1730 Deep Navy | Bagian bergantian, panel menu, footer |
-| `--c-blue` | #168BFF Sky Blue | Status terpilih, langkah aktif (teks di atasnya gelap: `--on-blue`) |
-| `--accent` | #36A3FF Electric Blue | Tautan, aksen 3D |
-| `--c-white` | #F7FAFF Pure White | Teks utama, bar pencarian |
-| `--c-red` | #F32332 Signal Red | **Hanya** aksi penting: Book Now, Reserve, Explore, Get Tickets, Confirm, Cari |
+| `--c-white` / `--bg` | #FFFFFF | Latar halaman, kartu, panel |
+| `--c-sky-soft` / `--bg-soft` | #EAF6FF | Latar hero, bagian bergantian, isian info |
+| `--c-sky` | #BFE4FF Biru langit | Footer, kartu partner, status terpilih |
+| `--c-ink` / `--text` | #0B3A6B Biru tua | Semua teks di atas putih dan biru langit |
+| `--c-blue` / `--accent` | #0A66B8 | Tautan |
+| `--c-red` | #E51C2C | Tombol utama, ikon, bentuk miring, meja/kursi terpilih |
 
-- Merah tidak dipakai untuk dekorasi. Dasbor mitra/admin memakai tombol utama biru agar merah tetap berarti "pesan".
-- Putih di atas #F32332 ≈ 4,1:1: teks tombol selalu tebal dan ≥ 15 px. Jangan pakai merah untuk teks kecil.
-- Gradasi hanya sebagai peneduh foto (`--scrim-edge`, `--scrim-left`), tanpa neon/glow.
+- Tidak ada hitam atau navy gelap sebagai warna antarmuka. Bayangan di atas foto memakai biru `rgba(12, 74, 130, …)`.
+- Teks putih hanya di atas foto berbayang biru atau tombol merah. Jangan menulis teks biru muda/putih di atas putih.
+- Kontras teks minimal 4,5:1. Di atas `--c-sky`, `--muted` diganti `--text-2`.
 
 ## Tipografi
 
@@ -30,16 +30,16 @@ Judul merek, menu, dan tombol utama berbahasa Inggris (`data-no-i18n`); isi berb
 | Pindah halaman | View Transitions bawaan browser (diaktifkan di `partials/head.html`) | Foto kartu menjadi foto hero; browser lama pindah biasa |
 | Muncul saat gulir | IntersectionObserver (`core/motion.js`) | Semua halaman |
 | Gulir halus | Lenis | Hanya desktop dengan mouse |
-| Adegan gulir | GSAP + ScrollTrigger (`pages/home-scenes.js`) | Hanya beranda, dimuat setelah halaman siap |
 | POV | three.js | Hanya halaman POV & detail |
 
 - Framer Motion dan Lottie sengaja tidak dipakai: situs ini bukan React dan fungsinya sudah tercakup di atas.
-- Hanya `transform`, `opacity`, dan `clip-path` yang dianimasikan. Durasi 150–400 ms (umpan balik), 0,9–1,2 dtk (muncul).
-- `prefers-reduced-motion`: semua konten langsung tampil, Lenis/GSAP/transisi tidak dijalankan.
+- Hanya `transform`/`translate`, `opacity`, dan `clip-path` yang dianimasikan. Durasi 150–400 ms (umpan balik), 0,9–1,2 dtk (muncul).
+- `prefers-reduced-motion`: semua konten langsung tampil, Lenis/transisi tidak dijalankan.
 - Animasi tidak boleh menunda klik, tombol Back, atau pengiriman formulir.
 
 ## Jarak, sudut, foto
 
+- Sudut membulat: `--r-sm` 14, `--r` 22, `--r-lg` 28, `--r-xl` 36 px; tombol dan chip berbentuk pil.
 - Jarak kelipatan 4: `--s-1` 4 … `--s-10` 128 px.
 - Foto hero di `public/img/hero/` punya 4 ukuran: `-2400`, `-1280`, `-m` (HP potret), `-t` (kecil). Sumber: `docs/FOTO-LISENSI.md`.
 
@@ -52,12 +52,12 @@ HP ≤ 640 px · Tablet ≤ 960 px (menu jadi panel, tab bar bawah, bar booking 
 | Komponen | Kelas | Catatan |
 |---|---|---|
 | Tombol | `.btn` + `.btn-primary` / `.btn-ghost` / `.btn-dark` / `.btn-white` · ukuran `.btn-sm` 40 px, default 48 px, `.btn-lg` 56 px | Target sentuh ≥ 40 px |
-| Chip / filter | `.chip` (`aria-pressed`), `.seg` (tab pil) | Aktif = biru penuh |
+| Chip / filter | `.chip` (`aria-pressed`), `.seg` (tab pil) | Aktif = biru langit |
 | Lencana | `.badge` + `.light` `.pov` `.demo` `.ok` `.bad` `.vip` | `.demo` wajib untuk data contoh |
 | Navigasi | `.site-header`, `.main-nav`, `.mobile-nav`, `.tabbar` | Header transparan di atas hero; panel Discover `.disc` |
 | Kartu listing | `.card` > `.media` + `.body` (`.title` `.meta` `.specs` `.price`), `.date-tile` | Venue: kapasitas + harga + satuan |
-| Hero sinematik | `.cine` `.cine-slide` `.thumbs` `.page-hero` | `components/hero.js` |
-| Pilar beranda | `.pillar` | Menempel saat digulir |
+| Hero sinematik | `.cine` `.cine-slide` `.bars` `.page-hero` | `components/hero.js`; tinggi mengikuti isi, `.cine > .container` tidak boleh dimampatkan (Safari) |
+| Klub pilihan | `.strip` > `.cut` | Beranda; `object-position` per foto di `pages/home.js` |
 | Langkah pemesanan | `.flow` | `components/flow.js`; hanya menampilkan status |
 | Acara editorial | `.ed-main`, `.ed-item` | Beranda |
 | Formulir | `.field` `.input` `.err` `.check` `.stepper` `.form-grid` | Label selalu terlihat, error di dekat isian |
@@ -83,9 +83,10 @@ Semua bentuk diturunkan dari logo atau dari produk. Jangan menambah gumpalan war
 
 | Bentuk | Asal | Dipakai di |
 |---|---|---|
-| Lengkung kursi (`components/seat-bowl.js`) | Denah kursi dan garis pandang | Pernyataan pembuka beranda. Berpindah 3 kali lalu diam; mengikuti kursor |
-| Jendela huruf O (`.portal`) | Huruf O pada VENOVIA | Pilar pertama beranda |
-| Potongan miring | Kemiringan huruf V | Pergantian pilar, foto partner, foto kartu saat muncul, foto hero halaman dalam |
+| Lengkung kursi (`components/seat-bowl.js`) | Denah kursi dan garis pandang | Ajakan POV 3D di beranda. Berpindah 3 kali lalu diam; mengikuti kursor |
+| Jajar genjang membulat (`skewX(-8deg)` + sudut besar) | Kemiringan huruf V | Foto hero + garis merah (`.cine-bg`, `.cine::before`), klub pilihan (`.cut`) |
 | Sobekan tiket | Tiket fisik | Kartu acara utama |
+
+Sederhana lebih dulu: judul halaman paling besar ±50 px, satu bentuk khas per bagian, dan satu pilihan tidak muncul dua kali di layar yang sama (kategori hanya di bar filter, bukan juga di hero).
 
 Aturan: paling banyak 1–2 gerak utama per layar, tanpa animasi hiasan yang berulang terus, dan versi diam yang tetap terbaca untuk `prefers-reduced-motion`.

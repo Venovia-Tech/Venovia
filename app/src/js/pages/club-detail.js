@@ -89,7 +89,7 @@ function renderInfo() {
   const st = tableStatus(club.id, t.id, date);
   const ins = tableInsight(club, t);
   const fits = t.cap >= guests;
-  box.innerHTML = `<div class="row" style="justify-content:space-between"><div><span class="eyebrow">${esc(TABLE_CATS[t.cat].label)}</span><h3 style="color:#fff;font-size:1.4rem">Meja ${t.id}</h3></div>
+  box.innerHTML = `<div class="row" style="justify-content:space-between"><div><span class="eyebrow">${esc(TABLE_CATS[t.cat].label)}</span><h3 style="color:var(--text);font-size:1.4rem">Meja ${t.id}</h3></div>
       <span class="badge ${st === 'few' ? 'warn' : 'ok'}">${st === 'few' ? 'Hampir penuh' : 'Tersedia'}</span></div>
     <div class="kv"><div><b>${ins.dist.toFixed(1)} m</b><span>Ke ${esc(club.plan.stage.label.toLowerCase())}</span></div><div><b>s/d ${t.cap}</b><span>Orang</span></div><div><b>${rupiahShort(t.min)}</b><span>Min. spend</span></div></div>
     <div class="pros"><div><h4 class="g">Kelebihan</h4><ul>${ins.pros.map((x) => `<li>${esc(x)}</li>`).join('') || '<li>Posisi seimbang</li>'}</ul></div><div><h4 class="y">Perlu diketahui</h4><ul>${ins.cons.map((x) => `<li>${esc(x)}</li>`).join('') || '<li>Tidak ada catatan khusus</li>'}</ul></div></div>
@@ -186,7 +186,7 @@ async function loadLive() {
 }
 if (CONFIG.live) {
   when.addEventListener('change', loadLive);
-  $('[data-plan]').insertAdjacentHTML('beforebegin', '<p class="small" data-live-note style="color:#fcd34d"></p>');
+  $('[data-plan]').insertAdjacentHTML('beforebegin', '<p class="small" data-live-note style="color:var(--warn)"></p>');
   const agree = $('[data-res] [name=agree]')?.nextElementSibling;
   if (agree) agree.innerHTML = 'Saya memahami ketentuan min. spend &amp; deposit. Meja ditahan sementara sampai deposit dibayar.<span class="err" style="display:block"></span>';
   const btn = $('[data-res] button[type=submit]');

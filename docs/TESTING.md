@@ -61,7 +61,7 @@ Branch `claude/project-thread-7ycj0t` (dari `development`).
 ### Putaran v4 — redesain sinematik (24 Des 2026)
 
 Branch `claude/project-thread-601yz1` (dari `development`).
-- `npm test`: **68/68 lulus**. Baru: jendela huruf O dan lengkung kursi di beranda, foto hero, menu Discover, penunjuk langkah, gerak dikurangi, tombol Back menjaga filter, tablet 768/1024 px tanpa pelebaran, semua tautan kategori beranda ada hasilnya.
+- `npm test`: **68/68 lulus**. Baru: isi hero tidak bertumpuk di layar pendek (5 ukuran layar), klub pilihan dan lengkung kursi di beranda, foto hero, menu Discover, penunjuk langkah, gerak dikurangi, tombol Back menjaga filter, tablet 768/1024 px tanpa pelebaran, semua tautan kategori beranda ada hasilnya.
 - Bisa dijalankan paralel: `SHARD=1/4 npm test` … `SHARD=4/4 npm test`; satu uji saja: `ONLY="Hero" npm test`.
 - `npm run test:live`: **20/20 lulus**.
 - Belum diuji di Safari dan HP fisik.

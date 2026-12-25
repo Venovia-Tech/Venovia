@@ -6,9 +6,6 @@ import { venueCard, emptyState } from '../components/cards.js';
 import { CONFIG } from '../config.js';
 import { liveList } from '../components/live-list.js';
 import { searchVenues } from '../core/api.js';
-import { mountHero } from '../components/hero.js';
-
-mountHero($('[data-hero]'), [{ hero: 'ballroom' }, { hero: 'golden' }, { hero: 'gbk' }]);
 
 const live = CONFIG.live ? liveList({ fetchPage: searchVenues, card: venueCard, emptyMsg: 'Belum ada venue yang cocok' }) : null;
 if (live) $('[data-src-badge]').textContent = 'Dari database · data contoh';
