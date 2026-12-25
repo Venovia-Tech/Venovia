@@ -79,57 +79,60 @@ await test('Beranda: tanpa 3D, semua kartu menuju halaman detail', 'desktop', as
   await page.goto(BASE, { waitUntil: 'networkidle' });
   await page.waitForTimeout(800);
   expect(await page.locator('canvas:not([data-bowl]), [data-pov], .pov-viewport').count() === 0, 'ada viewer 3D di beranda');
-  const hrefs = await page.locator('[data-venues] a.fv-item, [data-events] a.ed-main, [data-events] a.ed-item').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
-  expect(hrefs.length === 9, `jumlah kartu ${hrefs.length}`);
-  expect(hrefs.every((h) => /(venue|acara)\/detail\.html\?id=/.test(h)), 'ada kartu tanpa tautan detail');
+  const hrefs = await page.locator('[data-clubs] a.cut, [data-venues] a.fv-item, [data-events] a.ed-main, [data-events] a.ed-item').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+  expect(hrefs.length === 11, `jumlah kartu ${hrefs.length}`);
+  expect(hrefs.every((h) => /(meja|venue|acara)\/detail\.html\?id=/.test(h)), 'ada kartu tanpa tautan detail');
   await page.locator('[data-venues] a.fv-item').first().click();
   await page.waitForURL(/venue\/detail/);
   expect(await page.locator('form[data-inquiry]').count() === 1, 'formulir penawaran tidak muncul di detail');
 });
 
-// 2b) Beranda v4: tiga pilar + tautan kategori, filter acara
-await test('Beranda: 3 pilar, tautan kategori, filter acara', 'desktop', async (page) => {
+// 2b) Beranda: klub, venue, acara; filter acara
+await test('Beranda: 4 klub, 3 venue, filter acara, lengkung kursi', 'desktop', async (page) => {
   await page.goto(BASE, { waitUntil: 'networkidle' });
-  const pillars = await page.locator('[data-pillars] .pillar .btn').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
-  expect(pillars.length === 3 && /venue\/$/.test(pillars[0]) && /meja\/$/.test(pillars[1]) && /acara\/$/.test(pillars[2]), `pilar salah: ${pillars}`);
-  const cats = await page.locator('[data-pillars] ul a').evaluateAll((as) => as.map((a) => a.href));
-  expect(cats.length === 15, `tautan kategori ${cats.length}`);
+  const clubs = await page.locator('[data-clubs] a.cut').evaluateAll((as) => as.map((a) => a.href));
+  expect(clubs.length === 4 && clubs.every((h) => /meja\/detail\.html\?id=/.test(h)), `klub salah: ${clubs}`);
+  expect(await page.locator('[data-venues] a.fv-item').count() === 3, 'venue pilihan bukan 3');
   await page.click('[data-ed-filter] [data-ed="olahraga"]');
   const t = await page.locator('[data-events]').innerText();
   expect(/Olahraga/.test(t) && !/Nightlife/.test(t), 'filter acara olahraga tidak bekerja');
   expect((await page.locator('[data-ed-filter] [data-ed="olahraga"]').getAttribute('aria-pressed')) === 'true', 'chip filter tidak aktif');
-  for (const h of cats) {
-    await page.goto(h, { waitUntil: 'networkidle' });
-    expect(await page.locator('[data-results] .card').count() > 0, `kategori tanpa hasil: ${h}`);
-  }
-});
-
-await test('Hero: foto kecil mengganti latar', 'desktop', async (page) => {
-  await page.goto(BASE, { waitUntil: 'networkidle' });
-  const before = await page.locator('[data-hero-label]').innerText();
-  await page.locator('[data-thumbs] .thumb').last().click();
-  await page.waitForTimeout(1200);
-  expect((await page.locator('[data-hero-label]').innerText()) !== before, 'label hero tidak berganti');
-  expect(await page.locator('.cine-slide.on img').last().evaluate((i) => i.complete && i.naturalWidth > 0), 'foto hero tidak termuat');
-});
-
-await test('Beranda: jendela huruf O membuka pilar pertama, lengkung kursi tergambar', 'desktop', async (page) => {
-  await page.goto(BASE, { waitUntil: 'networkidle' });
-  await page.waitForTimeout(500);
-  const go = async (k) => { await page.evaluate((v) => scrollTo({ top: document.querySelector('#discover').getBoundingClientRect().top + scrollY + innerHeight * v, behavior: 'instant' }), k); await page.waitForTimeout(400); };
-  const state = () => page.evaluate(() => { const p = document.querySelector('.portal'); return { o: +getComputedStyle(p.querySelector('.container')).opacity, clip: p.querySelector('.ph').style.clipPath }; });
-  await go(0.05);
-  const a = await state();
-  expect(a.o < 0.05 && /inset\([1-9]/.test(a.clip), `jendela O tidak terpasang: ${JSON.stringify(a)}`);
-  await go(0.95);
-  expect((await state()).o > 0.95, 'isi pilar pertama tidak muncul');
-  await page.locator('.portal .btn').click();
-  await page.waitForURL(/venue\//);
-  await page.goto(BASE, { waitUntil: 'networkidle' });
   await page.locator('[data-bowl]').scrollIntoViewIfNeeded();
   await page.waitForTimeout(2500);
   const ink = await page.locator('[data-bowl]').evaluate((c) => c.getContext('2d').getImageData(0, 0, c.width, c.height).data.filter((v, i) => i % 4 === 3 && v > 40).length);
   expect(ink > 2000, `lengkung kursi kosong (${ink})`);
+  await page.locator('[data-clubs] a.cut').first().click();
+  await page.waitForURL(/meja\/detail/);
+});
+
+// Laporan pengguna (Safari, layar laptop 1280×720): isi hero bertumpuk dengan bagian di bawahnya
+await test('Hero: isi tidak bertumpuk di layar pendek', 'desktop', async (page) => {
+  for (const [width, height] of [[1280, 720], [1280, 600], [1024, 640], [768, 1024], [390, 664]]) {
+    await page.setViewportSize({ width, height });
+    for (const p of ['', 'meja/', 'venue/', 'acara/']) {
+      await page.goto(BASE + p, { waitUntil: 'load' });
+      await page.waitForTimeout(1500); // animasi masuk selesai
+      const bad = await page.evaluate(() => {
+        const box = (e) => e.getBoundingClientRect();
+        const hero = document.querySelector('.cine'), out = [];
+        const items = [document.querySelector('.site-header'), ...hero.querySelectorAll('h1, .lead, .cine-nav, .find')];
+        for (let i = 1; i < items.length; i++) if (box(items[i]).top < box(items[i - 1]).bottom - 1) out.push(`${items[i].className || items[i].tagName} menindih`);
+        if (box(items.at(-1)).bottom > box(hero).bottom) out.push('isi keluar dari hero');
+        if (box(hero.nextElementSibling).top < box(hero).bottom - 1) out.push('bagian berikutnya menindih hero');
+        return out;
+      });
+      expect(!bad.length, `/${p} ${width}×${height}: ${bad.join(', ')}`);
+    }
+  }
+});
+
+await test('Hero: garis penanda mengganti latar', 'desktop', async (page) => {
+  await page.goto(BASE, { waitUntil: 'networkidle' });
+  const before = await page.locator('[data-hero-label]').innerText();
+  await page.locator('[data-hero] .bars button').last().click();
+  await page.waitForTimeout(1200);
+  expect((await page.locator('[data-hero-label]').innerText()) !== before, 'label hero tidak berganti');
+  expect(await page.locator('.cine-slide.on img').last().evaluate((i) => i.complete && i.naturalWidth > 0), 'foto hero tidak termuat');
 });
 
 await test('Menu Discover: buka, tutup dengan Esc, menuju halaman', 'desktop', async (page) => {
@@ -195,7 +198,7 @@ await test('Beranda HP: menu, pencarian & kartu bisa disentuh', 'mobile', async 
   await page.click('.menu-btn');
   expect(await page.locator('.mobile-nav.open').count() === 1, 'menu HP tidak terbuka');
   await page.keyboard.press('Escape');
-  const small = await page.evaluate(() => [...document.querySelectorAll('.find .btn, .menu-btn, .chip, .seg button, .tabbar a, .pillar li a, .thumb')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.height < 40; }).length);
+  const small = await page.evaluate(() => [...document.querySelectorAll('.find .btn, .menu-btn, .chip, .seg button, .tabbar a, .bars button')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.height < 40; }).length);
   expect(small === 0, `${small} target sentuh lebih kecil dari 40px`);
 });
 
@@ -359,8 +362,8 @@ await test('Bahasa: tombol EN → Inggris, tombol ID → kembali Indonesia', 'de
   await page.waitForTimeout(300);
   expect((await page.getAttribute('html', 'lang')) === 'en', 'lang tidak berubah ke en');
   expect((await page.locator('.home-hero .lead').innerText()).startsWith('Your destination'), 'teks hero belum diterjemahkan');
-  expect((await page.locator('[data-venues]').innerText()).includes('pillar-free'), 'kartu dinamis belum diterjemahkan');
-  expect((await page.locator('.intro .big').innerText()).startsWith('One place'), 'pernyataan pembuka belum diterjemahkan');
+  expect((await page.locator('[data-clubs]').innerText()).includes('Nightclub'), 'kartu dinamis belum diterjemahkan');
+  expect((await page.locator('#discover .hd p').innerText()).startsWith('Pick your club'), 'kalimat bagian klub belum diterjemahkan');
   // halaman lain tetap Inggris (disimpan di perangkat), termasuk teks dari JS
   await page.goto(BASE + 'meja/detail.html?id=obsidian-club', { waitUntil: 'networkidle' });
   await page.locator('.tbl:not(.booked):not(.dim)').first().click();

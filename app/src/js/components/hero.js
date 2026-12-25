@@ -1,4 +1,4 @@
-// Hero sinematik: latar berganti dengan crossfade, dikendalikan gambar kecil, panah, atau waktu.
+// Hero sinematik: latar berganti dengan crossfade, dikendalikan garis penanda atau waktu.
 // Berhenti saat kursor/fokus ada di kendali, saat tab tidak aktif, dan bila "kurangi gerakan" menyala.
 import { $, $$, esc, ROOT, img } from '../core/util.js';
 import { MOTION_OK } from '../core/motion.js';
@@ -24,7 +24,7 @@ export function mountHero(root, slides, { onChange } = {}) {
   });
   const els = [...bg.children];
   const bars = $('.bars', root);
-  if (bars) bars.innerHTML = slides.map(() => '<i></i>').join('');
+  if (bars) bars.innerHTML = slides.map((x, i) => `<button type="button" data-slide="${i}" aria-label="${esc(x.label)}"><i></i></button>`).join('');
   root.style.setProperty('--dwell', `${DWELL}ms`);
   let cur = 0, timer;
 
@@ -39,8 +39,6 @@ export function mountHero(root, slides, { onChange } = {}) {
   const paint = () => {
     if (bars) [...bars.children].forEach((b, i) => { b.className = i < cur ? 'done' : i === cur ? 'on' : ''; });
     $$('[data-slide]', root).forEach((b) => b.setAttribute('aria-current', String(+b.dataset.slide === cur)));
-    const n = $('[data-n]', root);
-    if (n) n.textContent = `${String(cur + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
     onChange?.(cur);
   };
   const plan = () => {
@@ -62,11 +60,9 @@ export function mountHero(root, slides, { onChange } = {}) {
   root.addEventListener('click', (e) => {
     const t = e.target.closest('button[data-slide]');
     if (t) go(+t.dataset.slide);
-    const s = e.target.closest('[data-step-slide]');
-    if (s) go(cur + Number(s.dataset.stepSlide));
   });
   const pause = (v) => () => { root.classList.toggle('paused', v); if (v) clearTimeout(timer); else { paint(); plan(); } };
-  $$('.thumbs, .cine-nav, .find', root).forEach((z) => {
+  $$('.cine-nav, .find', root).forEach((z) => {
     z.addEventListener('mouseenter', pause(true)); z.addEventListener('mouseleave', pause(false));
     z.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) pause(true)(); });
     z.addEventListener('focusout', pause(false));
@@ -76,6 +72,3 @@ export function mountHero(root, slides, { onChange } = {}) {
   (window.requestIdleCallback || ((f) => setTimeout(f, 1200)))(() => fill(1));
   return { go };
 }
-
-export const thumbButton = (i, src, label, sub = '') =>
-  `<button class="thumb" type="button" data-slide="${i}" aria-label="${esc(label)}"><img src="${src}" alt="" width="400" height="250" decoding="async"><span class="cap">${esc(label)}${sub ? `<small>${esc(sub)}</small>` : ''}</span></button>`;

@@ -10,12 +10,11 @@
 <body data-page="acara" data-hero-header>
 <!--@header-->
 <main id="main">
-  <section class="cine cine-page" data-hero>
+  <section class="cine cine-page">
     <div class="cine-bg"><div class="cine-slide on"><picture><source media="(max-width: 640px) and (orientation: portrait)" srcset="../img/hero/crowd-m.webp"><img src="../img/hero/crowd-1280.webp" srcset="../img/hero/crowd-1280.webp 1280w, ../img/hero/crowd-2400.webp 2400w" sizes="100vw" alt="" width="2400" height="1500" decoding="async" fetchpriority="high"></picture></div></div>
     <div class="container cine-in">
-      <h1 data-no-i18n><span class="line"><span>Event</span></span><span class="line"><span style="--i:1">Discovery</span></span></h1>
+      <h1 data-no-i18n><span class="line"><span>Event Discovery</span></span></h1>
       <p class="lead rise">Konser, festival, dan pertandingan. Pilih kursi dari peta, lihat pandangannya ke panggung, lalu amankan tiketmu.</p>
-      <nav class="cat-row rise" style="--i:1" aria-label="Kategori acara"><a href="?cat=konser#hasil" data-cat-link="konser"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Konser</a><a href="?cat=festival#hasil" data-cat-link="festival"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>Festival</a><a href="?cat=olahraga#hasil" data-cat-link="olahraga"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5H4v2a3 3 0 0 0 3 3M17 5h3v2a3 3 0 0 1-3 3M12 14v4M8 20h8"/></svg>Olahraga</a><a href="?cat=pertunjukan#hasil" data-cat-link="pertunjukan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h11v7a5.5 5.5 0 0 1-11 0zM15 9h5v6a5 5 0 0 1-7 4M7.5 9h.01M11.5 9h.01M7.5 12.5a2.6 2.6 0 0 0 4 0"/></svg>Teater &amp; komedi</a><a href="?cat=nightlife#hasil" data-cat-link="nightlife"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14l-7 8zM12 12v7M8 20h8"/></svg>Nightlife</a></nav>
       <form class="find" style="margin-top:28px" id="cari" data-filters aria-label="Filter acara">
         <div class="sf"><label for="f-q">Cari</label><input id="f-q" name="q" type="search" placeholder="Artis, acara, venue"></div>
         <div class="sf"><label for="f-city">Kota</label><select id="f-city" name="city"><option value="">Semua kota</option></select></div>
@@ -25,13 +24,6 @@
       </form>
     </div>
     <span class="photo-note">Foto ilustrasi</span>
-  </section>
-
-  <section class="section-sm" aria-labelledby="feat-title">
-    <div class="container">
-      <div class="section-head"><div><h2 id="feat-title">Acara pilihan</h2></div></div>
-      <div class="grid grid-3" data-featured></div>
-    </div>
   </section>
 
   <div class="filter-bar"><div class="container filter-strip">

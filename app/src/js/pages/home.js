@@ -1,15 +1,13 @@
 // Beranda: identitas merek + penemuan. Tanpa mesin 3D di sini; 3D interaktif ada di halaman detail & POV.
-import { $, $$, esc, img, url, ROOT, todayISO, fmtDate, dateParts, rupiahShort } from '../core/util.js';
+import { $, $$, esc, img, url, todayISO, fmtDate, dateParts, rupiahShort } from '../core/util.js';
 import { observeReveal } from '../core/ui.js';
-import { MOTION_OK } from '../core/motion.js';
 import { ICON } from '../core/icons.js';
 import { VENUES, venueTypeLabel } from '../data/venues.js';
-import { CLUBS, TABLE_CATS, tableInsight } from '../data/clubs.js';
+import { CLUBS, clubTypeLabel } from '../data/clubs.js';
 import { EVENTS, eventCatLabel, minTicket } from '../data/events.js';
 import { CITIES } from '../data/cities.js';
-import { mountHero, thumbButton } from '../components/hero.js';
+import { mountHero } from '../components/hero.js';
 import { mountSeatBowl } from '../components/seat-bowl.js';
-import { clubPlanSVG, drawCone } from '../components/plans.js';
 
 // Tautan lama ke bagian yang kini ada di halaman Tentang
 if (['#cara-kerja', '#akses-awal'].includes(location.hash)) location.replace(url('tentang/') + location.hash);
@@ -21,14 +19,9 @@ const SLIDES = [
   { hero: 'ballroom', label: 'Ballroom hotel' },
   { hero: 'rooftop', label: 'Rooftop & lounge' },
 ];
-$('[data-thumbs]').innerHTML = SLIDES.slice(1).map((s, i) => thumbButton(i + 1, `${ROOT}img/hero/${s.hero}-t.webp`, s.label)).join('');
 mountHero($('[data-hero]'), SLIDES, { onChange: (i) => { $('[data-hero-label]').textContent = SLIDES[i].label; } });
 
 mountSeatBowl($('[data-bowl]'));
-
-// Pilar pertama dibuka lewat huruf O (hanya bila animasi boleh berjalan dan layar cukup tinggi)
-const portal = $('[data-portal]');
-if (MOTION_OK && matchMedia('(min-height: 541px)').matches) portal.classList.add('portal');
 
 // ---------- 2. Pencarian: Mau apa · Di mana · Kapan ----------
 const form = $('[data-search]');
@@ -64,18 +57,17 @@ form.addEventListener('submit', (e) => {
 });
 
 
-// Kota populer (pintasan ala Fever)
-const cityHref = (city) => (VENUES.some((v) => v.city === city) ? 'venue/' : CLUBS.some((c) => c.city === city) ? 'meja/' : 'acara/') + '?city=' + encodeURIComponent(city);
-$('[data-popular]').insertAdjacentHTML('beforeend', CITIES.map((c) => `<a href="${url(cityHref(c.id))}">${esc(c.id)}</a>`).join(''));
-
-// ---------- 3. Venue pilihan (satu per tipe) ----------
-const first = (t) => t.split(/(?<=[.!?])\s/)[0];
+// ---------- 3. Klub (potongan miring) & venue ----------
+// pos = bagian foto yang ditonjolkan saat dipotong tinggi
+const STRIP = [['obsidian-club', '86%'], ['velvet-room', '50%'], ['pulse-warehouse', '92%'], ['helios-sky', '46%']];
+$('[data-clubs]').innerHTML = STRIP.map(([id, pos]) => [CLUBS.find((c) => c.id === id), pos]).filter(([c]) => c).map(([c, pos], i) => `<a class="cut" style="--i:${i}" href="${url('meja/detail.html?id=' + c.id)}">
+  <img src="${img(c.img)}" srcset="${img(c.img, 'sm')} 640w, ${img(c.img)} 1600w" sizes="(max-width: 640px) 100vw, 50vw" style="object-position:${pos} 50%" alt="" loading="lazy" decoding="async" width="1600" height="1066">
+  <span class="cap"><b>${esc(c.name)}</b><span>${esc(clubTypeLabel(c.type))} · ${esc(c.city)}</span></span></a>`).join('');
 const byPrice = [...VENUES].sort((a, b) => b.priceFrom - a.priceFrom);
-const PICK = ['ballroom', 'corporate', 'wedding', 'stadium'];
+const PICK = ['ballroom', 'wedding', 'corporate'];
 $('[data-venues]').innerHTML = PICK.map((t) => byPrice.find((v) => v.type === t)).filter(Boolean).map((v) => `<a class="fv-item" href="${url('venue/detail.html?id=' + v.id)}">
-  <span class="ph"><img src="${img(v.img)}" srcset="${img(v.img, 'sm')} 640w, ${img(v.img)} 1600w" sizes="(max-width: 640px) 100vw, 58vw" alt="${esc(v.name)}" loading="lazy" decoding="async" width="1600" height="1066"></span>
-  <span class="txt"><span class="where">${esc(venueTypeLabel(v.type))} · ${esc(v.city)}</span><h3>${esc(v.name)}</h3><p>${esc(first(v.desc))}</p>
-  <span class="go-red"><i>${ICON.right}</i><span data-no-i18n>Explore Venue</span></span></span></a>`).join('');
+  <span class="ph"><img src="${img(v.img)}" srcset="${img(v.img, 'sm')} 640w, ${img(v.img)} 1600w" sizes="(max-width: 640px) 100vw, 33vw" alt="${esc(v.name)}" loading="lazy" decoding="async" width="1600" height="1066"></span>
+  <span class="txt"><h3>${esc(v.name)}</h3><span class="where">${esc(venueTypeLabel(v.type))} · ${esc(v.city)}</span></span></a>`).join('');
 
 // ---------- 4. Acara editorial ----------
 const upcoming = [...EVENTS].filter((e) => e.date >= todayISO()).sort((a, b) => a.date.localeCompare(b.date));
@@ -102,9 +94,9 @@ function renderEd(key) {
   const f = ED.find((x) => x[0] === key)[2];
   const list = upcoming.filter(f);
   const main = list.find((e) => e.featured && e.seatmap) || list.find((e) => e.featured) || list[0];
-  const rest = list.filter((e) => e !== main).slice(0, 4);
+  const rest = list.filter((e) => e !== main).slice(0, 3);
   $('[data-events]').innerHTML = main
-    ? edMain(main) + `<div class="ed-list">${rest.map(edItem).join('')}${rest.length < 4 ? `<a class="arrow-link" style="padding:12px" href="${url('acara/')}">Lihat semua acara</a>` : ''}</div>`
+    ? edMain(main) + `<div class="ed-list">${rest.map(edItem).join('')}${rest.length < 3 ? `<a class="arrow-link" style="padding:12px" href="${url('acara/')}">Lihat semua acara</a>` : ''}</div>`
     : `<div class="empty" style="grid-column:1/-1"><b>Belum ada acara untuk pilihan ini</b><button class="btn btn-ghost btn-sm" data-ed="all">Tampilkan semua</button></div>`;
   observeReveal($('[data-events]'));
   $$('[data-ed-filter] [data-ed]').forEach((b) => { b.setAttribute('aria-pressed', String(b.dataset.ed === key)); b.setAttribute('aria-selected', String(b.dataset.ed === key)); });
@@ -113,36 +105,8 @@ $('[data-ed-filter]').innerHTML = ED.map(([k, l]) => `<button class="chip" role=
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-ed]'); if (b) renderEd(b.dataset.ed); });
 renderEd('all');
 
-// ---------- 5. Promo POV 3D ----------
-// Gambar adalah hasil render mesin 3D situs ini dari meja yang sama dengan denah (scripts/render-pov.mjs).
-const club = CLUBS.find((c) => c.id === 'obsidian-club');
-const PEEK = ['V1', 'R2', 'B2'].map((id) => club.plan.tables.find((t) => t.id === id));
-const view = $('[data-peek-view]'), plan = $('[data-peek-plan]'), tabs = $('[data-peek-tabs]');
-view.insertAdjacentHTML('afterbegin', PEEK.map((t) => `<img src="${ROOT}img/pov/${t.id}.webp" alt="Pratinjau 3D dari meja ${t.id}" loading="lazy" decoding="async" width="1200" height="750">`).join(''));
-plan.innerHTML = clubPlanSVG(club, todayISO());
-$$('.tbl', plan).forEach((g) => { g.removeAttribute('tabindex'); g.removeAttribute('role'); });
-tabs.innerHTML = PEEK.map((t, i) => `<button class="chip" type="button" data-peek-i="${i}">${esc(TABLE_CATS[t.cat].label)} · ${tableInsight(club, t).dist.toFixed(1)} m ke DJ</button>`).join('') + '<small class="small">Hasil render 3D, bukan foto venue</small>';
-let peek = -1, peekTimer;
-function showPeek(i) {
-  peek = i;
-  $$('img', view).forEach((im, k) => im.classList.toggle('on', k === i));
-  $$('.tbl', plan).forEach((g) => g.classList.toggle('sel', g.dataset.id === PEEK[i].id));
-  drawCone($('svg', plan), PEEK[i], club.plan.stage);
-  $$('[data-peek-i]', tabs).forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
-}
-showPeek(0);
-tabs.addEventListener('click', (e) => { const b = e.target.closest('[data-peek-i]'); if (b) { clearInterval(peekTimer); showPeek(+b.dataset.peekI); } });
-if (MOTION_OK) new IntersectionObserver(([e]) => {
-  clearInterval(peekTimer);
-  if (e.isIntersecting && !tabs.dataset.used) peekTimer = setInterval(() => showPeek((peek + 1) % PEEK.length), 4200);
-}, { threshold: 0.4 }).observe(view);
-tabs.addEventListener('click', () => { tabs.dataset.used = '1'; });
-
-// ---------- 6. Partner: siapa saja ----------
+// ---------- 5. Partner: siapa saja ----------
 $('[data-pt-aud]').innerHTML = [['hotel', 'Hotel'], ['music', 'Klub malam'], ['dining', 'Restoran & lounge'], ['venue', 'Pemilik venue'], ['mic', 'Event organizer'], ['megaphone', 'Promotor']]
   .map(([ic, l]) => `<span>${ICON[ic]}${esc(l)}</span>`).join('');
 
 observeReveal();
-
-// Adegan gulir (GSAP) dimuat setelah halaman siap, supaya tidak memperlambat tampilan pertama.
-if (MOTION_OK) addEventListener('load', () => setTimeout(() => import('./home-scenes.js').then((m) => m.initScenes()).catch(() => portal.classList.remove('portal')), 60));
