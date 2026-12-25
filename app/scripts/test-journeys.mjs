@@ -78,7 +78,7 @@ await test('Beranda: cari Meja & VIP → hasil pencarian', 'desktop', async (pag
 await test('Beranda: tanpa 3D, semua kartu menuju halaman detail', 'desktop', async (page) => {
   await page.goto(BASE, { waitUntil: 'networkidle' });
   await page.waitForTimeout(800);
-  expect(await page.locator('canvas, [data-pov], .pov-viewport').count() === 0, 'ada viewer 3D di beranda');
+  expect(await page.locator('canvas:not([data-bowl]), [data-pov], .pov-viewport').count() === 0, 'ada viewer 3D di beranda');
   const hrefs = await page.locator('[data-venues] a.fv-item, [data-events] a.ed-main, [data-events] a.ed-item').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
   expect(hrefs.length === 9, `jumlah kartu ${hrefs.length}`);
   expect(hrefs.every((h) => /(venue|acara)\/detail\.html\?id=/.test(h)), 'ada kartu tanpa tautan detail');
@@ -111,6 +111,25 @@ await test('Hero: foto kecil mengganti latar', 'desktop', async (page) => {
   await page.waitForTimeout(1200);
   expect((await page.locator('[data-hero-label]').innerText()) !== before, 'label hero tidak berganti');
   expect(await page.locator('.cine-slide.on img').last().evaluate((i) => i.complete && i.naturalWidth > 0), 'foto hero tidak termuat');
+});
+
+await test('Beranda: jendela huruf O membuka pilar pertama, lengkung kursi tergambar', 'desktop', async (page) => {
+  await page.goto(BASE, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(500);
+  const go = async (k) => { await page.evaluate((v) => scrollTo({ top: document.querySelector('#discover').getBoundingClientRect().top + scrollY + innerHeight * v, behavior: 'instant' }), k); await page.waitForTimeout(400); };
+  const state = () => page.evaluate(() => { const p = document.querySelector('.portal'); return { o: +getComputedStyle(p.querySelector('.container')).opacity, clip: p.querySelector('.ph').style.clipPath }; });
+  await go(0.05);
+  const a = await state();
+  expect(a.o < 0.05 && /inset\([1-9]/.test(a.clip), `jendela O tidak terpasang: ${JSON.stringify(a)}`);
+  await go(0.95);
+  expect((await state()).o > 0.95, 'isi pilar pertama tidak muncul');
+  await page.locator('.portal .btn').click();
+  await page.waitForURL(/venue\//);
+  await page.goto(BASE, { waitUntil: 'networkidle' });
+  await page.locator('[data-bowl]').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(2500);
+  const ink = await page.locator('[data-bowl]').evaluate((c) => c.getContext('2d').getImageData(0, 0, c.width, c.height).data.filter((v, i) => i % 4 === 3 && v > 40).length);
+  expect(ink > 2000, `lengkung kursi kosong (${ink})`);
 });
 
 await test('Menu Discover: buka, tutup dengan Esc, menuju halaman', 'desktop', async (page) => {

@@ -76,3 +76,16 @@ HP ≤ 640 px · Tablet ≤ 960 px (menu jadi panel, tab bar bawah, bar booking 
 2. Satu tombol utama per layar/panel.
 3. Data contoh selalu diberi label demo; jangan klaim pembayaran berfungsi bila belum.
 4. Ikon: SVG garis buatan sendiri di `core/icons.js`, bukan emoji.
+
+## Bentuk khas (bukan hiasan umum)
+
+Semua bentuk diturunkan dari logo atau dari produk. Jangan menambah gumpalan warna, bola kaca, titik acak, atau garis cahaya.
+
+| Bentuk | Asal | Dipakai di |
+|---|---|---|
+| Lengkung kursi (`components/seat-bowl.js`) | Denah kursi dan garis pandang | Pernyataan pembuka beranda. Berpindah 3 kali lalu diam; mengikuti kursor |
+| Jendela huruf O (`.portal`) | Huruf O pada VENOVIA | Pilar pertama beranda |
+| Potongan miring | Kemiringan huruf V | Pergantian pilar, foto partner, foto kartu saat muncul, foto hero halaman dalam |
+| Sobekan tiket | Tiket fisik | Kartu acara utama |
+
+Aturan: paling banyak 1–2 gerak utama per layar, tanpa animasi hiasan yang berulang terus, dan versi diam yang tetap terbaca untuk `prefers-reduced-motion`.

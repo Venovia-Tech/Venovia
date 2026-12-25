@@ -8,6 +8,7 @@ import { CLUBS, TABLE_CATS, tableInsight } from '../data/clubs.js';
 import { EVENTS, eventCatLabel, minTicket } from '../data/events.js';
 import { CITIES } from '../data/cities.js';
 import { mountHero, thumbButton } from '../components/hero.js';
+import { mountSeatBowl } from '../components/seat-bowl.js';
 import { clubPlanSVG, drawCone } from '../components/plans.js';
 
 // Tautan lama ke bagian yang kini ada di halaman Tentang
@@ -22,6 +23,12 @@ const SLIDES = [
 ];
 $('[data-thumbs]').innerHTML = SLIDES.slice(1).map((s, i) => thumbButton(i + 1, `${ROOT}img/hero/${s.hero}-t.webp`, s.label)).join('');
 mountHero($('[data-hero]'), SLIDES, { onChange: (i) => { $('[data-hero-label]').textContent = SLIDES[i].label; } });
+
+mountSeatBowl($('[data-bowl]'));
+
+// Pilar pertama dibuka lewat huruf O (hanya bila animasi boleh berjalan dan layar cukup tinggi)
+const portal = $('[data-portal]');
+if (MOTION_OK && matchMedia('(min-height: 541px)').matches) portal.classList.add('portal');
 
 // ---------- 2. Pencarian: Mau apa · Di mana · Kapan ----------
 const form = $('[data-search]');
@@ -138,4 +145,4 @@ $('[data-pt-aud]').innerHTML = [['hotel', 'Hotel'], ['music', 'Klub malam'], ['d
 observeReveal();
 
 // Adegan gulir (GSAP) dimuat setelah halaman siap, supaya tidak memperlambat tampilan pertama.
-if (MOTION_OK) addEventListener('load', () => setTimeout(() => import('./home-scenes.js').then((m) => m.initScenes()).catch(() => {}), 300));
+if (MOTION_OK) addEventListener('load', () => setTimeout(() => import('./home-scenes.js').then((m) => m.initScenes()).catch(() => portal.classList.remove('portal')), 60));
