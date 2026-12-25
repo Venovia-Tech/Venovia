@@ -247,6 +247,9 @@ a:hover > .txt .go-red i, a.go-red:hover i { transform: translateX(6px); backgro
 
 /* Acara: satu sorotan + daftar bergaris */
 .ed-main { border: 0; border-radius: var(--r); min-height: 620px; }
+.ed-main { --n: 15px; --y: 92px; -webkit-mask: radial-gradient(circle var(--n) at 0 calc(100% - var(--y)), #0000 98%, #000) 0 / 51% 100% no-repeat, radial-gradient(circle var(--n) at 100% calc(100% - var(--y)), #0000 98%, #000) 100% / 51% 100% no-repeat; mask: radial-gradient(circle var(--n) at 0 calc(100% - var(--y)), #0000 98%, #000) 0 / 51% 100% no-repeat, radial-gradient(circle var(--n) at 100% calc(100% - var(--y)), #0000 98%, #000) 100% / 51% 100% no-repeat; }
+.ed-main .in > .row:last-child { position: relative; padding-top: 26px; }
+.ed-main .in > .row:last-child::before { content: ''; position: absolute; left: 0; right: 0; top: 0; border-top: 2px dashed rgba(247, 250, 255, 0.4); }
 .ed-main img { filter: none; }
 .ed-main::after { background: linear-gradient(180deg, rgba(8, 13, 24, 0) 30%, rgba(8, 13, 24, 0.94)); }
 .ed-main h3 { font-weight: 600; }
@@ -278,9 +281,24 @@ a:hover > .txt .go-red i, a.go-red:hover i { transform: translateX(6px); backgro
 /* Partner */
 .pt { border: 0; border-radius: var(--r-lg); background: var(--c-midnight); }
 .pt-media img { filter: none; }
-.pt-media::after { background: linear-gradient(90deg, transparent 55%, var(--c-midnight)); }
+.pt-media { clip-path: polygon(0 0, 100% 0, 76% 100%, 0 100%); }
+.pt-media::after { display: none; }
+.pt-aud { display: flex; flex-wrap: wrap; gap: 4px 0; }
+.pt-aud span { border: 0; background: none; padding: 0; font-weight: 600; min-height: 0; }
+.pt-aud span:not(:last-child)::after { content: '/'; margin: 0 10px; color: var(--accent); }
+.pt-aud svg { display: none; }
 .pt-terms { border: 0; background: none; gap: 24px; }
 .pt-terms div { background: none; padding: 14px 0 0; box-shadow: inset 0 1px 0 var(--line-strong); align-content: start; }
+
+/* Bentuk khas VENOVIA (semua diturunkan dari logo & denah, bukan hiasan umum):
+   1. lengkung kursi (.bowl)  2. jendela huruf O (.portal)  3. potongan miring searah huruf V (--cut)  4. sobekan tiket */
+.intro .container { position: relative; }
+.bowl { position: absolute; right: 24px; top: -56px; width: min(47%, 640px); height: calc(100% - 130px); max-height: 440px; }
+.portal-word { display: none; }
+.pillar.portal { margin-bottom: 90vh; margin-bottom: 90svh; }
+.portal .portal-word { display: block; position: absolute; z-index: 0; left: 50%; top: 50%; width: min(86vw, 1240px); transform: translate(-50%, -50%); overflow: visible; fill: none; stroke: rgba(247, 250, 255, 0.7); stroke-width: 1; }
+.portal .portal-word path { vector-effect: non-scaling-stroke; }
+.portal .container, .portal .shade { z-index: 1; }
 
 /* ======================= E. POV 3D ======================= */
 /* Halaman POV: penampil 3D asli memenuhi layar, kontrol mengambang */
@@ -339,9 +357,13 @@ body:has(.flow) .sticky, body:has(.flow) .ticket-side { top: calc(var(--header-h
 .motion .reveal { opacity: 0; transform: translateY(36px); transition: opacity 0.9s var(--ease-out) var(--d, 0ms), transform 1.1s var(--ease-out) var(--d, 0ms); }
 .motion .reveal.in { opacity: 1; transform: none; }
 /* Foto: tirai terbuka + zoom keluar */
-.motion .reveal .media, .motion .reveal.fv-item .ph, .motion .reveal.ed-main { clip-path: inset(0 0 18% 0 round var(--r)); transition: clip-path 1.2s var(--ease-out) var(--d, 0ms); }
-.motion .reveal.in .media, .motion .reveal.in.fv-item .ph, .motion .reveal.in.ed-main { clip-path: inset(0 0 0 0 round var(--r)); }
+.motion .reveal .media, .motion .reveal.fv-item .ph, .motion .reveal.ed-main { clip-path: polygon(0 0, 62% 0, 30% 100%, 0 100%); transition: clip-path 1.2s var(--ease-out) var(--d, 0ms); }
+.motion .reveal.in .media, .motion .reveal.in.fv-item .ph, .motion .reveal.in.ed-main { clip-path: polygon(0 0, 146% 0, 114% 100%, 0 100%); }
 .motion .reveal.ed-main { transition: clip-path 1.2s var(--ease-out), opacity 0.9s var(--ease-out), transform 1.1s var(--ease-out); }
+/* Hero halaman dalam: foto terbuka searah huruf V */
+.motion .cine-page .cine-bg, .motion .page-hero .bg { animation: aperture 1.3s var(--ease-cine) both; }
+@keyframes aperture { from { clip-path: polygon(38% 0, 100% 0, 100% 100%, 84% 100%); } to { clip-path: polygon(-46% 0, 100% 0, 100% 100%, 0 100%); } }
+.motion .footer-word .wordmark { overflow: hidden; }
 /* Judul besar: kata demi kata */
 .motion [data-words] .w { display: inline-block; opacity: 0.14; transition: opacity 0.8s linear calc(var(--i) * 45ms); }
 .motion [data-words].in .w { opacity: 1; }
@@ -382,6 +404,9 @@ html.lenis, html.lenis body { height: auto; }
   .header-actions { gap: 18px; }
 }
 @media (max-width: 960px) {
+  .bowl { position: static; display: block; width: 100%; max-width: 560px; height: 230px; margin-top: 28px; }
+  .intro .find { margin-top: 28px; }
+  .pt-media { clip-path: polygon(0 0, 100% 0, 100% 78%, 0 100%) !important; }
   .main-nav, .header-actions .hide-md, .disc { display: none; }
   .home-hero { min-height: calc(100svh - 64px); }
   .menu-btn { display: inline-flex; }
@@ -460,3 +485,6 @@ html.lenis, html.lenis body { height: auto; }
 }
 
 @media (min-width: 961px) { .filter-strip .chips { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); padding-right: 36px; } }
+
+/* Label bagian: kalimat biasa, bukan huruf kapital renggang */
+.eyebrow { text-transform: none; letter-spacing: 0; font-size: 1rem; font-weight: 600; }

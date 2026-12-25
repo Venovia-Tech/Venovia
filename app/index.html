@@ -32,6 +32,7 @@
   <section class="intro" aria-label="Cari">
     <div class="container">
       <p class="big" data-words>Satu tempat untuk menemukan ruang, memesan meja, dan masuk ke acara yang kamu tunggu.</p>
+      <canvas class="bowl" data-bowl aria-hidden="true"></canvas>
       <form class="find" data-search aria-label="Cari venue, meja, atau acara">
         <div class="sf"><label for="s-what">Pengalaman</label><select id="s-what" name="what"><option value="venue">Sewa venue acara</option><option value="meja">Meja &amp; VIP di klub</option><option value="tiket">Tiket konser &amp; acara</option></select></div>
         <div class="sf"><label for="s-city">Kota</label><select id="s-city" name="city"><option value="">Semua kota</option></select></div>
@@ -45,7 +46,8 @@
 
   <!-- 03 · Tiga pilar bisnis -->
   <div id="discover" data-pillars>
-    <section class="pillar" aria-labelledby="p1">
+    <section class="pillar" aria-labelledby="p1" data-portal>
+      <svg class="portal-word" viewBox="0 0 792 100" aria-hidden="true"><g class="pw-l"><path d="M0 0h27l33 69L93 0h27L74 100H46z"/><path d="M130 0h94v20h-72v20h66v19h-66v21h72v20h-94z"/><path d="M246 0h25l61 65V0h22v100h-24l-62-66v66h-22z"/></g><g class="pw-r"><path d="M512 0h27l33 69 33-69h27l-46 100h-28z"/><path d="M643 0h22v100h-22z"/><path d="M672 100l46-100h28l46 100h-27l-33-69-33 69z"/></g></svg>
       <div class="ph"><picture><source media="(max-width: 640px) and (orientation: portrait)" srcset="{{root}}img/hero/golden-m.webp"><img src="{{root}}img/hero/golden-1280.webp" srcset="{{root}}img/hero/golden-1280.webp 1280w, {{root}}img/hero/golden-2400.webp 2400w" sizes="100vw" alt="" width="2400" height="1500" decoding="async" loading="lazy"></picture></div>
       <div class="container">
         <div><h2 id="p1" data-no-i18n>FIND THE PERFECT SPACE.</h2><p>Temukan venue istimewa untuk setiap acara, dari ruang privat sampai stadion.</p><a class="btn btn-primary btn-lg" href="{{root}}venue/"><span data-no-i18n>Explore Venues</span><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></a></div>
