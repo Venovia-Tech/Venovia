@@ -6,6 +6,9 @@ import { eventCard, emptyState } from '../components/cards.js';
 import { CONFIG } from '../config.js';
 import { liveList } from '../components/live-list.js';
 import { searchEvents } from '../core/api.js';
+import { mountHero } from '../components/hero.js';
+
+mountHero($('[data-hero]'), [{ hero: 'crowd' }, { hero: 'beams' }, { hero: 'stadium' }]);
 
 const live = CONFIG.live ? liveList({ fetchPage: searchEvents, card: eventCard, emptyMsg: 'Belum ada acara yang cocok' }) : null;
 if (live) $('[data-src-badge]').textContent = 'Dari database · data contoh';
@@ -64,8 +67,9 @@ function render(opts) {
   setParams({ ...f, date: f.when === 'date' ? f.date : '', cat });
 }
 
-form.addEventListener('input', render);
-form.addEventListener('submit', (e) => { e.preventDefault(); render(); });
+document.addEventListener('input', (e) => { if (e.target.form === form) render(); });
+form.addEventListener('submit', (e) => { e.preventDefault(); render({ immediate: true }); $('#hasil').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+$$('[data-cat-link]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); cat = a.dataset.catLink; render({ immediate: true }); $('#hasil').scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
 catWrap.addEventListener('click', (e) => { const b = e.target.closest('[data-cat]'); if (b) { cat = b.dataset.cat; render({ immediate: true }); } });
 $('[data-results]').addEventListener('click', (e) => { if (e.target.closest('[data-reset]')) { form.reset(); cat = ''; render(); } });
 render({ immediate: true });

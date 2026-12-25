@@ -35,7 +35,7 @@ tabs.innerHTML = Object.entries(AUD).map(([k, a]) => `<button role="tab" data-a=
 function render() {
   const a = AUD[aud];
   $$('[data-a]', tabs).forEach((b) => b.setAttribute('aria-selected', String(b.dataset.a === aud)));
-  $('[data-aud-body]').innerHTML = `<h2>${esc(a.title)}</h2><ul class="list-check" style="grid-template-columns:1fr">${a.points.map((x) => `<li><span style="width:20px;height:20px;color:var(--blue);flex:none">${ICON.check}</span>${esc(x)}</li>`).join('')}</ul>
+  $('[data-aud-body]').innerHTML = `<h2>${esc(a.title)}</h2><ul class="list-check" style="grid-template-columns:1fr">${a.points.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
     <div class="row"><a class="btn btn-primary" href="#daftar">Daftar pilot gratis</a><a class="btn btn-ghost" href="#harga">Lihat biaya</a></div>`;
   const head = aud === 'eo' ? ['Kategori', 'Terjual', 'Persentase', 'Status'] : aud === 'venue' ? ['Kode', 'Acara', 'Tanggal', 'Status'] : ['Kode', 'Meja', 'Jam datang', 'Status'];
   $('[data-dash]').innerHTML = `<div class="dash-kpis">${a.kpis.map(([k, v]) => `<div><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join('')}</div>
@@ -55,7 +55,7 @@ $('[data-faq]').innerHTML = [
   ['Bagaimana dengan deposit dan pembayaran?', 'Versi live akan memakai payment gateway berlisensi di Indonesia. Situs ini masih versi demo, belum ada pembayaran yang diproses.'],
 ].map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
 
-$('[data-get]').innerHTML = ['Listing & denah interaktif', 'Pratinjau 3D dari denah', 'Dasbor reservasi', 'Pendampingan onboarding', 'Laporan mingguan'].map((x) => `<li><span style="width:18px;height:18px;color:var(--blue);flex:none">${ICON.check}</span>${x}</li>`).join('');
+$('[data-get]').innerHTML = ['Listing & denah interaktif', 'Pratinjau 3D dari denah', 'Dasbor reservasi', 'Pendampingan onboarding', 'Laporan mingguan'].map((x) => `<li>${x}</li>`).join('');
 $('[data-get]').style.gridTemplateColumns = '1fr';
 const direct = [];
 if (CONFIG.whatsapp) direct.push(`<a class="btn btn-dark btn-sm" href="https://wa.me/${encodeURIComponent(CONFIG.whatsapp)}?text=${encodeURIComponent('Halo VENOVIA, saya tertarik program pilot mitra.')}" target="_blank" rel="noopener">Chat WhatsApp</a>`);

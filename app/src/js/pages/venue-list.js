@@ -6,6 +6,9 @@ import { venueCard, emptyState } from '../components/cards.js';
 import { CONFIG } from '../config.js';
 import { liveList } from '../components/live-list.js';
 import { searchVenues } from '../core/api.js';
+import { mountHero } from '../components/hero.js';
+
+mountHero($('[data-hero]'), [{ hero: 'ballroom' }, { hero: 'golden' }, { hero: 'gbk' }]);
 
 const live = CONFIG.live ? liveList({ fetchPage: searchVenues, card: venueCard, emptyMsg: 'Belum ada venue yang cocok' }) : null;
 if (live) $('[data-src-badge]').textContent = 'Dari database · data contoh';
@@ -53,8 +56,8 @@ function render(opts) {
   setParams({ ...f, type, kind });
 }
 
-form.addEventListener('input', render);
-form.addEventListener('submit', (e) => { e.preventDefault(); render(); });
+document.addEventListener('input', (e) => { if (e.target.form === form) render(); });
+form.addEventListener('submit', (e) => { e.preventDefault(); render({ immediate: true }); $('#hasil').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
 typeWrap.addEventListener('click', (e) => { const b = e.target.closest('[data-type]'); if (b) { type = b.dataset.type; render({ immediate: true }); } });
 $('[data-results]').addEventListener('click', (e) => {
   if (!e.target.closest('[data-reset]')) return;

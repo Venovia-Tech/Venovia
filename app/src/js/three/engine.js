@@ -145,6 +145,8 @@ export class PovViewer {
         this.pos.y += Math.sin(e * Math.PI) * Math.min(6, from.p.distanceTo(to.p) * 0.15);
         this.target.lerpVectors(from.t, to.t, e);
         this.yaw = from.yaw * (1 - e); this.pitch = from.pitch * (1 - e);
+        // lensa melebar sedikit di tengah perjalanan, lalu kembali: terasa bergerak, bukan melompat
+        if (!this._zoomed) { this.camera.fov = this.fovBase + Math.sin(e * Math.PI) * 7; this.camera.updateProjectionMatrix(); }
         if (k >= 1) this.tween = null;
       }
       this._applyCamera();

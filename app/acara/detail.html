@@ -5,11 +5,11 @@
 <title>Detail Acara — VENOVIA</title>
 <meta name="description" content="Detail acara, kategori tiket, peta kursi, dan pandangan dari kursi.">
 </head>
-<body data-page="acara" data-no-tabbar>
+<body data-page="acara" data-cta="acara-detail" data-no-tabbar data-hero-header>
 <!--@header-->
 <main id="main">
-  <section class="page-hero with-img" style="padding:48px 0 40px">
-    <div class="bg"><img data-hero-img src="" alt="" width="1280" height="853"></div>
+  <section class="page-hero detail">
+    <div class="bg"><img data-hero-img data-vt src="data:," alt="" width="1280" height="853"></div>
     <div class="container">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="../">Beranda</a><span>/</span><a href="./">Acara &amp; Tiket</a><span>/</span><span data-crumb></span></nav>
       <div class="row"><span class="badge light" data-cat></span><span class="badge demo">Acara demo</span></div>
@@ -19,6 +19,10 @@
     </div>
   </section>
 
+  <nav class="flow" aria-label="Langkah pemesanan" data-flow><div class="container"><ol>
+    <li class="now"><a href="#tiket" data-n="1">Pilih tiket</a></li><li><a href="#peta" data-n="2">Peta kursi</a></li><li><a href="#pandangan" data-n="3">Pandangan 3D</a></li><li><a href="#ringkasan" data-n="4">Pesan</a></li>
+  </ol></div></nav>
+
   <section class="section dark" style="padding:44px 0 64px" id="tiket" aria-labelledby="tiket-title">
     <div class="container">
       <div class="step-h"><span class="n">1</span><h2 id="tiket-title">Pilih tiket</h2></div>
@@ -26,7 +30,7 @@
       <div class="ticket-layout">
         <div class="stack" style="gap:18px">
           <div class="stack" style="gap:10px" data-tickets></div>
-          <div class="plan-wrap" data-map-wrap data-map-section aria-labelledby="map-title">
+          <div class="plan-wrap" id="peta" data-map-wrap data-map-section aria-labelledby="map-title">
             <div class="row" style="justify-content:space-between"><h3 id="map-title" style="color:#fff;font-size:1.15rem" data-map-title>Peta kursi</h3><span class="xs" style="color:var(--muted-dark)">Ketuk kursi untuk memilih (maks. 8)</span></div>
             <div data-map></div>
             <div class="legend" data-map-legend></div>
@@ -34,9 +38,9 @@
           </div>
         </div>
         <aside class="stack ticket-side" style="gap:14px">
-          <div data-pov class="pov-box"></div>
+          <div data-pov class="pov-box" id="pandangan"></div>
           <div class="card-panel tbl-info" data-seat-info><p class="muted">Pilih kursi atau area untuk melihat pandangannya.</p></div>
-          <div class="booking-card" data-summary aria-live="polite"></div>
+          <div class="booking-card" id="ringkasan" data-summary aria-live="polite"></div>
         </aside>
       </div>
     </div>

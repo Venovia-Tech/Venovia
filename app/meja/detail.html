@@ -5,11 +5,11 @@
 <title>Reservasi Meja — VENOVIA</title>
 <meta name="description" content="Pilih meja dari denah interaktif, lihat pandangan 3D ke DJ, min. spend, dan kirim permintaan reservasi.">
 </head>
-<body data-page="meja" data-no-tabbar>
+<body data-page="meja" data-cta="meja-detail" data-no-tabbar data-hero-header>
 <!--@header-->
 <main id="main">
-  <section class="page-hero with-img" style="padding:48px 0 40px">
-    <div class="bg"><img data-hero-img src="" alt="" width="1280" height="853"></div>
+  <section class="page-hero detail">
+    <div class="bg"><img data-hero-img data-vt src="data:," alt="" width="1280" height="853"></div>
     <div class="container">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="../">Beranda</a><span>/</span><a href="./">Meja &amp; VIP</a><span>/</span><span data-crumb></span></nav>
       <div class="row"><span class="badge light" data-type></span><span class="badge pov">Denah + POV 3D</span><span class="badge demo">Venue demo</span></div>
@@ -18,6 +18,10 @@
       <div class="row small" style="color:#cbd9ea;gap:18px" data-meta></div>
     </div>
   </section>
+
+  <nav class="flow" aria-label="Langkah reservasi" data-flow><div class="container"><ol>
+    <li class="now"><a href="#when-title" data-n="1">Tanggal</a></li><li><a href="#plan-title" data-n="2">Pilih meja</a></li><li><a href="#pandangan" data-n="3">Pandangan 3D</a></li><li><a href="#reservasi" data-n="4">Data &amp; pesan</a></li>
+  </ol></div></nav>
 
   <section class="section dark" style="padding:40px 0 56px" aria-labelledby="plan-title">
     <div class="container">
@@ -36,7 +40,7 @@
           <p class="xs" style="color:var(--muted-dark)">Tip: gunakan Tab lalu Enter untuk memilih meja dengan keyboard. Ketersediaan adalah simulasi demo.</p>
         </div>
         <div class="stack plan-side" style="gap:14px">
-          <div data-pov class="pov-box"></div>
+          <div data-pov class="pov-box" id="pandangan"></div>
           <div class="card-panel tbl-info" data-tinfo aria-live="polite">
             <p class="muted">Pilih meja di denah untuk melihat detail dan pandangannya.</p>
           </div>

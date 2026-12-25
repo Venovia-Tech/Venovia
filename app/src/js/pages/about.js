@@ -1,5 +1,6 @@
 import { $, esc, img } from '../core/util.js';
 import { observeReveal } from '../core/ui.js';
+import '../components/how-it-works.js';
 import credits from '../data/photo-credits.json';
 
 const rows = [

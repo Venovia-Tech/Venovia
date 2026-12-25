@@ -1,4 +1,4 @@
-import { $, $$, esc, params, setParams, todayISO, fmtDate } from '../core/util.js';
+import { $, $$, esc, img, url, params, setParams, todayISO, fmtDate } from '../core/util.js';
 import { observeReveal } from '../core/ui.js';
 import { CLUBS, CLUB_TYPES, tableStatus } from '../data/clubs.js';
 import { CITIES } from '../data/cities.js';
@@ -6,6 +6,20 @@ import { clubCard, emptyState } from '../components/cards.js';
 import { CONFIG } from '../config.js';
 import { liveList } from '../components/live-list.js';
 import { searchClubs } from '../core/api.js';
+import { mountHero } from '../components/hero.js';
+
+// Hero: tiga tempat pilihan; kartu kecil di kanan membuka halaman tempat itu.
+const HERO_IMG = { 'helios-sky': 'rooftop', 'velvet-room': 'lounge' };
+async function initClubHero() {
+  const root = $('[data-hero]'), thumbs = $('[data-thumbs]');
+  let list = [];
+  if (CONFIG.live) list = await searchClubs({ date: todayISO() }, { limit: 3 }).then((r) => r.items).catch(() => []);
+  else list = ['helios-sky', 'obsidian-club', 'velvet-room'].map((id) => CLUBS.find((c) => c.id === id)).filter(Boolean);
+  if (!list.length) { $('.cine-nav', root).hidden = true; thumbs.hidden = true; return; }
+  thumbs.innerHTML = list.map((c, i) => `<a class="thumb" data-slide="${i}" href="${url('meja/detail.html?id=' + c.id)}"><img src="${img(c.img, 'sm')}" alt="" width="400" height="250" decoding="async"><span class="cap">${esc(c.name)}<small>${esc(c.city)}</small></span></a>`).join('');
+  mountHero(root, list.map((c) => (HERO_IMG[c.id] ? { hero: HERO_IMG[c.id] } : { listing: c.img })));
+}
+initClubHero();
 
 let liveQuery = '';
 const live = CONFIG.live ? liveList({
@@ -54,8 +68,8 @@ function render(opts) {
   observeReveal($('[data-results]'));
   setParams({ ...f, type });
 }
-form.addEventListener('input', render);
-form.addEventListener('submit', (e) => { e.preventDefault(); render(); });
+document.addEventListener('input', (e) => { if (e.target.form === form) render(); });
+form.addEventListener('submit', (e) => { e.preventDefault(); render({ immediate: true }); $('#hasil').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
 typeWrap.addEventListener('click', (e) => { const b = e.target.closest('[data-type]'); if (b) { type = b.dataset.type; render({ immediate: true }); } });
 $('[data-results]').addEventListener('click', (e) => { if (e.target.closest('[data-reset]')) { form.reset(); form.elements.date.value = todayISO(); type = ''; render(); } });
 render({ immediate: true });

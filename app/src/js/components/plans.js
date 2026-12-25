@@ -23,14 +23,14 @@ export function clubPlanSVG(club, date) {
   const zones = p.zones.map((z) => z.bar
     ? `<rect x="${z.x - z.w / 2}" y="${z.y - z.h / 2}" width="${z.w}" height="${z.h}" rx="1" fill="#3a2a16"/><text x="${z.x}" y="${z.y + 0.8}" font-size="2" text-anchor="middle" fill="#ffcf8f">${z.label}</text>`
     : z.glass
-      ? `<rect x="${z.x - z.w / 2}" y="${z.y - z.h / 2}" width="${z.w}" height="${z.h}" fill="rgba(131,175,255,.25)"/><text x="${z.x}" y="${z.y - 1.6}" font-size="1.8" text-anchor="middle" fill="#a9c6ff">${z.label}</text>`
-      : `<rect x="${z.x - z.w / 2}" y="${z.y - z.h / 2}" width="${z.w}" height="${z.h}" rx="2" fill="rgba(57,120,246,.12)" stroke="rgba(131,175,255,.35)" stroke-dasharray="1 1" stroke-width=".3"/><text x="${z.x}" y="${z.y + 0.8}" font-size="2.2" text-anchor="middle" fill="#8fb0e8">${z.label}</text>`).join('');
+      ? `<rect x="${z.x - z.w / 2}" y="${z.y - z.h / 2}" width="${z.w}" height="${z.h}" fill="rgba(54,163,255,.25)"/><text x="${z.x}" y="${z.y - 1.6}" font-size="1.8" text-anchor="middle" fill="#a9c6ff">${z.label}</text>`
+      : `<rect x="${z.x - z.w / 2}" y="${z.y - z.h / 2}" width="${z.w}" height="${z.h}" rx="2" fill="rgba(22,139,255,.12)" stroke="rgba(54,163,255,.35)" stroke-dasharray="1 1" stroke-width=".3"/><text x="${z.x}" y="${z.y + 0.8}" font-size="2.2" text-anchor="middle" fill="#8fb0e8">${z.label}</text>`).join('');
   return `<svg class="plan-svg" viewBox="0 0 100 72" role="group" aria-label="Denah ${esc(club.name)}">
     <rect x=".5" y=".5" width="99" height="71" rx="3" fill="#0a1120" stroke="rgba(255,255,255,.12)" stroke-width=".3"/>
-    <rect x="${st.x - st.w / 2}" y="${st.y - st.h / 2}" width="${st.w}" height="${st.h}" rx="1.5" fill="#1b2a45" stroke="#83afff" stroke-width=".35"/>
+    <rect x="${st.x - st.w / 2}" y="${st.y - st.h / 2}" width="${st.w}" height="${st.h}" rx="1.5" fill="#1b2a45" stroke="#36a3ff" stroke-width=".35"/>
     <text x="${st.x}" y="${st.y + 0.9}" font-size="2.4" text-anchor="middle" fill="#cfe9ff">${st.label}</text>
     ${zones}${tables}
-    <g class="cone" style="display:none"><path d="" fill="rgba(131,175,255,.18)" stroke="rgba(131,175,255,.6)" stroke-width=".25"/></g>
+    <g class="cone" style="display:none"><path d="" fill="rgba(54,163,255,.18)" stroke="rgba(54,163,255,.6)" stroke-width=".25"/></g>
   </svg>`;
 }
 
@@ -65,7 +65,7 @@ export function seatMapSVG(ev, map) {
   }).join('');
   const stageEl = st.pitch
     ? `<rect x="${st.x - st.w / 2}" y="${st.y - st.h / 2}" width="${st.w}" height="${st.h}" rx="1.5" fill="#1f5a2a" stroke="#cfe" stroke-width=".3"/><line x1="${st.x}" y1="${st.y - st.h / 2}" x2="${st.x}" y2="${st.y + st.h / 2}" stroke="#cfe" stroke-width=".25"/><circle cx="${st.x}" cy="${st.y}" r="3.5" fill="none" stroke="#cfe" stroke-width=".25"/>`
-    : `<rect x="${st.x - st.w / 2}" y="${st.y - st.h / 2}" width="${st.w}" height="${st.h}" rx="1.5" fill="#1b2a45" stroke="#83afff" stroke-width=".35"/>`;
+    : `<rect x="${st.x - st.w / 2}" y="${st.y - st.h / 2}" width="${st.w}" height="${st.h}" rx="1.5" fill="#1b2a45" stroke="#36a3ff" stroke-width=".35"/>`;
   return `<svg class="plan-svg" viewBox="0 0 100 80" role="group" aria-label="Peta kursi ${esc(ev.venue)}">
     <rect x=".5" y=".5" width="99" height="79" rx="3" fill="#0a1120"/>
     ${stageEl}<text x="${st.x}" y="${st.y + 0.9}" font-size="2.4" text-anchor="middle" fill="#cfe9ff">${st.label}</text>

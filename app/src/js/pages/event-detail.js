@@ -1,5 +1,5 @@
 import { $, $$, esc, img, url, params, rupiah, rupiahShort, fmtDate, session } from '../core/util.js';
-import { toast, observeReveal } from '../core/ui.js';
+import { toast, observeReveal, busy } from '../core/ui.js';
 import { ICON } from '../core/icons.js';
 import { EVENTS, SEATMAPS, CAT_COLORS, findEvent, eventCatLabel, seatSold, LIVE_TAKEN } from '../data/events.js';
 import { CONFIG } from '../config.js';
@@ -9,6 +9,7 @@ import { seatsFor } from '../data/seat-geometry.js';
 import { seatMapSVG } from '../components/plans.js';
 import { eventCard } from '../components/cards.js';
 import { mountPov, whenVisible } from '../components/pov.js';
+import { setFlow } from '../components/flow.js';
 
 if (CONFIG.live) await ensureListing('event', params().id);
 const ev = findEvent(params().id) || EVENTS[0];
@@ -60,7 +61,7 @@ $('[data-tip]').textContent = map
 
 $('[data-tickets]').innerHTML = Object.entries(ev.tickets).map(([k, [label, price]]) => `
   <div class="tcat" data-k="${k}">
-    <span class="sw" style="background:${CAT_COLORS[k] || '#3978f6'}"></span>
+    <span class="sw" style="background:${CAT_COLORS[k] || '#168bff'}"></span>
     <div><b>${esc(label)}</b><div class="xs muted">${seatedCats.has(k) ? 'Kursi bernomor · bisa dipilih di peta' : gaSecByCat[k] ? 'Area berdiri · lihat posisi di peta' : 'Tanpa nomor kursi'}</div></div>
     <div class="tprice"><b>${rupiah(price)}</b></div>
     <div class="stepper"><button type="button" data-minus aria-label="Kurangi ${esc(label)}">−</button><output aria-live="polite">0</output><button type="button" data-plus aria-label="Tambah ${esc(label)}">+</button></div>
@@ -113,6 +114,7 @@ function update() {
 
 function renderSummary() {
   const n = total();
+  setFlow(n ? 3 : 0);
   const lines = Object.entries(qty).filter(([, q]) => q).map(([k, q]) => {
     const [label, price] = ev.tickets[k];
     const ids = [...chosen].filter((x) => seatById[x].cat === k);
@@ -253,7 +255,7 @@ async function liveCheckout(btn) {
   const items = Object.entries(qty).filter(([k, q]) => q && !seatedCats.has(k)).map(([k, q]) => ({ name: ev.tickets[k][0], quantity: q }));
   const seatLabels = [...chosen];
   const scope = `event:${ev.id}:${JSON.stringify(items)}:${seatLabels.sort().join(',')}`;
-  btn.disabled = true;
+  busy(btn, true);
   try {
     const p = await lb.be.getProfile().catch(() => null);
     const r = await lb.be.rpc('hold_tickets_by_label', {
@@ -266,7 +268,7 @@ async function liveCheckout(btn) {
   } catch (err) {
     toast(lb.bookingError(err));
     if (/SEAT_UNAVAILABLE|SOLD_OUT/.test(err.message)) { lb.clearIdem(scope); loadLive(); }
-    btn.disabled = false;
+    busy(btn, false);
   }
 }
 if (CONFIG.live) {
