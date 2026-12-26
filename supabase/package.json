@@ -6,7 +6,7 @@
   "scripts": {
     "seed:build": "node dev/build-seed.mjs",
     "db:reset": "bash tests/apply.sh",
-    "test": "bash tests/apply.sh && node --test --test-concurrency=1 --test-reporter=spec tests/*.test.mjs"
+    "test": "bash tests/apply.sh && node --test --test-concurrency=1 --disable-warning=ExperimentalWarning --test-reporter=spec tests/*.test.mjs"
   },
   "devDependencies": {
     "pg": "^8.13.1"

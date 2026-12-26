@@ -24,6 +24,8 @@ Label:
 | Konsol admin per peran | TERUJI (DB + UI tiruan) | |
 | Detail listing mitra dari database | TERUJI (UI tiruan) | |
 | Notifikasi di aplikasi | TERUJI | |
+| AI WhatsApp: database, alat AI, webhook, dashboard | TERUJI (DB lokal + UI) | Lihat AI-WHATSAPP.md |
+| AI WhatsApp: sambungan Claude dan Meta sungguhan | MENUNGGU KONFIGURASI | Kunci Claude + kredensial Meta; belum pernah dicoba dengan layanan asli |
 | Email / WhatsApp | MENUNGGU KONFIGURASI | Resend / Fonnte |
 | Tur 3D | DEMO (ilustrasi) | Hanya listing demo; listing mitra tanpa 3D palsu |
 | Listing & data di situs live sekarang | DEMO | Semua fiktif, berlabel demo |

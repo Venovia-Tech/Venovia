@@ -13,7 +13,7 @@ export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ESC[c]);
 // ---------- Bahasa ----------
 // Bahasa Indonesia = utama. Inggris dipilih lewat tombol ID/EN (disimpan di perangkat) atau ?lang=en.
 // Halaman internal (dasbor mitra, pemindai, admin) selalu berbahasa Indonesia.
-const INTERNAL = ['admin', 'mitra-dashboard', 'scan'];
+const INTERNAL = ['admin', 'operasi', 'pass', 'mitra-dashboard', 'scan'];
 export const LANG_KEY = 'venovia.lang';
 export const LANG = (() => {
   if (INTERNAL.includes(document.body?.dataset.page)) return 'id';

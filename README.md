@@ -40,6 +40,7 @@ Kontak resmi (WhatsApp, email) dan `waitlistUrl` (tautan formulir daftar akses a
 
 ## Dokumen
 
+- [docs/AI-WHATSAPP.md](docs/AI-WHATSAPP.md) — AI WhatsApp: kredensial, Meta, deployment
 - [docs/TESTING.md](docs/TESTING.md) — laporan pengujian
 - [docs/DEPLOY.md](docs/DEPLOY.md) — cara merilis ke situs live (setelah disetujui)
 - [docs/BACKEND.md](docs/BACKEND.md) — integrasi backend yang masih diperlukan

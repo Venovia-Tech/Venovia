@@ -22,6 +22,8 @@ const pages = {
   scan: 'mitra/scan.html',
   mitraDashboard: 'mitra/dashboard.html',
   admin: 'admin/index.html',
+  operasi: 'admin/operasi.html',
+  pass: 'saya/pass.html',
   syarat: 'syarat/index.html',
   privasi: 'privasi/index.html',
   masuk: 'masuk/index.html',
