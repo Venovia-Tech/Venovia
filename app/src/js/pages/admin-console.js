@@ -61,7 +61,7 @@ async function start() {
   }
   const tabs = TABS.filter(([, , ok]) => ok());
   body.innerHTML = `<div class="dash-head"><div><h1 style="font-size:clamp(1.8rem,4vw,2.4rem)">Konsol admin</h1>
-      <p class="small muted">Peran kamu: ${roles.map((r) => esc(ROLE_LABEL[r] || r)).join(', ')} · lingkungan ${esc(CONFIG.envLabel || 'uji')}</p></div></div>
+      <p class="small muted">Peran kamu: ${roles.map((r) => esc(ROLE_LABEL[r] || r)).join(', ')} · lingkungan ${esc(CONFIG.envLabel || 'uji')}</p></div><a class="btn btn-ghost btn-sm" href="operasi.html">AI Operations (WhatsApp)</a></div>
     <div class="acct-tabs mt-2" role="tablist">${tabs.map(([id, l]) => `<button class="chip" type="button" role="tab" data-tab="${id}" aria-selected="false" aria-pressed="false">${l}</button>`).join('')}</div>
     ${tabs.map(([id]) => `<section class="mt-3" data-panel="${id}" role="tabpanel" hidden></section>`).join('')}`;
   $$('[data-tab]').forEach((b) => b.addEventListener('click', () => show(b.dataset.tab)));

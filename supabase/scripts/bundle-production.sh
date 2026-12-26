@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Menggabungkan migrasi 1–15 (TANPA seed demo) menjadi satu file untuk proyek Supabase production.
+# Menggabungkan semua migrasi (TANPA seed demo) menjadi satu file untuk proyek Supabase production.
 # Pakai: bash supabase/scripts/bundle-production.sh > /tmp/venovia-production.sql
 set -euo pipefail
 cd "$(dirname "$0")/../migrations"

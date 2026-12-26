@@ -23,6 +23,7 @@ const venue = (i) => ({ slug: `venue-uji-${i}`, name: `Venue Uji ${i}`, category
 
 function mock({ failSearch = false, partner = null, staff = [] } = {}) {
   const calls = [];
+  const ops = { human: false };
   return {
     calls,
     async route(route) {
@@ -83,6 +84,13 @@ function mock({ failSearch = false, partner = null, staff = [] } = {}) {
       }
       // ---- Konsol admin ----
       if (u.pathname === '/rest/v1/rpc/my_staff_roles') return json(staff);
+      if (u.pathname === '/rest/v1/rpc/ops_overview') return json({ days: body.p_days, mode: 'test', waiting: 2, human_active: 1, conversations: 5, messages_in: 9, replies_ai: 7, replies_human: 2, failed_sends: 0, handovers: 2, ai_errors: 0, ai_cost_usd: 0.4, reservations: 3, reservations_confirmed: 1, deposits_paid: 2500000, median_reply_seconds: 6,
+        daily: [{ date: '2026-12-25', in: 4, ai: 3, human: 1, reservations: 1, cost_usd: 0.2 }, { date: '2026-12-26', in: 5, ai: 4, human: 1, reservations: 2, cost_usd: 0.2 }], handover_reasons: [{ reason: '<img src=x onerror=alert(1)>', n: 2 }] });
+      if (u.pathname === '/rest/v1/rpc/ops_conversations') return json([{ id: 'cv1', handler: ops.human ? 'human' : 'ai', ai_enabled: true, needs_human: false, unread_count: 1, last_message_at: new Date().toISOString(), window_open: true, name: '<b>Rina</b>', phone: '6281200000001', last: { body: 'Halo', sender: 'customer', type: 'text' } }]);
+      if (u.pathname === '/rest/v1/rpc/ops_conversation') return json({ conversation: { id: 'cv1', handler: ops.human ? 'human' : 'ai', ai_enabled: true, needs_human: false, unread_count: 0, window_open: true }, customer: { id: 'cu1', display_name: '<b>Rina</b>', wa_phone: '6281200000001' },
+        messages: [{ id: 1, direction: 'in', sender: 'customer', type: 'text', body: '<script>window.__xss=1</script>', status: 'received', created_at: new Date().toISOString() }], bookings: [] });
+      if (u.pathname === '/rest/v1/rpc/ops_take_over') { ops.human = body.p_take; return route.fulfill({ status: 204 }); }
+      if (u.pathname === '/functions/v1/whatsapp-admin') return json({ ok: true });
       if (u.pathname === '/rest/v1/rpc/admin_overview') return json({ customers: 120, partners: { submitted: 2, verified: 5 }, listings_pending: 3, listings_published: 4, month_bookings: 9, month_gmv: 45000000, month_commission_earned: 900000, month_commission_pending: 300000, pending_venue_requests: 1, refunds_open: 1, payouts_open: 0, support_open: 2, payment_events_unprocessed: 0, reviews_flagged: 0 });
       if (u.pathname === '/rest/v1/rpc/admin_listings') return json([{ kind: 'venue', id: 'lv1', slug: 'gedung-db', name: 'Gedung Tinjau', status: 'pending_review', is_demo: false, is_featured: false, city_id: 'bandung', updated_at: '2026-12-13T03:00:00Z', partner_id: 'p1', partner: 'Mitra Uji', partner_status: 'verified' }]);
       if (u.pathname === '/rest/v1/rpc/admin_set_listing_status') return route.fulfill({ status: 204 });
@@ -354,6 +362,36 @@ await test('Admin (keuangan): tarif komisi baru dikirim dalam basis poin + catat
   const call = m.calls.find((c) => c.path.endsWith('/admin_set_commission_rule'));
   expect(call.body.p_rate_bps === 450 && call.body.p_partner_id === null && call.body.p_note === 'Uji', 'parameter tarif salah');
 }, { staff: ['finance'] });
+
+await test('AI Operations: ringkasan dari database; peran keuangan tidak melihat percakapan', async (page) => {
+  await login(page);
+  await page.goto(BASE + 'admin/operasi.html');
+  await page.waitForSelector('text=Rp2.500.000');
+  expect(!(await page.locator('[data-nav=percakapan]').count()) && (await page.locator('[data-nav=pembayaran]').count()) === 1, 'menu tidak sesuai peran');
+  expect(!(await page.locator('img[src=x]').count()), 'teks dari database dirender sebagai HTML');
+}, { staff: ['finance'] });
+
+await test('AI Operations: buka chat, ambil alih, balas; isi pesan tidak dijalankan sebagai HTML', async (page, m) => {
+  await login(page);
+  await page.goto(BASE + 'admin/operasi.html#percakapan');
+  await page.click('.item');
+  await page.click('[data-take]');
+  await page.waitForSelector('[data-give]');
+  await page.fill('.composer textarea', 'Halo, saya dari tim VENOVIA');
+  await page.click('.composer button');
+  await page.waitForFunction(() => document.querySelector('.composer textarea').value === '');
+  const sent = m.calls.find((c) => c.path.endsWith('/whatsapp-admin'));
+  expect(sent.body.action === 'send' && sent.body.conversation_id === 'cv1' && sent.body.body.startsWith('Halo'), 'balasan salah');
+  expect(!(await page.evaluate(() => window.__xss)), 'skrip dari pesan pelanggan berjalan');
+}, { staff: ['support'] });
+
+await test('QR WhatsApp: tautan valid menampilkan QR, tautan rusak menampilkan petunjuk', async (page, m) => {
+  await page.goto(BASE + 'saya/pass.html#tok_' + 'x'.repeat(40));
+  await page.waitForSelector('[data-qr] svg');
+  expect(!m.calls.some((c) => JSON.stringify(c).includes('tok_')), 'token terkirim ke server');
+  await page.goto('about:blank'); await page.goto(BASE + 'saya/pass.html');
+  await page.waitForSelector('text=Tautan QR tidak lengkap');
+});
 
 await browser.close();
 await server?.close();
