@@ -6,3 +6,11 @@ verify_jwt = false
 # Dipanggil Supabase Cron (bukan pengguna) → tanpa JWT; dilindungi header x-cron-secret.
 [functions.notifications-dispatch]
 verify_jwt = false
+
+# Webhook Meta WhatsApp → tanpa JWT; keaslian dicek lewat tanda tangan X-Hub-Signature-256.
+[functions.whatsapp-webhook]
+verify_jwt = false
+
+# Dipanggil Supabase Cron → tanpa JWT; dilindungi header x-cron-secret.
+[functions.whatsapp-dispatch]
+verify_jwt = false

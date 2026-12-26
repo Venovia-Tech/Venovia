@@ -289,7 +289,7 @@ begin
   select * into c from public.customers where id = v.customer_id;
   if (select count(*) from public.messages where conversation_id = v.id and sender = 'ai' and created_at > now() - interval '1 hour') >= s.max_replies_per_hour
      or (select count(*) from public.messages where sender = 'ai' and created_at > now() - interval '24 hours') >= s.max_replies_per_day then
-    perform public._handover(v.id, 'Batas jumlah balasan AI tercapai');
+    perform public._handover(v.id, 'Batas jumlah balasan AI tercapai', true);
     return jsonb_build_object('claimed', false, 'reason', 'rate_limited');
   end if;
 
@@ -327,7 +327,7 @@ begin
   update public.conversations set lock_token = null, lock_until = null, fail_count = case when p_error is null then 0 else fail_count + 1 end where id = v.id;
   if p_error is not null and v.fail_count + 1 >= 2 then
     v_handover := true;
-    perform public._handover(v.id, 'AI gagal menjawab: ' || left(p_error, 200));
+    perform public._handover(v.id, 'AI gagal menjawab: ' || left(p_error, 200), true);
   end if;
   return jsonb_build_object('released', true, 'handover', v_handover,
     'more', not v_handover and p_error is null and public._ai_block_reason(v.id) is null
@@ -383,7 +383,8 @@ end $$;
 -- ====================================================================================================
 -- Alih ke admin
 -- ====================================================================================================
-create or replace function public._handover(p_conversation uuid, p_reason text)
+-- p_tell_customer: kirim pesan "disambungkan ke tim" otomatis (saat AI sendiri tidak bisa menulisnya)
+create or replace function public._handover(p_conversation uuid, p_reason text, p_tell_customer boolean default false)
 returns void language plpgsql set search_path = '' as $$
 declare v public.conversations; v_name text;
 begin
@@ -391,6 +392,10 @@ begin
   update public.conversations set handler = 'human', ai_resume_at = null, needs_human = true, handover_reason = left(p_reason, 500),
     handover_at = case when needs_human then handover_at else now() end where id = v.id;
   insert into public.ai_logs (conversation_id, kind, output) values (v.id, 'handover', jsonb_build_object('reason', left(p_reason, 500)));
+  if p_tell_customer and not v.needs_human then
+    insert into public.messages (conversation_id, direction, sender, body, status)
+    select v.id, 'out', 'system', s.handover_message, case when v.channel = 'playground' then 'sent' else 'queued' end from public.ai_settings s where s.id = 1;
+  end if;
   if v.needs_human or v.channel = 'playground' then return; end if; -- admin sudah dikabari / hanya uji coba
   select coalesce(display_name, '+' || wa_phone, 'Pelanggan') into v_name from public.customers where id = v.customer_id;
   insert into public.notifications (user_id, type, title, body, link, email_status)

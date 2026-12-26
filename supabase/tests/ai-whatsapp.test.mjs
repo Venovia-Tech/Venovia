@@ -117,6 +117,7 @@ test('AI gagal dua kali → diserahkan ke admin + notifikasi staf; batas balasan
   assert.equal(ok(await rpc(svc, 'wa_finish_turn', [g.conv, t2.token, 'timeout'])).handover, true);
   const v = await one('select needs_human, handler from conversations where id = $1', [g.conv]);
   assert.deepEqual(v, { needs_human: true, handler: 'human' });
+  assert.equal((await one(`select count(*)::int n from messages where conversation_id = $1 and sender = 'system' and status = 'queued'`, [g.conv])).n, 1); // pelanggan diberi tahu
   assert.ok((await one(`select count(*)::int n from notifications where type = 'wa_handover' and user_id = $1`, [admId])).n >= 1);
   const h = await guest(); await settings({ max_replies_per_hour: 1 });
   ok(await rpc(svc, 'wa_ai_reply', [h.conv, h.token, h.upto, 'Satu'])); ok(await rpc(svc, 'wa_finish_turn', [h.conv, h.token, null]));

@@ -303,7 +303,7 @@ do $$ declare f text; begin
   foreach f in array array['_rp(bigint)', '_wa_digits(text)', '_wib(timestamptz)', '_act_as(uuid)', '_ai_block_reason(uuid)', '_wa_customer(text,text,text)',
     'wa_ingest_message(text,text,text,text,text,text,jsonb,timestamptz)', 'wa_record_app_reply(text,text,text,text,text,timestamptz)', 'wa_update_status(text,text,text)',
     'wa_claim_turn(uuid,bigint)', 'bookings_set_conversation()', 'wa_ai_reply(uuid,uuid,bigint,text)', 'wa_finish_turn(uuid,uuid,text)', 'wa_pending_turns(int)',
-    'wa_finish_send(bigint,text,text,boolean)', 'wa_claim_outbox(int)', '_handover(uuid,text)', 'ai_handover_to_admin(uuid,text)', 'ai_log(jsonb)',
+    'wa_finish_send(bigint,text,text,boolean)', 'wa_claim_outbox(int)', '_handover(uuid,text,boolean)', 'ai_handover_to_admin(uuid,text)', 'ai_log(jsonb)',
     'ai_search_venues(text,text,text,date,int,bigint)', 'ai_get_venue_details(text,text)', '_club_session(text,date)', 'ai_get_available_tables(text,date,int,bigint)',
     'ai_get_table_pricing(text,date,text)', 'wa_account_for(uuid)', 'wa_link_account(uuid,uuid)', 'ai_create_reservation(uuid,uuid,text,date,text,int,text,bigint,text)',
     '_ai_booking(uuid)', '_ai_owned_bookings(uuid,text)', 'ai_get_booking_status(uuid,text)', 'ai_check_payment_status(uuid,text)', 'wa_prepare_payment(uuid,uuid,text)', 'wa_booking_message()'] loop
